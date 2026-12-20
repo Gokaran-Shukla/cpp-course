@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How C++ Works · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class="active"><a href="../modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="01-how-cpp-works">
+  <div class="module-hero">
+    <div class="kicker">Module 01 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 8 h</span><span class="pill">3 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>How C++ Works</h1>
+    <p class="lede">What C++ is, where it is used and why it is fast; the zero-overhead principle; the journey from C with Classes (1979) to C++23 and C++26; your first program with std::println and iostream; how a C++ program is built (preprocessor, compiler, linker) and why headers exist; declarations, definitions and the one-definition rule; compile-time, link-time and run-time errors; undefined behaviour and the sanitizers that catch it; the warning flags every C++ programmer uses. Project: a unit-converter command interpreter that reads commands from standard input.</p>
+    <div class="mod-score" data-mod="01-how-cpp-works"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#1-1-a-short-history">1.1 A short history</a></li><li><a href="#1-2-your-first-program">1.2 Your first program</a></li><li><a href="#1-3-from-source-code-to-a-running-program">1.3 From source code to a running program</a></li><li><a href="#1-4-declarations-definitions-and-headers">1.4 Declarations, definitions and headers</a></li><li><a href="#1-5-variables-expressions-and-statements">1.5 Variables, expressions and statements</a></li><li><a href="#1-6-reading-input">1.6 Reading input</a></li><li><a href="#1-7-three-kinds-of-errors">1.7 Three kinds of errors</a></li><li><a href="#1-8-undefined-behaviour-and-the-sanitizers">1.8 Undefined behaviour and the sanitizers</a></li><li><a href="#1-9-functions">1.9 Functions</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-unit-converter-command-interpreter">Module project: a unit-converter command interpreter</a></li></ol></details>
+  <p><strong>C++</strong> is a general-purpose programming language that gives you two things at once: <strong>direct control over the machine</strong> (memory layout, object lifetimes, how data moves) and <strong>abstractions that cost nothing at run time</strong> (classes, templates, generic algorithms). Bjarne Stroustrup started it at Bell Labs in 1979 as <em>C with Classes</em>, and it is still one of the most widely used languages for software where speed, memory or latency matter: game engines (Unreal), web browsers (Chrome, Firefox), databases (MySQL, MongoDB, ClickHouse), compilers (LLVM, GCC), machine-learning frameworks (the cores of PyTorch and TensorFlow), trading systems, embedded and automotive software, and scientific codes such as LAMMPS, GROMACS, ROOT and Kokkos.</p>
+<p>Its guiding rule is the <strong>zero-overhead principle</strong>: <em>what you don't use, you don't pay for, and what you do use, you couldn't hand-code any better.</em> A <code>std::vector&lt;double&gt;</code> is as fast as a hand-managed array, <code>std::sort</code> is usually faster than a hand-written sort, and a class with no virtual functions costs nothing beyond its data.</p>
+<p>The price is responsibility. C++ trusts the programmer: reading past the end of an array or using an object after it has been destroyed is <strong>undefined behaviour</strong>, and the compiler is allowed to assume it never happens. Modern C++ has largely solved this with <strong>value semantics, RAII and the standard library</strong>, which make the safe way also the easy way. This course teaches that modern language from the start, and uses sanitizers on every example so that mistakes are reported instead of silently corrupting your program.</p>
+<h2 id="1-1-a-short-history"><a class="anchor" href="#1-1-a-short-history">#</a>1.1 A short history</h2>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Year</th>
+<th>What it added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C with Classes</td>
+<td>1979</td>
+<td>classes, constructors and destructors on top of C</td>
+</tr>
+<tr>
+<td>C++98</td>
+<td>1998</td>
+<td>the first ISO standard: templates, exceptions, namespaces, the <strong>Standard Template Library</strong> (containers, iterators, algorithms)</td>
+</tr>
+<tr>
+<td>C++03</td>
+<td>2003</td>
+<td>bug fixes</td>
+</tr>
+<tr>
+<td><strong>C++11</strong></td>
+<td>2011</td>
+<td>"modern C++": <strong>move semantics</strong>, <code>auto</code>, lambdas, range-<code>for</code>, <code>unique_ptr</code>/<code>shared_ptr</code>, threads and the memory model, <code>constexpr</code>, variadic templates</td>
+</tr>
+<tr>
+<td>C++14</td>
+<td>2014</td>
+<td>generic lambdas, <code>make_unique</code>, relaxed <code>constexpr</code></td>
+</tr>
+<tr>
+<td><strong>C++17</strong></td>
+<td>2017</td>
+<td><code>optional</code>, <code>variant</code>, <code>string_view</code>, structured bindings, <code>if constexpr</code>, parallel algorithms, <code>filesystem</code></td>
+</tr>
+<tr>
+<td><strong>C++20</strong></td>
+<td>2020</td>
+<td><strong>concepts</strong>, <strong>ranges</strong>, <strong>coroutines</strong>, <strong>modules</strong>, <code>std::format</code>, <code>span</code>, three-way comparison <code>&lt;=&gt;</code></td>
+</tr>
+<tr>
+<td><strong>C++23</strong></td>
+<td>2023</td>
+<td><code>std::print</code>/<code>println</code>, <code>std::expected</code>, <code>mdspan</code>, more ranges, <code>import std;</code>, deducing <code>this</code></td>
+</tr>
+<tr>
+<td>C++26</td>
+<td>2026</td>
+<td>static reflection, contracts, <code>std::execution</code> (senders/receivers), linear algebra</td>
+</tr>
+</tbody>
+</table>
+<p>Each standard keeps almost all of the previous one, so 1998 code usually still compiles. That compatibility is why C++ powers so much existing software, and also why there are old, unsafe ways of doing most things. This course always teaches the modern way first and shows the old way only so that you can read and fix legacy code.</p>
+<aside class="callout note"><div class="callout-title">Note</div><p><strong>C++ is not "C plus a bit".</strong> Almost every C program is (nearly) valid C++, but good C++ looks very different from good C. A C programmer manages memory with <code>malloc</code>/<code>free</code> and raw pointers; a C++ programmer uses objects that manage themselves (<code>std::vector</code>, <code>std::string</code>, <code>std::unique_ptr</code>) and rarely writes <code>new</code> or <code>delete</code> at all.</p></aside>
+<h2 id="1-2-your-first-program"><a class="anchor" href="#1-2-your-first-program">#</a>1.2 Your first program</h2>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"Two plus two is {}"</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"The square root of two is {:.6f}"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.4142135623730951</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    std::println(&quot;Hello, world!&quot;);
+    std::println(&quot;Two plus two is {}&quot;, 2 + 2);
+    std::println(&quot;The square root of two is {:.6f}&quot;, 1.4142135623730951);
+}</textarea></div>
+<p>Press <strong>▶ Run</strong>. Line by line:</p>
+<ul>
+<li><code>#include &lt;print&gt;</code> makes the declarations from the standard header <code>&lt;print&gt;</code> available, including <code>std::println</code> (C++23). Headers are explained in section 1.4.</li>
+<li><code>int main()</code> defines the function where every C++ program starts. It returns an <code>int</code> to the operating system: <code>0</code> means success. <code>main</code> is the one function where you may leave out <code>return 0;</code>, which is then implied.</li>
+<li><code>{ … }</code> is the <strong>body</strong> of the function. Each statement inside ends with a semicolon.</li>
+<li><code>std::println(format, args...)</code> prints a line. <code>{}</code> placeholders are replaced by the arguments in order, and <code>{:.6f}</code> means "fixed-point with 6 decimals". This is the same formatting language as Python's <code>str.format</code>.</li>
+<li><code>std::</code> is the <strong>namespace</strong> of the standard library. Every standard name lives in it, so your own <code>println</code> can never clash with the standard one.</li>
+</ul>
+<p>Change the program: print your name, compute <code>7 / 2</code> and <code>7.0 / 2</code> (the results differ; Module 2 explains why), and print <code>{:&gt;10}|</code> with the argument <code>42</code> to see right-alignment.</p>
+<h3 id="the-older-way-iostream"><a class="anchor" href="#the-older-way-iostream">#</a>The older way: iostream</h3>
+<p>Before C++23, output used <strong>streams</strong>, and you will see this in almost all existing code:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Hello, world!</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Two plus two is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">3.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"x = "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span><span class="w">     </span><span class="c1">// default: 6 significant digits</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; &quot;Hello, world!\n&quot;;
+    std::cout &lt;&lt; &quot;Two plus two is &quot; &lt;&lt; 2 + 2 &lt;&lt; &#x27;\n&#x27;;
+    double x = 1.0 / 3.0;
+    std::cout &lt;&lt; &quot;x = &quot; &lt;&lt; x &lt;&lt; &#x27;\n&#x27;;     // default: 6 significant digits
+}</textarea></div>
+<p><code>std::cout</code> is the standard output stream and <code>&lt;&lt;</code> sends a value into it; the expressions are chained left to right. <code>'\n'</code> is a newline character. (<code>std::endl</code> also ends the line but additionally <em>flushes</em> the buffer, which is slow in loops; prefer <code>'\n'</code>.) This course uses <code>std::println</code> for output because it is type-safe, concise and fast, and uses streams for input (section 1.6) and for files (Module 18).</p>
+<h2 id="1-3-from-source-code-to-a-running-program"><a class="anchor" href="#1-3-from-source-code-to-a-running-program">#</a>1.3 From source code to a running program</h2>
+<p>A C++ program is translated to machine code <strong>ahead of time</strong> by a compiler. The main compilers are <strong>GCC</strong> (<code>g++</code>), <strong>Clang</strong> (<code>clang++</code>) and Microsoft <strong>MSVC</strong> (<code>cl</code>). This course compiles every example with GCC 14 in C++23 mode.</p>
+<p>Building happens in three stages, and knowing them explains most build errors you will ever see:</p>
+<figure class="diagram dg-flow"><div class="svgbox"><svg class="dg" viewBox="0 0 807 170" width="807" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs><rect class="ffile" x="10" y="10" width="92" height="38" rx="6"/><text class="ffile-t" x="56" y="34" text-anchor="middle">main.cpp</text><line class="farrow" x1="105" y1="29" x2="129" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="133.6" y="10" width="280" height="38" rx="20"/><text class="fproc-t" x="274" y="34" text-anchor="middle">preprocessor: #include, #define</text><line class="farrow" x1="417" y1="29" x2="441" y2="29" marker-end="url(#ah)"/><rect class="ffile" x="445.79999999999995" y="10" width="288" height="38" rx="6"/><text class="ffile-t" x="590" y="34" text-anchor="middle">translation unit (pure C++ text)</text><rect class="ffile" x="10" y="66" width="157" height="38" rx="6"/><text class="ffile-t" x="89" y="90" text-anchor="middle">translation unit</text><line class="farrow" x1="170" y1="85" x2="194" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="199.2" y="66" width="329" height="38" rx="20"/><text class="fproc-t" x="364" y="90" text-anchor="middle">compiler: parse, type-check, optimise</text><line class="farrow" x1="532" y1="85" x2="556" y2="85" marker-end="url(#ah)"/><rect class="ffile" x="560.5999999999999" y="66" width="190" height="38" rx="6"/><text class="ffile-t" x="656" y="90" text-anchor="middle">main.o (object file)</text><rect class="ffile" x="10" y="122" width="338" height="38" rx="6"/><text class="ffile-t" x="179" y="146" text-anchor="middle">main.o + geometry.o + standard library</text><line class="farrow" x1="351" y1="141" x2="375" y2="141" marker-end="url(#ah)"/><rect class="fproc" x="379.59999999999997" y="122" width="198" height="38" rx="20"/><text class="fproc-t" x="479" y="146" text-anchor="middle">linker: resolve names</text><line class="farrow" x1="581" y1="141" x2="605" y2="141" marker-end="url(#ah)"/><rect class="ffile" x="609.8" y="122" width="165" height="38" rx="6"/><text class="ffile-t" x="692" y="146" text-anchor="middle">main (executable)</text></svg></div><figcaption>How a C++ program is built</figcaption></figure>
+<ol>
+<li><strong>Preprocessing.</strong> Lines starting with <code>#</code> are handled by the preprocessor, which works on text. <code>#include &lt;print&gt;</code> is literally replaced by the contents of the header file. The result is a <strong>translation unit</strong>: one long stream of C++ with no <code>#</code> lines left.</li>
+<li><strong>Compilation.</strong> The compiler checks types and syntax, then turns the translation unit into machine code in an <strong>object file</strong> (<code>.o</code> on Linux and macOS, <code>.obj</code> on Windows). Each <code>.cpp</code> file is compiled <strong>separately</strong>, without seeing the others.</li>
+<li><strong>Linking.</strong> The linker combines the object files and libraries, connecting every use of a function to its single definition. The result is the executable.</li>
+</ol>
+<p>On your own machine:</p>
+<div class="code" data-lang="bash" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Shell</span><span class="code-actions"></span></div><pre><code><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-Wpedantic<span class="w"> </span>-g<span class="w"> </span>main.cpp<span class="w"> </span>-o<span class="w"> </span>main<span class="w">    </span><span class="c1"># all three steps</span>
+</span><span class="ln">./main
+</span><span class="ln">
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>-c<span class="w"> </span>geometry.cpp<span class="w">        </span><span class="c1"># compile only -&gt; geometry.o</span>
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>-c<span class="w"> </span>main.cpp<span class="w">            </span><span class="c1"># compile only -&gt; main.o</span>
+</span><span class="ln">g++<span class="w"> </span>geometry.o<span class="w"> </span>main.o<span class="w"> </span>-o<span class="w"> </span>main<span class="w">         </span><span class="c1"># link</span>
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>-E<span class="w"> </span>main.cpp<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="w">    </span><span class="c1"># see the translation unit: tens of thousands of lines!</span>
+</span></code></pre><textarea class="raw" hidden>g++ -std=c++23 -Wall -Wextra -Wpedantic -g main.cpp -o main    # all three steps
+./main
+
+g++ -std=c++23 -c geometry.cpp        # compile only -&gt; geometry.o
+g++ -std=c++23 -c main.cpp            # compile only -&gt; main.o
+g++ geometry.o main.o -o main         # link
+g++ -std=c++23 -E main.cpp | wc -l    # see the translation unit: tens of thousands of lines!</textarea></div>
+<p>The flags you should always use while developing:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-std=c++23</code></td>
+<td>which language standard (the default is older)</td>
+</tr>
+<tr>
+<td><code>-Wall -Wextra -Wpedantic</code></td>
+<td>warnings for suspicious code and non-standard extensions</td>
+</tr>
+<tr>
+<td><code>-Werror</code></td>
+<td>turn warnings into errors (common in CI)</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>debugging information: file and line numbers in crash reports and the debugger</td>
+</tr>
+<tr>
+<td><code>-O0</code> / <code>-O2</code> / <code>-O3</code></td>
+<td>optimisation: none (for debugging) up to aggressive (Module 22)</td>
+</tr>
+<tr>
+<td><code>-fsanitize=address,undefined</code></td>
+<td>AddressSanitizer + UndefinedBehaviorSanitizer: catch memory errors and undefined behaviour at run time (section 1.8)</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-qid="01-how-cpp-works-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>You change one line in <code>geometry.cpp</code> of a project with 200 source files. With separate compilation, what has to be redone?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="01-how-cpp-works-q1"><span class="opt-text">All 200 files must be recompiled, then linked</span></label><label class="opt" data-correct="1"><input type="radio" name="01-how-cpp-works-q1"><span class="opt-text">Only <code>geometry.cpp</code> is recompiled; then everything is relinked</span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-cpp-works-q1"><span class="opt-text">Nothing: the linker reads <code>.cpp</code> files directly</span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-cpp-works-q1"><span class="opt-text">Only the link step; the compiler is not needed</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Each <code>.cpp</code> file is compiled into its own object file without looking at the others, so only the changed file needs recompiling. The linker then rebuilds the executable from all the object files. (If you change a <em>header</em>, every file that includes it must be recompiled, which is why large projects keep headers small.)</p></div></div>
+<h2 id="1-4-declarations-definitions-and-headers"><a class="anchor" href="#1-4-declarations-definitions-and-headers">#</a>1.4 Declarations, definitions and headers</h2>
+<p>Because each <code>.cpp</code> file is compiled on its own, the compiler must be told about a function defined elsewhere before it can check a call to it. That is the job of a <strong>declaration</strong>:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">circle_area</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">radius</span><span class="p">);</span><span class="w">            </span><span class="c1">// declaration: name, parameter and return types</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"area = {:.4f}"</span><span class="p">,</span><span class="w"> </span><span class="n">circle_area</span><span class="p">(</span><span class="mf">2.0</span><span class="p">));</span><span class="w">   </span><span class="c1">// the compiler can check this call</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">circle_area</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">radius</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// definition: the actual body</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mf">3.141592653589793</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">radius</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+double circle_area(double radius);            // declaration: name, parameter and return types
+
+int main() {
+    std::println(&quot;area = {:.4f}&quot;, circle_area(2.0));   // the compiler can check this call
+}
+
+double circle_area(double radius) {           // definition: the actual body
+    return 3.141592653589793 * radius * radius;
+}</textarea></div>
+<ul>
+<li>A <strong>declaration</strong> introduces a name and its type. There may be many declarations of the same function.</li>
+<li>A <strong>definition</strong> also provides the body (or, for a variable, the storage). The <strong>one-definition rule (ODR)</strong> says a function or variable may be <em>defined</em> only once in the whole program.</li>
+</ul>
+<p>In a real project the declaration goes into a <strong>header file</strong> that every user includes, and the definition into one <code>.cpp</code> file:</p>
+<div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1">// geometry.hpp ---------------------------------------------------------</span>
+</span><span class="ln"><span class="cp">#pragma once                       </span><span class="c1">// include this file at most once per translation unit</span>
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">circle_area</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">radius</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// geometry.cpp ---------------------------------------------------------</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">"geometry.hpp"</span>
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">circle_area</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">radius</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mf">3.141592653589793</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">radius</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">radius</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// main.cpp ---------------------------------------------------------------</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">"geometry.hpp"</span><span class="w">            </span><span class="c1">// quotes: look in the project first</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">circle_area</span><span class="p">(</span><span class="mf">1.0</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>// geometry.hpp ---------------------------------------------------------
+#pragma once                       // include this file at most once per translation unit
+double circle_area(double radius);
+
+// geometry.cpp ---------------------------------------------------------
+#include &quot;geometry.hpp&quot;
+double circle_area(double radius) { return 3.141592653589793 * radius * radius; }
+
+// main.cpp ---------------------------------------------------------------
+#include &lt;print&gt;
+#include &quot;geometry.hpp&quot;            // quotes: look in the project first
+int main() { std::println(&quot;{}&quot;, circle_area(1.0)); }</textarea></div>
+<p><code>#include &lt;…&gt;</code> searches the system and library directories; <code>#include "…"</code> searches the project directory first. <code>#pragma once</code> (or the older <em>include guards</em>, <code>#ifndef GEOMETRY_HPP …</code>) stops a header from being pasted twice into one translation unit.</p>
+<p>Since C++20 there is also a better mechanism, <strong>modules</strong> (<code>export module geometry;</code> and <code>import geometry;</code>), which are compiled once instead of re-parsed in every file. Compiler and build-system support is now good enough for new projects, and Module 21 covers them. Headers remain everywhere in existing code, so you need both.</p>
+<div class="quiz" data-qid="01-how-cpp-works-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="01-how-cpp-works-q2"><span class="opt-text">A function may be declared several times but defined only once in a program</span></label><label class="opt" data-correct="1"><input type="checkbox" name="01-how-cpp-works-q2"><span class="opt-text"><code>#include</code> copies the text of the header into the file before compilation</span></label><label class="opt" data-correct="0"><input type="checkbox" name="01-how-cpp-works-q2"><span class="opt-text">The compiler reads all <code>.cpp</code> files of a project together, so declarations are optional</span></label><label class="opt" data-correct="1"><input type="checkbox" name="01-how-cpp-works-q2"><span class="opt-text">If two <code>.cpp</code> files each define <code>double area(double)</code>, the linker reports a "multiple definition" error</span></label><label class="opt" data-correct="0"><input type="checkbox" name="01-how-cpp-works-q2"><span class="opt-text"><code>#pragma once</code> stops a header from being included in more than one <code>.cpp</code> file</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Separate compilation means each file needs a declaration of everything it uses. <code>#include</code> is pure text substitution. Two definitions break the one-definition rule, and the linker, which sees all object files, reports it. <code>#pragma once</code> works <em>per translation unit</em>: every <code>.cpp</code> file that needs the header still gets its own copy, which is exactly what you want.</p></div></div>
+<h2 id="1-5-variables-expressions-and-statements"><a class="anchor" href="#1-5-variables-expressions-and-statements">#</a>1.5 Variables, expressions and statements</h2>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w">                 </span><span class="c1">// an integer</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">mass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span><span class="w">             </span><span class="c1">// a double-precision floating-point number</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">9.80665</span><span class="p">;</span><span class="w">      </span><span class="c1">// const: may never change</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mass</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">g</span><span class="p">;</span><span class="w">        </span><span class="c1">// auto: the type (double) is deduced from the initialiser</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">             </span><span class="c1">// assignment</span>
+</span><span class="ln"><span class="w">    </span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w">                    </span><span class="c1">// compound assignment: count = count + 2</span>
+</span><span class="ln"><span class="w">    </span><span class="o">++</span><span class="n">count</span><span class="p">;</span><span class="w">                       </span><span class="c1">// increment</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"count = {}, weight = {:.3f} N"</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">,</span><span class="w"> </span><span class="n">weight</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">heavy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weight</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">10.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"heavy? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">heavy</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int count = 3;                 // an integer
+    double mass = 1.5;             // a double-precision floating-point number
+    const double g = 9.80665;      // const: may never change
+    auto weight = mass * g;        // auto: the type (double) is deduced from the initialiser
+
+    count = count + 1;             // assignment
+    count += 2;                    // compound assignment: count = count + 2
+    ++count;                       // increment
+
+    std::println(&quot;count = {}, weight = {:.3f} N&quot;, count, weight);
+
+    bool heavy = weight &gt; 10.0;
+    std::println(&quot;heavy? {}&quot;, heavy);
+}</textarea></div>
+<ul>
+<li>Every variable has a <strong>type</strong> fixed at compile time. <code>int</code>, <code>double</code>, <code>bool</code>, <code>char</code> and <code>std::string</code> cover most beginner programs; Module 2 goes through all of them.</li>
+<li><strong>Always initialise</strong> variables when you declare them. An uninitialised local <code>int x;</code> holds whatever bits happen to be in memory, and reading it is undefined behaviour.</li>
+<li><code>const</code> means "this never changes". Make everything <code>const</code> that you can; the compiler will catch accidental changes.</li>
+<li><code>auto</code> lets the compiler deduce the type from the initialiser. Use it when the type is obvious or long; spell it out when it documents intent.</li>
+</ul>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">9.80665</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.0</span><span class="p">;</span><span class="w">                          </span><span class="c1">// error: assignment of read-only variable</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    const double g = 9.80665;
+    g = 10.0;                          // error: assignment of read-only variable
+    std::println(&quot;{}&quot;, g);
+}</textarea></div>
+<h2 id="1-6-reading-input"><a class="anchor" href="#1-6-reading-input">#</a>1.6 Reading input</h2>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">age</span><span class="p">;</span><span class="w">           </span><span class="c1">// read a word, then an integer</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                   </span><span class="c1">// the stream is in a failed state if reading failed</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"could not read a name and an age"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"Hello, {}! Next year you will be {}."</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;iostream&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string name;
+    int age = 0;
+    std::cin &gt;&gt; name &gt;&gt; age;           // read a word, then an integer
+    if (!std::cin) {                   // the stream is in a failed state if reading failed
+        std::println(&quot;could not read a name and an age&quot;);
+        return 1;
+    }
+    std::println(&quot;Hello, {}! Next year you will be {}.&quot;, name, age + 1);
+}</textarea><textarea class="stdin-default" hidden>Ada 36
+</textarea></div>
+<p><code>std::cin &gt;&gt; x</code> skips whitespace, reads a value of <code>x</code>'s type and stores it. If the input can't be converted (letters where a number is expected, or end of input), the stream enters a <strong>failed state</strong>, <code>x</code> is left unchanged or set to zero, and every later read does nothing until the state is cleared. <strong>Always check</strong> the stream after reading: <code>if (!std::cin)</code> or, more commonly, put the read in the condition of a loop:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">            </span><span class="c1">// stops at end of input or at the first non-number</span>
+</span><span class="ln"><span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">n</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"read {} numbers, mean = {:.3f}"</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;iostream&gt;
+#include &lt;print&gt;
+
+int main() {
+    double x = 0, sum = 0;
+    int n = 0;
+    while (std::cin &gt;&gt; x) {            // stops at end of input or at the first non-number
+        sum += x;
+        ++n;
+    }
+    std::println(&quot;read {} numbers, mean = {:.3f}&quot;, n, n &gt; 0 ? sum / n : 0.0);
+}</textarea><textarea class="stdin-default" hidden>3.5 4.0
+2.5
+10
+</textarea></div>
+<p>To read a whole line including spaces, use <code>std::getline(std::cin, line)</code>. Module 18 covers parsing text properly.</p>
+<h2 id="1-7-three-kinds-of-errors"><a class="anchor" href="#1-7-three-kinds-of-errors">#</a>1.7 Three kinds of errors</h2>
+<p><strong>Compile-time errors</strong> are found by the compiler: syntax mistakes, type mismatches, unknown names. They are the cheapest errors to have. Read the <strong>first</strong> message carefully; later ones are often consequences of it.</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int n = 10
+    std::println(&quot;{}&quot;, n);
+}</textarea></div>
+<p><strong>Link-time errors</strong> appear when every file compiles but a used function is never defined (or defined twice). The message says <em>undefined reference to …</em>:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">kinetic_energy</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w">    </span><span class="c1">// declared ...</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">kinetic_energy</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln"><span class="c1">// ... but never defined anywhere: the linker can't find it</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+double kinetic_energy(double m, double v);    // declared ...
+
+int main() {
+    std::println(&quot;{}&quot;, kinetic_energy(2.0, 3.0));
+}
+// ... but never defined anywhere: the linker can&#x27;t find it</textarea></div>
+<p><strong>Run-time errors</strong> happen while the program runs. Some are well defined, such as an uncaught exception, which ends the program with a message:</p>
+<div class="code runnable" data-lang="cpp" data-mode="exit" data-flags=""><div class="code-head"><span class="code-label">C++ · exits with an error status on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"v.at(1) = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"v.at(5) = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span><span class="w">   </span><span class="c1">// at() checks the index and throws std::out_of_range</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    std::println(&quot;v.at(1) = {}&quot;, v.at(1));
+    std::println(&quot;v.at(5) = {}&quot;, v.at(5));   // at() checks the index and throws std::out_of_range
+}</textarea></div>
+<h2 id="1-8-undefined-behaviour-and-the-sanitizers"><a class="anchor" href="#1-8-undefined-behaviour-and-the-sanitizers">#</a>1.8 Undefined behaviour and the sanitizers</h2>
+<p>Many mistakes in C++ are not errors at all as far as the language is concerned: they are <strong>undefined behaviour (UB)</strong>. The standard places no requirement on what happens. The program may crash, print garbage, appear to work today and fail after an innocent change, or be "optimised" in surprising ways, because the compiler assumes UB never happens. Common sources:</p>
+<ul>
+<li>reading or writing outside an array or vector (<code>v[5]</code> on a vector of size 3; <code>operator[]</code> does <em>not</em> check),</li>
+<li>using an object after its lifetime has ended (a <em>dangling</em> pointer or reference),</li>
+<li>reading an uninitialised variable,</li>
+<li>signed integer overflow (<code>INT_MAX + 1</code>),</li>
+<li>dividing an integer by zero, and data races between threads (Module 23).</li>
+</ul>
+<p>The defence is to catch UB as early as possible. <strong>Sanitizers</strong> are compiler options that add run-time checks: <strong>AddressSanitizer</strong> (ASan) catches out-of-bounds accesses, use-after-free and leaks; <strong>UndefinedBehaviorSanitizer</strong> (UBSan) catches overflow, bad shifts, misaligned pointers and more. The program below is broken. Run it, then tick <strong>🛡 Sanitizers</strong> (already ticked here) and run it again:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// bug: &lt;= reads v[3], one past the end</span>
+</span><span class="ln"><span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"total = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{10, 20, 30};
+    int total = 0;
+    for (int i = 0; i &lt;= 3; ++i) {     // bug: &lt;= reads v[3], one past the end
+        total += v[i];
+    }
+    std::println(&quot;total = {}&quot;, total);
+}</textarea></div>
+<p>Without the sanitizer the program usually prints a plausible-looking but wrong total. With it, ASan stops at the bad read and reports <code>heap-buffer-overflow</code>, the line number and where the memory was allocated. And signed overflow:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">INT_MAX</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">bigger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">              </span><span class="c1">// signed overflow: undefined behaviour</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">bigger</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;climits&gt;
+#include &lt;print&gt;
+
+int main() {
+    int big = INT_MAX;
+    int bigger = big + 1;              // signed overflow: undefined behaviour
+    std::println(&quot;{}&quot;, bigger);
+}</textarea></div>
+<aside class="callout warn"><div class="callout-title">Watch out</div><p><strong>Develop with sanitizers on.</strong> Every example in this course can be run with them, and every exercise is graded with them. On your own machine, compile tests and debug builds with <code>-fsanitize=address,undefined -g</code>, and release builds without. They slow a program down about 2×, which is a small price for finding the bug on the day you write it.</p></aside>
+<div class="quiz" data-qid="01-how-cpp-works-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A program reads <code>v[10]</code> from a <code>std::vector&lt;int&gt;</code> of size 5 and prints <code>0</code>. Which statement is correct?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="01-how-cpp-works-q3"><span class="opt-text">It is fine: out-of-range elements of a vector are zero</span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-cpp-works-q3"><span class="opt-text">The compiler would have rejected it if it were wrong</span></label><label class="opt" data-correct="1"><input type="radio" name="01-how-cpp-works-q3"><span class="opt-text">It is undefined behaviour; printing <code>0</code> is one possible outcome, and AddressSanitizer would report it</span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-cpp-works-q3"><span class="opt-text">It always crashes, so the program can't have printed anything</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>operator[]</code> performs no bounds check. Reading outside the vector is undefined behaviour: anything may happen, including printing a harmless-looking value. The compiler usually can't see it (the index may come from input). <code>v.at(10)</code> would throw <code>std::out_of_range</code>; AddressSanitizer would catch the bad read in either case.</p></div></div>
+<h2 id="1-9-functions"><a class="anchor" href="#1-9-functions">#</a>1.9 Functions</h2>
+<p>A function packages a computation under a name. Parameters are passed <strong>by value</strong> by default: the function gets its own copy.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">hypotenuse</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">is_even</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                 </span><span class="c1">// % is the remainder</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">print_header</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">title</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// void: returns nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"== {} =="</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print_header</span><span class="p">(</span><span class="s">"Right triangles"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"3-4-? : {}"</span><span class="p">,</span><span class="w"> </span><span class="n">hypotenuse</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"is 10 even? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">is_even</span><span class="p">(</span><span class="mi">10</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cmath&gt;
+#include &lt;print&gt;
+
+double hypotenuse(double a, double b) {
+    return std::sqrt(a * a + b * b);
+}
+
+bool is_even(int n) {
+    return n % 2 == 0;                 // % is the remainder
+}
+
+void print_header(const char* title) { // void: returns nothing
+    std::println(&quot;== {} ==&quot;, title);
+}
+
+int main() {
+    print_header(&quot;Right triangles&quot;);
+    std::println(&quot;3-4-? : {}&quot;, hypotenuse(3, 4));
+    std::println(&quot;is 10 even? {}&quot;, is_even(10));
+}</textarea></div>
+<p><code>&lt;cmath&gt;</code> provides the mathematical functions (<code>std::sqrt</code>, <code>std::sin</code>, <code>std::exp</code>, <code>std::pow</code>, …). The arguments <code>3</code> and <code>4</code> are <code>int</code>s, converted to <code>double</code> because that is what <code>hypotenuse</code> takes. Module 3 covers functions in depth: references, overloading, default arguments and recursion.</p>
+<div class="exercise" data-eid="01-how-cpp-works-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Temperature conversion</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write two functions: <code>double celsius_to_fahrenheit(double c)</code> returning <code>c × 9/5 + 32</code>, and <code>double fahrenheit_to_kelvin(double f)</code> returning <code>(f − 32) × 5/9 + 273.15</code>. Watch out for integer division.</p></div><textarea class="ex-starter" hidden>double celsius_to_fahrenheit(double c) {
+    return 0.0;
+}
+
+double fahrenheit_to_kelvin(double f) {
+    return 0.0;
+}</textarea><textarea class="ex-tests" hidden>int main() {
+    check_close(&quot;water freezes: 0 C = 32 F&quot;, celsius_to_fahrenheit(0.0), 32.0, 1e-9);
+    check_close(&quot;water boils: 100 C = 212 F&quot;, celsius_to_fahrenheit(100.0), 212.0, 1e-9);
+    check_close(&quot;-40 C = -40 F&quot;, celsius_to_fahrenheit(-40.0), -40.0, 1e-9);
+    check_close(&quot;body temperature 37 C&quot;, celsius_to_fahrenheit(37.0), 98.6, 1e-9);
+    check_close(&quot;32 F = 273.15 K&quot;, fahrenheit_to_kelvin(32.0), 273.15, 1e-9);
+    check_close(&quot;absolute zero: -459.67 F = 0 K&quot;, fahrenheit_to_kelvin(-459.67), 0.0, 1e-9);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_close(&quot;water freezes: 0 C = 32 F&quot;, celsius_to_fahrenheit(0.0), 32.0, 1e-9);</code></li><li><code>check_close(&quot;water boils: 100 C = 212 F&quot;, celsius_to_fahrenheit(100.0), 212.0, 1e-9);</code></li><li><code>check_close(&quot;-40 C = -40 F&quot;, celsius_to_fahrenheit(-40.0), -40.0, 1e-9);</code></li><li><code>check_close(&quot;body temperature 37 C&quot;, celsius_to_fahrenheit(37.0), 98.6, 1e-9);</code></li><li><code>check_close(&quot;32 F = 273.15 K&quot;, fahrenheit_to_kelvin(32.0), 273.15, 1e-9);</code></li><li><code>check_close(&quot;absolute zero: -459.67 F = 0 K&quot;, fahrenheit_to_kelvin(-459.67), 0.0, 1e-9);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"water freezes: 0 C = 32 F"</span><span class="p">,</span><span class="w"> </span><span class="n">celsius_to_fahrenheit</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span><span class="w"> </span><span class="mf">32.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"water boils: 100 C = 212 F"</span><span class="p">,</span><span class="w"> </span><span class="n">celsius_to_fahrenheit</span><span class="p">(</span><span class="mf">100.0</span><span class="p">),</span><span class="w"> </span><span class="mf">212.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"-40 C = -40 F"</span><span class="p">,</span><span class="w"> </span><span class="n">celsius_to_fahrenheit</span><span class="p">(</span><span class="mf">-40.0</span><span class="p">),</span><span class="w"> </span><span class="mf">-40.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"body temperature 37 C"</span><span class="p">,</span><span class="w"> </span><span class="n">celsius_to_fahrenheit</span><span class="p">(</span><span class="mf">37.0</span><span class="p">),</span><span class="w"> </span><span class="mf">98.6</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"32 F = 273.15 K"</span><span class="p">,</span><span class="w"> </span><span class="n">fahrenheit_to_kelvin</span><span class="p">(</span><span class="mf">32.0</span><span class="p">),</span><span class="w"> </span><span class="mf">273.15</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"absolute zero: -459.67 F = 0 K"</span><span class="p">,</span><span class="w"> </span><span class="n">fahrenheit_to_kelvin</span><span class="p">(</span><span class="mf">-459.67</span><span class="p">),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    check_close(&quot;water freezes: 0 C = 32 F&quot;, celsius_to_fahrenheit(0.0), 32.0, 1e-9);
+    check_close(&quot;water boils: 100 C = 212 F&quot;, celsius_to_fahrenheit(100.0), 212.0, 1e-9);
+    check_close(&quot;-40 C = -40 F&quot;, celsius_to_fahrenheit(-40.0), -40.0, 1e-9);
+    check_close(&quot;body temperature 37 C&quot;, celsius_to_fahrenheit(37.0), 98.6, 1e-9);
+    check_close(&quot;32 F = 273.15 K&quot;, fahrenheit_to_kelvin(32.0), 273.15, 1e-9);
+    check_close(&quot;absolute zero: -459.67 F = 0 K&quot;, fahrenheit_to_kelvin(-459.67), 0.0, 1e-9);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">celsius_to_fahrenheit</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">9.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">5.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">32.0</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">fahrenheit_to_kelvin</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">32.0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">5.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">9.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">273.15</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>double celsius_to_fahrenheit(double c) {
+    return c * 9.0 / 5.0 + 32.0;
+}
+
+double fahrenheit_to_kelvin(double f) {
+    return (f - 32.0) * 5.0 / 9.0 + 273.15;
+}</textarea></div><p><strong>Line by line.</strong> Writing the constants as <code>9.0</code>, <code>5.0</code> and <code>32.0</code> keeps every operation in floating point. The classic mistake is <code>c * (9 / 5)</code>: <code>9 / 5</code> divides two <code>int</code>s, which truncates to <code>1</code>, so the result would be <code>c + 32</code>. (Written <code>c * 9 / 5</code> it happens to work, because <code>c * 9</code> is already a <code>double</code>; relying on evaluation order like that is fragile.) The tests compare <code>double</code>s with a tolerance because most decimal fractions, such as <code>98.6</code>, can't be represented exactly in binary (Module 2).</p></div></details></div>
+<div class="exercise" data-eid="01-how-cpp-works-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Leap years and day counts</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>bool is_leap(int year)</code>: a year is a leap year if it is divisible by 4, except century years, which must be divisible by 400. Then write <code>int days_in_year(int year)</code> returning 365 or 366, and <code>int days_between_years(int from, int to)</code> returning the total number of days in the years <code>from</code>, <code>from+1</code>, …, <code>to-1</code> (zero if <code>to &lt;= from</code>).</p></div><textarea class="ex-starter" hidden>bool is_leap(int year) {
+    return false;
+}
+
+int days_in_year(int year) {
+    return 365;
+}
+
+int days_between_years(int from, int to) {
+    return 0;
+}</textarea><textarea class="ex-tests" hidden>int main() {
+    check(&quot;2024 is a leap year&quot;, is_leap(2024));
+    check(&quot;2023 is not&quot;, !is_leap(2023));
+    check(&quot;1900 is not (century)&quot;, !is_leap(1900));
+    check(&quot;2000 is (divisible by 400)&quot;, is_leap(2000));
+    check_eq(&quot;days in 2024&quot;, days_in_year(2024), 366);
+    check_eq(&quot;days in 2100&quot;, days_in_year(2100), 365);
+    check_eq(&quot;2000..2001&quot;, days_between_years(2000, 2001), 366);
+    check_eq(&quot;2001..2005&quot;, days_between_years(2001, 2005), 1461);
+    check_eq(&quot;400 years = 146097 days&quot;, days_between_years(1600, 2000), 146097);
+    check_eq(&quot;empty range&quot;, days_between_years(2010, 2010), 0);
+    check_eq(&quot;reversed range&quot;, days_between_years(2010, 2000), 0);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 11 checks your code must pass</summary><div class="answer-body"><ul><li><code>check(&quot;2024 is a leap year&quot;, is_leap(2024));</code></li><li><code>check(&quot;2023 is not&quot;, !is_leap(2023));</code></li><li><code>check(&quot;1900 is not (century)&quot;, !is_leap(1900));</code></li><li><code>check(&quot;2000 is (divisible by 400)&quot;, is_leap(2000));</code></li><li><code>check_eq(&quot;days in 2024&quot;, days_in_year(2024), 366);</code></li><li><code>check_eq(&quot;days in 2100&quot;, days_in_year(2100), 365);</code></li><li><code>check_eq(&quot;2000..2001&quot;, days_between_years(2000, 2001), 366);</code></li><li><code>check_eq(&quot;2001..2005&quot;, days_between_years(2001, 2005), 1461);</code></li><li><code>check_eq(&quot;400 years = 146097 days&quot;, days_between_years(1600, 2000), 146097);</code></li><li><code>check_eq(&quot;empty range&quot;, days_between_years(2010, 2010), 0);</code></li><li><code>check_eq(&quot;reversed range&quot;, days_between_years(2010, 2000), 0);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"2024 is a leap year"</span><span class="p">,</span><span class="w"> </span><span class="n">is_leap</span><span class="p">(</span><span class="mi">2024</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"2023 is not"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">is_leap</span><span class="p">(</span><span class="mi">2023</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"1900 is not (century)"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">is_leap</span><span class="p">(</span><span class="mi">1900</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"2000 is (divisible by 400)"</span><span class="p">,</span><span class="w"> </span><span class="n">is_leap</span><span class="p">(</span><span class="mi">2000</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"days in 2024"</span><span class="p">,</span><span class="w"> </span><span class="n">days_in_year</span><span class="p">(</span><span class="mi">2024</span><span class="p">),</span><span class="w"> </span><span class="mi">366</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"days in 2100"</span><span class="p">,</span><span class="w"> </span><span class="n">days_in_year</span><span class="p">(</span><span class="mi">2100</span><span class="p">),</span><span class="w"> </span><span class="mi">365</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"2000..2001"</span><span class="p">,</span><span class="w"> </span><span class="n">days_between_years</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="mi">2001</span><span class="p">),</span><span class="w"> </span><span class="mi">366</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"2001..2005"</span><span class="p">,</span><span class="w"> </span><span class="n">days_between_years</span><span class="p">(</span><span class="mi">2001</span><span class="p">,</span><span class="w"> </span><span class="mi">2005</span><span class="p">),</span><span class="w"> </span><span class="mi">1461</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"400 years = 146097 days"</span><span class="p">,</span><span class="w"> </span><span class="n">days_between_years</span><span class="p">(</span><span class="mi">1600</span><span class="p">,</span><span class="w"> </span><span class="mi">2000</span><span class="p">),</span><span class="w"> </span><span class="mi">146097</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"empty range"</span><span class="p">,</span><span class="w"> </span><span class="n">days_between_years</span><span class="p">(</span><span class="mi">2010</span><span class="p">,</span><span class="w"> </span><span class="mi">2010</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"reversed range"</span><span class="p">,</span><span class="w"> </span><span class="n">days_between_years</span><span class="p">(</span><span class="mi">2010</span><span class="p">,</span><span class="w"> </span><span class="mi">2000</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    check(&quot;2024 is a leap year&quot;, is_leap(2024));
+    check(&quot;2023 is not&quot;, !is_leap(2023));
+    check(&quot;1900 is not (century)&quot;, !is_leap(1900));
+    check(&quot;2000 is (divisible by 400)&quot;, is_leap(2000));
+    check_eq(&quot;days in 2024&quot;, days_in_year(2024), 366);
+    check_eq(&quot;days in 2100&quot;, days_in_year(2100), 365);
+    check_eq(&quot;2000..2001&quot;, days_between_years(2000, 2001), 366);
+    check_eq(&quot;2001..2005&quot;, days_between_years(2001, 2005), 1461);
+    check_eq(&quot;400 years = 146097 days&quot;, days_between_years(1600, 2000), 146097);
+    check_eq(&quot;empty range&quot;, days_between_years(2010, 2010), 0);
+    check_eq(&quot;reversed range&quot;, days_between_years(2010, 2000), 0);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">is_leap</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">year</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">year</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">400</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">days_in_year</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">is_leap</span><span class="p">(</span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">366</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">365</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">days_between_years</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">to</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">from</span><span class="p">;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">to</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">days_in_year</span><span class="p">(</span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>bool is_leap(int year) {
+    return (year % 4 == 0 &amp;&amp; year % 100 != 0) || year % 400 == 0;
+}
+
+int days_in_year(int year) {
+    return is_leap(year) ? 366 : 365;
+}
+
+int days_between_years(int from, int to) {
+    int total = 0;
+    for (int y = from; y &lt; to; ++y) {
+        total += days_in_year(y);
+    }
+    return total;
+}</textarea></div><p><strong>Line by line.</strong> <code>&amp;&amp;</code> is logical <em>and</em>, <code>||</code> logical <em>or</em>, <code>!=</code> <em>not equal</em>; <code>&amp;&amp;</code> binds tighter than <code>||</code>, but the parentheses make the intent obvious to a reader. The conditional operator <code>cond ? a : b</code> picks one of two values. The loop <code>for (int y = from; y &lt; to; ++y)</code> runs for <code>y = from, …, to − 1</code> and not at all when <code>to &lt;= from</code>, which handles the empty and reversed ranges with no special case. The last test checks the famous fact that the Gregorian calendar repeats every 400 years = 146 097 days = exactly 20 871 weeks.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> A program works perfectly when compiled with <code>-O0</code>, but prints a different answer with <code>-O2</code>. The compiler is not buggy. What is the most likely explanation, and how would you find the cause?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>The program almost certainly has <strong>undefined behaviour</strong>: an out-of-bounds access, an uninitialised variable, signed overflow or a dangling reference. With UB the standard allows any outcome, and the optimiser, which assumes UB never happens, transforms the code in ways that expose it (for example removing an overflow check that "can't" be true). To find it: compile with <code>-fsanitize=address,undefined -g</code> and run the failing case; also turn on <code>-Wall -Wextra</code> and read every warning, and try a second compiler (Clang often warns about different things).</p></div></details>
+<p><strong>2.</strong> Why does C++ need declarations in header files, when languages like Java or Python don't?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Because of <strong>separate compilation</strong>: each <code>.cpp</code> file is compiled on its own, without reading the other source files, so the compiler needs a declaration to check each call and generate the right machine code (argument types, return type, calling convention). The header supplies those declarations by textual inclusion. Java and Python compile or load whole packages with knowledge of other classes' compiled interfaces. C++20 <strong>modules</strong> move C++ in that direction: a module's interface is compiled once and imported, rather than re-parsed as text in every file.</p></div></details>
+<p><strong>3.</strong> Why do you think C++ leaves out-of-bounds <code>operator[]</code> as undefined behaviour rather than always checking the index, and what are the safer alternatives?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Zero overhead: a bounds check costs a comparison and a branch on every access and can stop the compiler from vectorising tight loops, and in a correct program it never fires. C++ therefore offers the unchecked <code>operator[]</code> plus checked alternatives: <code>.at(i)</code>, which throws <code>std::out_of_range</code>; range-<code>for</code> loops and standard algorithms, which can't go out of range at all; and library "hardening" modes (<code>-D_GLIBCXX_ASSERTIONS</code> for GCC's library, standardised as <em>hardened implementations</em> in C++26) that turn <code>operator[]</code> into a checked access in debug or even production builds. Sanitizers catch the remaining cases during testing.</p></div></details>
+<h2 id="module-project-a-unit-converter-command-interpreter"><a class="anchor" href="#module-project-a-unit-converter-command-interpreter">#</a>Module project: a unit-converter command interpreter</h2>
+<p><strong>Goal.</strong> Write a program that reads commands from standard input, one per line, and answers each one. This is the shape of countless real tools: read, parse, act, report.</p>
+<div class="code" data-lang="text" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">c2f 100        -&gt; 100 C = 212.000 F
+</span><span class="ln">f2c 98.6       -&gt; 98.6 F = 37.000 C
+</span><span class="ln">km2mi 42.195   -&gt; 42.195 km = 26.219 mi
+</span><span class="ln">mi2km 1        -&gt; 1 mi = 1.609 km
+</span><span class="ln">help           -&gt; lists the commands
+</span><span class="ln">quit           -&gt; stops (end of input also stops)
+</span></code></pre><textarea class="raw" hidden>c2f 100        -&gt; 100 C = 212.000 F
+f2c 98.6       -&gt; 98.6 F = 37.000 C
+km2mi 42.195   -&gt; 42.195 km = 26.219 mi
+mi2km 1        -&gt; 1 mi = 1.609 km
+help           -&gt; lists the commands
+quit           -&gt; stops (end of input also stops)</textarea></div>
+<p>Requirements:</p>
+<ul>
+<li>one small function per conversion, with named constants (no "magic numbers" inside the formulas);</li>
+<li>unknown commands and missing or invalid numbers produce a helpful message, not a crash or an infinite loop;</li>
+<li>at the end, print how many commands were processed and how many were errors;</li>
+<li>the program returns <code>0</code> if there were no errors and <code>1</code> otherwise.</li>
+</ul>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="cpp" data-mode="exit" data-flags=""><div class="code-head"><span class="code-label">C++ · exits with an error status on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;sstream&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ---- conversions ---------------------------------------------------------</span>
+</span><span class="ln"><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">km_per_mile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.609344</span><span class="p">;</span><span class="w">          </span><span class="c1">// exact, by definition</span>
+</span><span class="ln"><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">kelvin_offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">273.15</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">c_to_f</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">9.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">5.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">32.0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">f_to_c</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">32.0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">5.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">9.0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">c_to_k</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">kelvin_offset</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">km_to_mi</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">km</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">km</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">km_per_mile</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">mi_to_km</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">mi</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">mi</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">km_per_mile</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">print_help</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"commands: c2f c2k f2c km2mi mi2km &lt;value&gt;, help, quit"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// Returns true if the command was handled successfully.</span>
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">run_command</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">cmd</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">istringstream</span><span class="o">&amp;</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"help"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">print_help</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">args</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"error: '{}' needs a number"</span><span class="p">,</span><span class="w"> </span><span class="n">cmd</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"c2f"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} C = {:.3f} F"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">c_to_f</span><span class="p">(</span><span class="n">x</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"c2k"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c_to_k</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"error: {} C is below absolute zero"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} C = {:.3f} K"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">c_to_k</span><span class="p">(</span><span class="n">x</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"f2c"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} F = {:.3f} C"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">f_to_c</span><span class="p">(</span><span class="n">x</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"km2mi"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} km = {:.3f} mi"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">km_to_mi</span><span class="p">(</span><span class="n">x</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"mi2km"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} mi = {:.3f} km"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">mi_to_km</span><span class="p">(</span><span class="n">x</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"error: unknown command '{}' (try 'help')"</span><span class="p">,</span><span class="w"> </span><span class="n">cmd</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">processed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">line</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">        </span><span class="c1">// one command per line</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">istringstream</span><span class="w"> </span><span class="n">words</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">cmd</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">words</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">cmd</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span><span class="w">            </span><span class="c1">// skip blank lines</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"quit"</span><span class="p">)</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">processed</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">run_command</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span><span class="w"> </span><span class="n">words</span><span class="p">))</span><span class="w"> </span><span class="o">++</span><span class="n">errors</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} commands, {} errors"</span><span class="p">,</span><span class="w"> </span><span class="n">processed</span><span class="p">,</span><span class="w"> </span><span class="n">errors</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">errors</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;iostream&gt;
+#include &lt;print&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+
+// ---- conversions ---------------------------------------------------------
+constexpr double km_per_mile = 1.609344;          // exact, by definition
+constexpr double kelvin_offset = 273.15;
+
+double c_to_f(double c) { return c * 9.0 / 5.0 + 32.0; }
+double f_to_c(double f) { return (f - 32.0) * 5.0 / 9.0; }
+double c_to_k(double c) { return c + kelvin_offset; }
+double km_to_mi(double km) { return km / km_per_mile; }
+double mi_to_km(double mi) { return mi * km_per_mile; }
+
+void print_help() {
+    std::println(&quot;commands: c2f c2k f2c km2mi mi2km &lt;value&gt;, help, quit&quot;);
+}
+
+// Returns true if the command was handled successfully.
+bool run_command(const std::string&amp; cmd, std::istringstream&amp; args) {
+    if (cmd == &quot;help&quot;) {
+        print_help();
+        return true;
+    }
+    double x = 0.0;
+    if (!(args &gt;&gt; x)) {
+        std::println(&quot;error: &#x27;{}&#x27; needs a number&quot;, cmd);
+        return false;
+    }
+    if (cmd == &quot;c2f&quot;) {
+        std::println(&quot;{} C = {:.3f} F&quot;, x, c_to_f(x));
+    } else if (cmd == &quot;c2k&quot;) {
+        if (c_to_k(x) &lt; 0.0) {
+            std::println(&quot;error: {} C is below absolute zero&quot;, x);
+            return false;
+        }
+        std::println(&quot;{} C = {:.3f} K&quot;, x, c_to_k(x));
+    } else if (cmd == &quot;f2c&quot;) {
+        std::println(&quot;{} F = {:.3f} C&quot;, x, f_to_c(x));
+    } else if (cmd == &quot;km2mi&quot;) {
+        std::println(&quot;{} km = {:.3f} mi&quot;, x, km_to_mi(x));
+    } else if (cmd == &quot;mi2km&quot;) {
+        std::println(&quot;{} mi = {:.3f} km&quot;, x, mi_to_km(x));
+    } else {
+        std::println(&quot;error: unknown command &#x27;{}&#x27; (try &#x27;help&#x27;)&quot;, cmd);
+        return false;
+    }
+    return true;
+}
+
+int main() {
+    int processed = 0, errors = 0;
+    std::string line;
+    while (std::getline(std::cin, line)) {        // one command per line
+        std::istringstream words(line);
+        std::string cmd;
+        if (!(words &gt;&gt; cmd)) continue;            // skip blank lines
+        if (cmd == &quot;quit&quot;) break;
+        ++processed;
+        if (!run_command(cmd, words)) ++errors;
+    }
+    std::println(&quot;{} commands, {} errors&quot;, processed, errors);
+    return errors == 0 ? 0 : 1;
+}</textarea><textarea class="stdin-default" hidden>help
+c2f 100
+f2c 98.6
+c2k -300
+km2mi 42.195
+mi2km
+foo 3
+
+mi2km 1
+quit
+c2f 0
+</textarea></div>
+<p><strong>Named constants.</strong> <code>constexpr double km_per_mile = 1.609344;</code> gives the number a name and guarantees it is computed at compile time and never changes. A reader sees immediately what <code>1.609344</code> means, and it is defined once.</p>
+<p><strong>Reading lines, then words.</strong> Reading the input with <code>std::getline</code> one line at a time, and then splitting each line with a <code>std::istringstream</code> (a stream that reads from a string), is the robust pattern for command input. If a line is bad, only that line fails: a failed <code>args &gt;&gt; x</code> affects the little per-line stream, not <code>std::cin</code>, so there is no failed state to clear and no risk of an infinite loop. Blank lines are skipped by <code>continue</code>, and <code>quit</code> leaves the loop with <code>break</code>.</p>
+<p><strong>One job per function.</strong> Each conversion is a one-line function, easy to test on its own (exactly as the exercises did). <code>run_command</code> takes the command and the rest of the line, and returns whether it succeeded, so <code>main</code> can count errors without knowing anything about the commands. Passing <code>const std::string&amp;</code> avoids copying the string (Module 5 explains references).</p>
+<p><strong>Exit status.</strong> <code>return errors == 0 ? 0 : 1;</code> follows the Unix convention, so a script can test whether the run was clean (<code>./convert &lt; cmds.txt &amp;&amp; echo ok</code>). With the sample input the program reports 3 errors and so ends with status 1, shown by ▶ Run. Notice that <code>c2f 0</code> after <code>quit</code> is never processed.</p>
+<p><strong>Extensions.</strong> Add more units (pressure, energy: eV, J, kcal/mol); accept the unit pair as two words (<code>convert 100 C F</code>) and look the conversion up in a table instead of an <code>if</code> chain (Module 14 shows <code>std::map</code>); print results with a configurable number of digits (<code>digits 6</code>); and write tests for every conversion in the style of the exercises.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="01-how-cpp-works">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><span></span><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

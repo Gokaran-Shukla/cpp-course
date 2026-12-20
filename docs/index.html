@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/pygments.css">
+
+</head>
+<body data-page="home" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="playground.html">Playground</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<section class="hero">
+  <h1>C++ Mastery</h1>
+  <p class="lede">Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance. 1 modules, 3 quizzes, 2 auto-graded exercises,
+  0 step-by-step memory diagrams, and an ambitious project with a line-by-line solution after every module.
+  Compile and run every example in your browser.</p>
+  <div class="hero-cta">
+    <a class="btn big" id="continue-btn" href="modules/01-how-cpp-works.html">Start the course →</a>
+    <a class="btn ghost big" href="playground.html">Open the playground</a>
+  </div>
+  <div class="hero-stats" id="hero-stats"></div>
+</section>
+<section class="features">
+  <div><b>▶ Compile & run</b><span>Real GCC 14 in C++23 mode, with AddressSanitizer and UBSan one click away: edit any example and run it.</span></div>
+  <div><b>🧠 See memory</b><span>Stack, heap, objects, ownership, moves and pointers, step by step.</span></div>
+  <div><b>✅ Quiz + exercise per concept</b><span>Single- and multiple-answer quizzes, auto-graded coding exercises.</span></div>
+  <div><b>🛠 Ambitious projects</b><span>A real program at the end of every module, explained line by line.</span></div>
+</section>
+<h2 class="section-title">The modules</h2>
+<div class="cards"><h3 class="part-title">Part I · Foundations</h3><a class="card" href="modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><div class="card-top"><span class="cnum">01</span><span class="pill focus">★★★ Core</span></div><h3>How C++ Works</h3><p>What C++ is, where it is used and why it is fast; the zero-overhead principle; the journey from C with Classes (1979) to C++23 and C++26; your first program with std::println and iostream; how a C++ program is built (preprocessor, compiler, linker) and why headers exist; declarations, definitions and the one-definition rule; compile-time, link-time and run-time errors; undefined behaviour and the sanitizers that catch it; the warning flags every C++ programmer uses. Project: a unit-converter command interpreter that reads commands from standard input.</p><div class="card-foot"><span>3 quizzes · 2 exercises · 8 h</span><span class="ring" data-mod="01-how-cpp-works"></span></div></a></div>
+<section id="plan" class="plan"><h2>Study plan and how the course is weighted</h2>
+<p>The course runs to about <strong>245 hours</strong> and is deliberately <strong>unequal</strong>. Modern C++ is a large language, and what separates competent C++ from dangerous C++ is a handful of ideas used everywhere: <strong>value semantics, object lifetime and RAII, move semantics, templates and the standard library, and correct concurrency</strong>. Parts II, III and V carry the most weight; the capstones put all of it to work.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Modules</th>
+<th>Level</th>
+<th>Hours</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I · Foundations</td>
+<td>01–06</td>
+<td>Beginner</td>
+<td>49 h</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>II · Core Modern C++ ★</td>
+<td>07–13</td>
+<td>Intermediate</td>
+<td>57 h</td>
+<td>23%</td>
+</tr>
+<tr>
+<td>III · The Standard Library ★</td>
+<td>14–18</td>
+<td>Intermediate</td>
+<td>39 h</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>IV · Advanced Language</td>
+<td>19–22</td>
+<td>Advanced</td>
+<td>34 h</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>V · Concurrency and Systems ★</td>
+<td>23–25</td>
+<td>Expert</td>
+<td>25 h</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>VI · Capstones and Practice</td>
+<td>26–29</td>
+<td>Expert</td>
+<td>42 h</td>
+<td>17%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Choose a pace</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pace</th>
+<th>Daily time</th>
+<th>Finishes in</th>
+<th>Suggested rhythm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steady</td>
+<td>1 h/day</td>
+<td>about 8 months</td>
+<td>one section a day, the module project at the weekend</td>
+</tr>
+<tr>
+<td>Focused</td>
+<td>2 h/day</td>
+<td>about 4 months</td>
+<td>one module per 4 days</td>
+</tr>
+<tr>
+<td>Intensive</td>
+<td>5 h/day</td>
+<td>about 7 weeks</td>
+<td>one module per 2 days, project included</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The method that works</strong></p>
+<ol>
+<li><strong>Predict, then run.</strong> Before pressing ▶ Run, write down what you expect the program to print. Wrong predictions are where learning happens.</li>
+<li><strong>Break things on purpose.</strong> Read past the end of a vector, use an object after it's destroyed, overflow a signed integer, forget a <code>return</code>, and read what the compiler or the sanitizer says. Tick <strong>🛡 Sanitizers</strong> on any example to compile it with AddressSanitizer and UndefinedBehaviorSanitizer, which turn silent undefined behaviour into a precise report.</li>
+<li><strong>Step through every 🧠 memory diagram</strong> until the stack, the heap, object lifetimes, ownership and moves are second nature.</li>
+<li><strong>Solve every auto-graded exercise</strong> (one per concept): press ▶ Run tests until all pass (with the sanitizers on), then read the line-by-line walkthrough even if you passed.</li>
+<li><strong>Quizzes are not optional.</strong> Retry until you are correct <em>and</em> can explain why each wrong option is wrong.</li>
+<li><strong>Build each module project yourself first.</strong> Open the solution only to compare, then type it in and run it.</li>
+<li><strong>Install a compiler too.</strong> GCC and Clang are free on every platform (MSVC on Windows); from Module 21 on, build multi-file projects with CMake and run them under the sanitizers and a debugger.</li>
+<li><strong>Spaced repetition:</strong> once a week, do 20 questions in the <a href="arena.html">Practice Arena</a>, drawn from your review deck.</li>
+</ol>
+<p><strong>Prerequisites:</strong> none for Part I, though some programming experience helps. Parts IV–VI assume Parts I–III.</p>
+<p><strong>About the code in this course.</strong> Examples are <strong>modern, standard C++23</strong> (with C++26 features marked where they appear). They are compiled with <code>g++ -std=c++23 -Wall -Wextra -Wpedantic</code>, and every runnable example and exercise solution is also tested under AddressSanitizer and UndefinedBehaviorSanitizer. Every example is a single file.</p></section>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/memviz.js" defer></script>
+<script src="assets/widgets.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

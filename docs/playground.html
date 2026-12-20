@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/pygments.css">
+
+</head>
+<body data-page="playground" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="playground.html">Playground</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<h1>Playground</h1>
+<p class="lede">Write any C++ program here and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to compile and run it with GCC 14
+(<code>-std=c++23 -Wall -Wextra -Wpedantic</code>). Tick <b>Sanitizers</b> to add AddressSanitizer and UndefinedBehaviorSanitizer,
+which catch memory errors and undefined behaviour with a precise report. Your code is saved in this browser.</p>
+<div class="code runnable playground" data-lang="cpp" data-mode="" data-flags="" id="pg">
+<div class="code-head"><span class="code-label">C++ · playground</span><span class="code-actions"></span></div>
+<pre><code></code></pre>
+<textarea class="raw" hidden>#include &lt;numeric&gt;
+#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;double&gt; x{4, 8, 15, 16, 23, 42};
+    double sum = std::accumulate(x.begin(), x.end(), 0.0);
+    std::println("{} numbers, sum = {}, mean = {:.3f}", x.size(), sum, sum / x.size());
+}</textarea>
+</div>
+<h3>Examples to load</h3><div class="examples" id="pg-examples"></div>
+<h3>Interactive tools</h3>
+<div class="widget" data-widget="intbits" data-args=""></div>
+<div class="widget" data-widget="floatbits" data-args=""></div>
+<div class="widget" data-widget="ptrarith" data-args=""></div>
+<div class="widget" data-widget="structpad" data-args=""></div>
+<div class="widget" data-widget="sortviz" data-args="alg=quick n=48"></div>
+<div class="widget" data-widget="cachesim" data-args=""></div>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/memviz.js" defer></script>
+<script src="assets/widgets.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
