@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object Lifetime, Undefined Behaviour and Sanitizers · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li><li class=""><a href="../modules/02-types-values-initialisation.html" data-mod="02-types-values-initialisation"><span class="mnum">2</span><span class="mtitle">Types, Values and Initialisation</span><span class="mprog" data-mod="02-types-values-initialisation"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-vectors-standard-library.html" data-mod="04-strings-vectors-standard-library"><span class="mnum">4</span><span class="mtitle">Strings, Vectors and the Standard Library Basics</span><span class="mprog" data-mod="04-strings-vectors-standard-library"></span></a></li><li class=""><a href="../modules/05-references-pointers-memory.html" data-mod="05-references-pointers-memory"><span class="mnum">5</span><span class="mtitle">References, Pointers and Memory</span><span class="mprog" data-mod="05-references-pointers-memory"></span></a></li><li class=""><a href="../modules/06-classes-and-encapsulation.html" data-mod="06-classes-and-encapsulation"><span class="mnum">6</span><span class="mtitle">Classes and Encapsulation</span><span class="mprog" data-mod="06-classes-and-encapsulation"></span></a></li><li class="side-part">Part II · Core Modern C++</li><li class=""><a href="../modules/07-raii-and-smart-pointers.html" data-mod="07-raii-and-smart-pointers"><span class="mnum">7</span><span class="mtitle">RAII and Resource Management</span><span class="mprog" data-mod="07-raii-and-smart-pointers"></span></a></li><li class=""><a href="../modules/08-copy-and-move-semantics.html" data-mod="08-copy-and-move-semantics"><span class="mnum">8</span><span class="mtitle">Copy and Move Semantics</span><span class="mprog" data-mod="08-copy-and-move-semantics"></span></a></li><li class=""><a href="../modules/09-operator-overloading-value-types.html" data-mod="09-operator-overloading-value-types"><span class="mnum">9</span><span class="mtitle">Operator Overloading and Value Types</span><span class="mprog" data-mod="09-operator-overloading-value-types"></span></a></li><li class=""><a href="../modules/10-inheritance-and-polymorphism.html" data-mod="10-inheritance-and-polymorphism"><span class="mnum">10</span><span class="mtitle">Inheritance and Polymorphism</span><span class="mprog" data-mod="10-inheritance-and-polymorphism"></span></a></li><li class=""><a href="../modules/11-templates.html" data-mod="11-templates"><span class="mnum">11</span><span class="mtitle">Templates</span><span class="mprog" data-mod="11-templates"></span></a></li><li class=""><a href="../modules/12-concepts.html" data-mod="12-concepts"><span class="mnum">12</span><span class="mtitle">Concepts</span><span class="mprog" data-mod="12-concepts"></span></a></li><li class=""><a href="../modules/13-error-handling.html" data-mod="13-error-handling"><span class="mnum">13</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="13-error-handling"></span></a></li><li class="side-part">Part III · The Standard Library</li><li class=""><a href="../modules/14-containers.html" data-mod="14-containers"><span class="mnum">14</span><span class="mtitle">Containers</span><span class="mprog" data-mod="14-containers"></span></a></li><li class=""><a href="../modules/15-iterators-and-algorithms.html" data-mod="15-iterators-and-algorithms"><span class="mnum">15</span><span class="mtitle">Iterators and Algorithms</span><span class="mprog" data-mod="15-iterators-and-algorithms"></span></a></li><li class=""><a href="../modules/16-ranges-and-views.html" data-mod="16-ranges-and-views"><span class="mnum">16</span><span class="mtitle">Ranges and Views</span><span class="mprog" data-mod="16-ranges-and-views"></span></a></li><li class=""><a href="../modules/17-lambdas-and-functional-programming.html" data-mod="17-lambdas-and-functional-programming"><span class="mnum">17</span><span class="mtitle">Lambdas and Functional Programming</span><span class="mprog" data-mod="17-lambdas-and-functional-programming"></span></a></li><li class=""><a href="../modules/18-text-formatting-io-chrono.html" data-mod="18-text-formatting-io-chrono"><span class="mnum">18</span><span class="mtitle">Text, Formatting, Files and Time</span><span class="mprog" data-mod="18-text-formatting-io-chrono"></span></a></li><li class="side-part">Part IV · Advanced Language</li><li class=""><a href="../modules/19-compile-time-programming.html" data-mod="19-compile-time-programming"><span class="mnum">19</span><span class="mtitle">Compile-Time Programming</span><span class="mprog" data-mod="19-compile-time-programming"></span></a></li><li class="active"><a href="../modules/20-memory-model-and-undefined-behaviour.html" data-mod="20-memory-model-and-undefined-behaviour"><span class="mnum">20</span><span class="mtitle">Object Lifetime, Undefined Behaviour and Sanitizers</span><span class="mprog" data-mod="20-memory-model-and-undefined-behaviour"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="20-memory-model-and-undefined-behaviour">
+  <div class="module-hero">
+    <div class="kicker">Module 20 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 9 h</span><span class="pill">1 quiz</span><span class="pill">2 exercises</span></div>
+    <h1>Object Lifetime, Undefined Behaviour and Sanitizers</h1>
+    <p class="lede">The rules underneath everything. Storage versus objects; object lifetime precisely, placement new, explicit destructor calls, std::construct_at and implicit-lifetime types; alignment, alignas and over-aligned allocation; strict aliasing, and type punning done legally with memcpy, bit_cast and byte views; the four casts and what each may do; a catalogue of undefined behaviour with a live demonstration of each and the tool that catches it (ASan, UBSan, LeakSanitizer, compiler warnings, -fanalyzer, library hardening); how optimisers exploit UB; floating-point exceptions. Project: an arena allocator with correct alignment, placement construction, reverse-order destruction and AddressSanitizer poisoning that catches overflows into unused memory.</p>
+    <div class="mod-score" data-mod="20-memory-model-and-undefined-behaviour"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#20-1-storage-and-objects">20.1 Storage and objects</a></li><li><a href="#20-2-alignment">20.2 Alignment</a></li><li><a href="#20-3-strict-aliasing-and-legal-type-punning">20.3 Strict aliasing and legal type punning</a></li><li><a href="#20-4-the-four-casts">20.4 The four casts</a></li><li><a href="#20-5-a-catalogue-of-undefined-behaviour">20.5 A catalogue of undefined behaviour</a></li><li><a href="#20-6-how-optimisers-exploit-ub">20.6 How optimisers exploit UB</a></li><li><a href="#20-7-floating-point-exceptions">20.7 Floating-point exceptions</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-an-arena-allocator">Module project: an arena allocator</a></li></ol></details>
+  <p>Earlier modules warned about undefined behaviour in passing. This module goes underneath: what an <em>object</em> is, when it starts and stops existing, what the compiler is allowed to assume, and how to write low-level code (custom allocators, serialisation, type punning, memory pools) without breaking the rules. You won't need this every day, but it is what separates code that happens to work from code that is correct, and it explains why sanitizers are such valuable tools.</p>
+<h2 id="20-1-storage-and-objects"><a class="anchor" href="#20-1-storage-and-objects">#</a>20.1 Storage and objects</h2>
+<p><strong>Storage</strong> is raw memory: bytes with an address. An <strong>object</strong> is a region of storage with a type, a lifetime and a value. Creating storage (by <code>malloc</code>, an <code>std::byte</code> buffer, an allocator) does not by itself create objects in it, and an object's lifetime can end while its storage remains (after its destructor runs, or when the storage is reused).</p>
+<p>The language rule that matters: <strong>you may only access an object within its lifetime, through a type that's allowed to access it.</strong> Everything else is undefined.</p>
+<h3 id="placement-new-and-explicit-destruction"><a class="anchor" href="#placement-new-and-explicit-destruction">#</a>Placement new and explicit destruction</h3>
+<p><code>new (address) T(args)</code> (<strong>placement new</strong>) constructs an object in storage you already have; it allocates nothing. The matching operation is calling the destructor explicitly, <code>p-&gt;~T()</code>, or <code>std::destroy_at(p)</code>. This is how <code>std::vector</code>, <code>std::optional</code> and every container separate allocation from construction:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstddef&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;new&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">alignas</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">storage</span><span class="p">[</span><span class="k">sizeof</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">)];</span><span class="w">   </span><span class="c1">// raw, suitably aligned storage</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">*</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="p">(</span><span class="n">storage</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">"constructed in place"</span><span class="p">);</span><span class="w"> </span><span class="c1">// lifetime begins</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} ({} chars)"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="o">-&gt;</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">destroy_at</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w">                                              </span><span class="c1">// lifetime ends; storage remains</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">construct_at</span><span class="p">(</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">storage</span><span class="p">),</span><span class="w"> </span><span class="s">"a second object, same storage"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">destroy_at</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w">                                              </span><span class="c1">// must destroy, or its heap buffer leaks</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstddef&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+
+int main() {
+    alignas(std::string) std::byte storage[sizeof(std::string)];   // raw, suitably aligned storage
+
+    std::string* s = new (storage) std::string(&quot;constructed in place&quot;); // lifetime begins
+    std::println(&quot;{} ({} chars)&quot;, *s, s-&gt;size());
+    std::destroy_at(s);                                              // lifetime ends; storage remains
+
+    s = std::construct_at(reinterpret_cast&lt;std::string*&gt;(storage), &quot;a second object, same storage&quot;);
+    std::println(&quot;{}&quot;, *s);
+    std::destroy_at(s);                                              // must destroy, or its heap buffer leaks
+}</textarea></div>
+<p><code>std::construct_at</code> (C++20) is the constexpr-friendly spelling of placement new. Rules: the storage must be large enough and suitably <strong>aligned</strong>; every constructed object must be destroyed exactly once (unless its destructor is trivial and nothing depends on it running); and after reusing storage, use the pointer <em>returned</em> by placement new, not an old pointer to the previous object (or launder it with <code>std::launder</code>).</p>
+<h3 id="implicit-lifetime-types"><a class="anchor" href="#implicit-lifetime-types">#</a>Implicit-lifetime types</h3>
+<p>For simple types (scalars, arrays, and aggregates and trivially copyable classes with trivial destructors), C++20 says certain operations <strong>implicitly create</strong> objects as needed: <code>std::malloc</code>, <code>operator new</code>, <code>std::memcpy</code>, and starting the lifetime of a byte array. That's why <code>int* p = static_cast&lt;int*&gt;(std::malloc(4 * sizeof(int))); p[0] = 1;</code> is valid C++ (it wasn't, technically, before C++20). C++23's <code>std::start_lifetime_as&lt;T&gt;(p)</code> makes it explicit for data that arrived in a buffer (from a file or the network).</p>
+<h2 id="20-2-alignment"><a class="anchor" href="#20-2-alignment">#</a>20.2 Alignment</h2>
+<p>Every type has an <strong>alignment</strong> (a power of two): its objects must be placed at addresses divisible by it. <code>alignof(T)</code> queries it, <code>alignas(N)</code> raises it:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstddef&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;new&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">alignas</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span><span class="w"> </span><span class="n">CacheLine</span><span class="w"> </span><span class="p">{</span><span class="w">             </span><span class="c1">// one per cache line: avoids false sharing (Module 23)</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"alignof: char {}, int {}, double {}, long double {}, max_align_t {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="k">alignof</span><span class="p">(</span><span class="kt">char</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="kt">int</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="kt">double</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="kt">double</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">max_align_t</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"CacheLine: sizeof {}, alignof {}"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">CacheLine</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="n">CacheLine</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">CacheLine</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w">         </span><span class="c1">// C++17: operator new honours over-alignment</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"heap array aligned to 64? {}"</span><span class="p">,</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="p">[]</span><span class="w"> </span><span class="n">lines</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">alignas</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">simd_buffer</span><span class="p">[</span><span class="mi">8</span><span class="p">]{};</span><span class="w">     </span><span class="c1">// e.g. for 256-bit AVX loads</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"simd buffer aligned to 32? {}"</span><span class="p">,</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">simd_buffer</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">32</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">raw</span><span class="p">[</span><span class="mi">100</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">space</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">align</span><span class="p">(</span><span class="k">alignof</span><span class="p">(</span><span class="kt">double</span><span class="p">),</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">space</span><span class="p">))</span><span class="w">   </span><span class="c1">// finds the next suitably aligned address</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"aligned slot for a double {} bytes into the buffer"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">raw</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+#include &lt;print&gt;
+
+struct alignas(64) CacheLine {             // one per cache line: avoids false sharing (Module 23)
+    long long counter = 0;
+};
+
+int main() {
+    std::println(&quot;alignof: char {}, int {}, double {}, long double {}, max_align_t {}&quot;,
+                 alignof(char), alignof(int), alignof(double), alignof(long double), alignof(std::max_align_t));
+    std::println(&quot;CacheLine: sizeof {}, alignof {}&quot;, sizeof(CacheLine), alignof(CacheLine));
+
+    auto* lines = new CacheLine[4];         // C++17: operator new honours over-alignment
+    std::println(&quot;heap array aligned to 64? {}&quot;, reinterpret_cast&lt;std::uintptr_t&gt;(lines) % 64 == 0);
+    delete[] lines;
+
+    alignas(32) float simd_buffer[8]{};     // e.g. for 256-bit AVX loads
+    std::println(&quot;simd buffer aligned to 32? {}&quot;, reinterpret_cast&lt;std::uintptr_t&gt;(simd_buffer) % 32 == 0);
+
+    std::byte raw[100];
+    void* p = raw + 3;
+    std::size_t space = sizeof raw - 3;
+    if (std::align(alignof(double), sizeof(double), p, space))   // finds the next suitably aligned address
+        std::println(&quot;aligned slot for a double {} bytes into the buffer&quot;, static_cast&lt;std::byte*&gt;(p) - raw);
+}</textarea></div>
+<p>Accessing an object through a misaligned pointer is undefined behaviour. On x86 it usually "works" (slowly); on ARM and in SIMD code it can crash; and the compiler may generate instructions that assume alignment. UBSan reports misaligned accesses:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">alignas</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="mi">16</span><span class="p">]{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">buffer</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">   </span><span class="c1">// address not divisible by 4</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">);</span><span class="w">                                   </span><span class="c1">// misaligned load (and an aliasing violation)</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstdint&gt;
+#include &lt;print&gt;
+
+int main() {
+    alignas(8) unsigned char buffer[16]{1, 2, 3, 4, 5, 6, 7, 8, 9};
+    auto* p = reinterpret_cast&lt;std::uint32_t*&gt;(buffer + 1);   // address not divisible by 4
+    std::println(&quot;{}&quot;, *p);                                   // misaligned load (and an aliasing violation)
+}</textarea></div>
+<h2 id="20-3-strict-aliasing-and-legal-type-punning"><a class="anchor" href="#20-3-strict-aliasing-and-legal-type-punning">#</a>20.3 Strict aliasing and legal type punning</h2>
+<p>The <strong>strict aliasing rule</strong>: an object may only be accessed through a glvalue of its own type (or a related signed/unsigned or cv-qualified type), or through <code>char</code>, <code>unsigned char</code> or <code>std::byte</code>. Reading a <code>float</code>'s storage through an <code>int*</code> is undefined. The rule lets the compiler assume that a write through an <code>int*</code> can't change a <code>float</code>, which enables important optimisations, and code that breaks it can be miscompiled at <code>-O2</code>:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;bit&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstring&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">float</span><span class="w"> </span><span class="nf">fast_inverse_sqrt</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                 </span><span class="c1">// the famous Quake III trick, written legally</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">bit_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">x</span><span class="p">);</span><span class="w">      </span><span class="c1">// C++20: reinterpret the bits, by value</span>
+</span><span class="ln"><span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x5f3759df</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">bit_cast</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mf">1.5f</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.5f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">y</span><span class="p">);</span><span class="w">          </span><span class="c1">// one Newton step</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">float_bits_memcpy</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">         </span><span class="c1">// the pre-C++20 legal way</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">u</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static_assert</span><span class="p">(</span><span class="k">sizeof</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">f</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">u</span><span class="p">);</span><span class="w">                  </span><span class="c1">// compilers turn this into a register move</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">u</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"1/sqrt(2) approx {:.6f}, exact {:.6f}"</span><span class="p">,</span><span class="w"> </span><span class="n">fast_inverse_sqrt</span><span class="p">(</span><span class="mf">2.0f</span><span class="p">),</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"bits of 1.0f: {:#010x} and {:#010x}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">bit_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="mf">1.0f</span><span class="p">),</span><span class="w"> </span><span class="n">float_bits_memcpy</span><span class="p">(</span><span class="mf">1.0f</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// NOT allowed: *reinterpret_cast&lt;std::uint32_t*&gt;(&amp;f)  (aliasing violation)</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// NOT allowed in C++: reading a union member other than the last one written</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;bit&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;print&gt;
+
+float fast_inverse_sqrt(float x) {                 // the famous Quake III trick, written legally
+    auto i = std::bit_cast&lt;std::uint32_t&gt;(x);      // C++20: reinterpret the bits, by value
+    i = 0x5f3759df - (i &gt;&gt; 1);
+    float y = std::bit_cast&lt;float&gt;(i);
+    return y * (1.5f - 0.5f * x * y * y);          // one Newton step
+}
+
+std::uint32_t float_bits_memcpy(float f) {         // the pre-C++20 legal way
+    std::uint32_t u;
+    static_assert(sizeof u == sizeof f);
+    std::memcpy(&amp;u, &amp;f, sizeof u);                  // compilers turn this into a register move
+    return u;
+}
+
+int main() {
+    std::println(&quot;1/sqrt(2) approx {:.6f}, exact {:.6f}&quot;, fast_inverse_sqrt(2.0f), 1.0 / std::sqrt(2.0));
+    std::println(&quot;bits of 1.0f: {:#010x} and {:#010x}&quot;, std::bit_cast&lt;std::uint32_t&gt;(1.0f), float_bits_memcpy(1.0f));
+    // NOT allowed: *reinterpret_cast&lt;std::uint32_t*&gt;(&amp;f)  (aliasing violation)
+    // NOT allowed in C++: reading a union member other than the last one written
+}</textarea></div>
+<p>The legal tools: <strong><code>std::bit_cast</code></strong> for same-size trivially copyable types; <strong><code>std::memcpy</code></strong> into a correctly typed object; viewing any object's <strong>bytes</strong> through <code>unsigned char*</code> or <code>std::byte*</code>. Unions for type punning are allowed in C but undefined in C++ (GCC documents it as working, as an extension; don't rely on it).</p>
+<h2 id="20-4-the-four-casts"><a class="anchor" href="#20-4-the-four-casts">#</a>20.4 The four casts</h2>
+<table>
+<thead>
+<tr>
+<th>Cast</th>
+<th>Does</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static_cast&lt;T&gt;(x)</code></td>
+<td>conversions the compiler can check: numeric, up/down a class hierarchy (unchecked downcast), <code>void*</code> to <code>T*</code>, enum ↔ int</td>
+<td>most explicit conversions</td>
+</tr>
+<tr>
+<td><code>dynamic_cast&lt;T&gt;(x)</code></td>
+<td>checked downcast in a polymorphic hierarchy (run-time check)</td>
+<td>Module 10</td>
+</tr>
+<tr>
+<td><code>const_cast&lt;T&gt;(x)</code></td>
+<td>adds or removes <code>const</code>/<code>volatile</code></td>
+<td>calling legacy APIs that aren't const-correct; modifying an object that was <em>defined</em> <code>const</code> through it is UB</td>
+</tr>
+<tr>
+<td><code>reinterpret_cast&lt;T&gt;(x)</code></td>
+<td>reinterprets a pointer or reference as an unrelated type, or a pointer as an integer</td>
+<td>low-level code: byte views, pointer ↔ <code>std::uintptr_t</code>; the result may only be used in limited ways</td>
+</tr>
+</tbody>
+</table>
+<p>A C-style cast <code>(T)x</code> tries <code>const_cast</code>, <code>static_cast</code>, <code>reinterpret_cast</code> and combinations until one compiles, so it can silently do something dangerous. The explicit casts say what you mean and are easy to search for.</p>
+<div class="quiz" data-qid="20-memory-model-and-undefined-behaviour-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these are undefined behaviour? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="20-memory-model-and-undefined-behaviour-q1"><span class="opt-text">Reading a <code>float</code> through <code>*reinterpret_cast&lt;int*&gt;(&amp;f)</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="20-memory-model-and-undefined-behaviour-q1"><span class="opt-text"><code>std::bit_cast&lt;std::uint32_t&gt;(f)</code> for a <code>float f</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="20-memory-model-and-undefined-behaviour-q1"><span class="opt-text">Modifying <code>const int n = 5;</code> through <code>*const_cast&lt;int*&gt;(&amp;n) = 6;</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="20-memory-model-and-undefined-behaviour-q1"><span class="opt-text">Reading the bytes of any object through an <code>unsigned char*</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="20-memory-model-and-undefined-behaviour-q1"><span class="opt-text">Using the old pointer to an object after placement-new'ing a different type into its storage, without <code>std::launder</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The aliasing rule forbids accessing a <code>float</code> through an <code>int</code> glvalue; <code>bit_cast</code> copies the bits into a new object, which is fine. Modifying an object defined as <code>const</code> is undefined no matter how you got a non-const path to it. Byte access through <code>unsigned char</code>, <code>char</code> and <code>std::byte</code> is explicitly allowed. After storage reuse, old pointers refer to the dead object; use the new pointer.</p></div></div>
+<h2 id="20-5-a-catalogue-of-undefined-behaviour"><a class="anchor" href="#20-5-a-catalogue-of-undefined-behaviour">#</a>20.5 A catalogue of undefined behaviour</h2>
+<p>Each example below is broken on purpose; the <strong>🛡 Sanitizers</strong> checkbox is ticked, so the right tool reports it. Try unticking it to see what the program does without the check, which is often worse: plausible garbage.</p>
+<p><strong>Out-of-bounds access (ASan: <code>stack-buffer-overflow</code> / <code>heap-buffer-overflow</code>):</strong></p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span><span class="w">              </span><span class="c1">// operator[] doesn't check</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;array&gt;
+#include &lt;print&gt;
+
+int main() {
+    std::array&lt;int, 4&gt; a{1, 2, 3, 4};
+    int i = 4;
+    std::println(&quot;{}&quot;, a[i]);              // operator[] doesn&#x27;t check
+}</textarea></div>
+<p><strong>Use after scope (ASan: <code>stack-use-after-scope</code>):</strong></p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                                      </span><span class="c1">// x's lifetime has ended</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int* p = nullptr;
+    {
+        int x = 42;
+        p = &amp;x;
+    }                                      // x&#x27;s lifetime has ended
+    std::println(&quot;{}&quot;, *p);
+}</textarea></div>
+<p><strong>Signed overflow, oversized shifts, division by zero (UBSan):</strong></p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">**</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">shift</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">31</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">argc</span><span class="p">;</span><span class="w">                 </span><span class="c1">// 32 at run time</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">shift</span><span class="p">);</span><span class="w">        </span><span class="c1">// shift exponent too large</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;climits&gt;
+#include &lt;print&gt;
+
+int main(int argc, char**) {
+    int shift = 31 + argc;                 // 32 at run time
+    std::println(&quot;{}&quot;, 1 &lt;&lt; shift);        // shift exponent too large
+}</textarea></div>
+<p><strong>Null pointer dereference and invalid values (UBSan):</strong></p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Colour</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">red</span><span class="p">,</span><span class="w"> </span><span class="n">green</span><span class="p">,</span><span class="w"> </span><span class="n">blue</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">is_primary</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">**</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="n">argc</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">   </span><span class="c1">// 2, not a valid bool</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static_assert</span><span class="p">(</span><span class="k">sizeof</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">__builtin_memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">is_primary</span><span class="p">(</span><span class="n">b</span><span class="p">));</span><span class="w">     </span><span class="c1">// load of value 2, which is not a valid value for type 'bool'</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+enum class Colour : unsigned char { red, green, blue };
+
+bool is_primary(bool b) { return b; }
+
+int main(int argc, char**) {
+    unsigned char raw = static_cast&lt;unsigned char&gt;(argc + 1);   // 2, not a valid bool
+    bool b;
+    static_assert(sizeof b == 1);
+    __builtin_memcpy(&amp;b, &amp;raw, 1);
+    std::println(&quot;{}&quot;, is_primary(b));     // load of value 2, which is not a valid value for type &#x27;bool&#x27;
+}</textarea></div>
+<p><strong>Leaks (LeakSanitizer, part of ASan):</strong></p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span><span class="w"> </span><span class="n">Node</span><span class="o">*</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Node</span><span class="o">*</span><span class="w"> </span><span class="n">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">head</span><span class="o">-&gt;</span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">head</span><span class="p">;</span><span class="w">                           </span><span class="c1">// the second node (and its vector's buffer) leaks</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;vector&gt;
+
+struct Node { std::vector&lt;int&gt; data = std::vector&lt;int&gt;(100); Node* next = nullptr; };
+
+int main() {
+    Node* head = new Node;
+    head-&gt;next = new Node;
+    delete head;                           // the second node (and its vector&#x27;s buffer) leaks
+}</textarea></div>
+<p><strong>Uninitialised reads</strong> are <em>not</em> caught by ASan or UBSan (Clang's MemorySanitizer and Valgrind catch them). GCC's warnings catch many, and <code>-ftrivial-auto-var-init=zero</code> (GCC 12+, Clang) makes uninitialised locals deterministic zero as a hardening measure:</p>
+<div class="code runnable" data-lang="cpp" data-mode="warn" data-flags=""><div class="code-head"><span class="code-label">C++ · triggers a warning on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">**</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="p">;</span><span class="w">                             </span><span class="c1">// uninitialised</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">argc</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p">);</span><span class="w">             </span><span class="c1">// -Wmaybe-uninitialized at -O1 and above; garbage at run time</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main(int argc, char**) {
+    int total;                             // uninitialised
+    if (argc &gt; 5) total = 1;
+    std::println(&quot;{}&quot;, total);             // -Wmaybe-uninitialized at -O1 and above; garbage at run time
+}</textarea></div>
+<p><strong>Float-to-int overflow</strong> (<code>static_cast&lt;int&gt;(1e20)</code>) is undefined too, but GCC's <code>-fsanitize=undefined</code> does not include the check by default: add <code>-fsanitize=float-cast-overflow</code>.</p>
+<h3 id="other-tools"><a class="anchor" href="#other-tools">#</a>Other tools</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Catches</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Wall -Wextra -Wpedantic</code>, <code>-Wconversion</code>, <code>-Wshadow</code></td>
+<td>many likely bugs at compile time</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>-D_GLIBCXX_ASSERTIONS</code> (libstdc++) / <code>-D_LIBCPP_HARDENING_MODE=...</code> (libc++)</td>
+<td>out-of-range <code>operator[]</code>, <code>front()</code> on empty containers, and other precondition violations in the standard library</td>
+<td>small; usable in production</td>
+</tr>
+<tr>
+<td>AddressSanitizer + LeakSanitizer</td>
+<td>bounds, use-after-free/return/scope, double free, leaks</td>
+<td>~2× time, ~3× memory</td>
+</tr>
+<tr>
+<td>UndefinedBehaviorSanitizer</td>
+<td>overflow, shifts, null, alignment, invalid values, bad casts</td>
+<td>small</td>
+</tr>
+<tr>
+<td>ThreadSanitizer</td>
+<td>data races (Module 23)</td>
+<td>5–15× time</td>
+</tr>
+<tr>
+<td>MemorySanitizer (Clang), Valgrind</td>
+<td>uninitialised reads</td>
+<td>large</td>
+</tr>
+<tr>
+<td><code>-fanalyzer</code> (GCC), clang-tidy, the Clang static analyser</td>
+<td>path-sensitive bugs without running the code</td>
+<td>compile time only</td>
+</tr>
+<tr>
+<td>fuzzers (libFuzzer, AFL++) with sanitizers</td>
+<td>finds inputs that trigger the above</td>
+<td>CPU time</td>
+</tr>
+</tbody>
+</table>
+<h2 id="20-6-how-optimisers-exploit-ub"><a class="anchor" href="#20-6-how-optimisers-exploit-ub">#</a>20.6 How optimisers exploit UB</h2>
+<p>Because the compiler may assume UB never happens, it reasons from that assumption, and the consequences can be surprising:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags="fast"><div class="code-head"><span class="code-label">C++ · optimised -O2</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">will_overflow</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w">                       </span><span class="c1">// "can't be true" for a valid program: folded to false</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">find_index</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w">            </span><span class="c1">// off-by-one: reads data[n]</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"will_overflow(INT_MAX) = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">will_overflow</span><span class="p">(</span><span class="n">INT_MAX</span><span class="p">));</span><span class="w">   </span><span class="c1">// false, at -O2</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"index of 9: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">find_index</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">));</span><span class="w">                  </span><span class="c1">// may be anything</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;climits&gt;
+#include &lt;print&gt;
+
+bool will_overflow(int x) {
+    return x + 1 &lt; x;                       // &quot;can&#x27;t be true&quot; for a valid program: folded to false
+}
+
+int find_index(const int* data, int n, int value) {
+    for (int i = 0; i &lt;= n; ++i)            // off-by-one: reads data[n]
+        if (data[i] == value) return i;
+    return -1;
+}
+
+int main() {
+    std::println(&quot;will_overflow(INT_MAX) = {}&quot;, will_overflow(INT_MAX));   // false, at -O2
+    int arr[4] = {1, 2, 3, 4};
+    std::println(&quot;index of 9: {}&quot;, find_index(arr, 4, 9));                  // may be anything
+}</textarea></div>
+<p>At <code>-O2</code>, <code>will_overflow</code> compiles to <code>return false</code>: signed overflow can't happen, so <code>x + 1 &lt; x</code> can't be true. Real-world consequences have included security checks deleted by the compiler (an overflow check written as <code>if (p + len &lt; p)</code>) and infinite loops. The lesson isn't "turn off optimisation"; it is: write checks that are themselves free of UB (compare <code>x &gt; INT_MAX - 1</code> before adding, Module 2), and test with sanitizers.</p>
+<h2 id="20-7-floating-point-exceptions"><a class="anchor" href="#20-7-floating-point-exceptions">#</a>20.7 Floating-point exceptions</h2>
+<p>IEEE floating point doesn't trap by default: invalid operations produce NaN, overflow gives ±∞, and computation continues. To find where the first NaN appears in a long simulation, you can enable traps (a glibc extension) so that the program stops with <code>SIGFPE</code> at the offending instruction, which a debugger then shows:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cfenv&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">**</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">feenableexcept</span><span class="p">(</span><span class="n">FE_INVALID</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">FE_DIVBYZERO</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">FE_OVERFLOW</span><span class="p">);</span><span class="w">   </span><span class="c1">// glibc: trap on these exceptions</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">-1.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">argc</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"about to take sqrt({})"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x</span><span class="p">);</span><span class="w">                                  </span><span class="c1">// invalid operation: SIGFPE here</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"never printed: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cfenv&gt;
+#include &lt;cmath&gt;
+#include &lt;print&gt;
+
+int main(int argc, char**) {
+    feenableexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);   // glibc: trap on these exceptions
+    double x = -1.0 * argc;
+    std::println(&quot;about to take sqrt({})&quot;, x);
+    double y = std::sqrt(x);                                  // invalid operation: SIGFPE here
+    std::println(&quot;never printed: {}&quot;, y);
+}</textarea></div>
+<p>Portable code can instead test the flags after a computation with <code>std::fetestexcept(FE_INVALID)</code> and clear them with <code>std::feclearexcept</code>.</p>
+<div class="exercise" data-eid="20-memory-model-and-undefined-behaviour-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Removing undefined behaviour</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Each starter function has undefined behaviour for some inputs. Write UB-free versions with the same intended results:</p>
+<ul>
+<li><code>int midpoint(int a, int b)</code>: the midpoint rounded towards <code>a</code> (<code>(a + b) / 2</code> overflows for large values). (<code>std::midpoint</code> exists; implement it yourself.)</li>
+<li><code>std::uint32_t rotate_left(std::uint32_t x, int k)</code>: rotate by <code>k</code> bits for any <code>k</code> (including 0, 32 and negative values; <code>x &lt;&lt; 32</code> is UB).</li>
+<li><code>std::optional&lt;int&gt; to_int(double d)</code>: <code>d</code> truncated towards zero if it fits in an <code>int</code>, <code>std::nullopt</code> if it doesn't or is NaN (converting an out-of-range double to <code>int</code> is UB).</li>
+<li><code>std::uint32_t read_u32(const unsigned char* p)</code>: read 4 bytes from a possibly misaligned address as a native-endian <code>std::uint32_t</code>.</li>
+</ul></div><textarea class="ex-starter" hidden>#include &lt;cstdint&gt;
+#include &lt;optional&gt;
+
+int midpoint(int a, int b) { return (a + b) / 2; }
+std::uint32_t rotate_left(std::uint32_t x, int k) { return (x &lt;&lt; k) | (x &gt;&gt; (32 - k)); }
+std::optional&lt;int&gt; to_int(double d) { return static_cast&lt;int&gt;(d); }
+std::uint32_t read_u32(const unsigned char* p) { return *reinterpret_cast&lt;const std::uint32_t*&gt;(p); }</textarea><textarea class="ex-tests" hidden>#include &lt;climits&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;limits&gt;
+int main() {
+    check_eq(&quot;midpoint small&quot;, midpoint(2, 8), 5);
+    check_eq(&quot;midpoint rounds towards a (up)&quot;, midpoint(3, 8), 5);
+    check_eq(&quot;midpoint rounds towards a (down)&quot;, midpoint(8, 3), 6);
+    check_eq(&quot;midpoint of extremes&quot;, midpoint(INT_MAX - 1, INT_MAX), INT_MAX - 1);
+    check_eq(&quot;midpoint of INT_MIN and INT_MAX&quot;, midpoint(INT_MIN, INT_MAX), -1);
+    check_eq(&quot;midpoint negative&quot;, midpoint(-7, -2), -5);
+    check_eq(&quot;rotate 4&quot;, rotate_left(0x12345678u, 4), 0x23456781u);
+    check_eq(&quot;rotate 0&quot;, rotate_left(0xDEADBEEFu, 0), 0xDEADBEEFu);
+    check_eq(&quot;rotate 32&quot;, rotate_left(0xDEADBEEFu, 32), 0xDEADBEEFu);
+    check_eq(&quot;rotate -4&quot;, rotate_left(0x12345678u, -4), 0x81234567u);
+    check_eq(&quot;to_int normal&quot;, to_int(-3.9).value(), -3);
+    check(&quot;to_int too big&quot;, !to_int(1e10).has_value());
+    check(&quot;to_int NaN&quot;, !to_int(std::nan(&quot;&quot;)).has_value());
+    check_eq(&quot;to_int INT_MAX&quot;, to_int(2147483647.5).value(), INT_MAX);
+    alignas(4) unsigned char buf[8] = {0, 0x78, 0x56, 0x34, 0x12, 0, 0, 0};
+    std::uint32_t expected;
+    std::memcpy(&amp;expected, buf + 1, 4);
+    check_eq(&quot;misaligned read&quot;, read_u32(buf + 1), expected);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 15 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq(&quot;midpoint small&quot;, midpoint(2, 8), 5);</code></li><li><code>check_eq(&quot;midpoint rounds towards a (up)&quot;, midpoint(3, 8), 5);</code></li><li><code>check_eq(&quot;midpoint rounds towards a (down)&quot;, midpoint(8, 3), 6);</code></li><li><code>check_eq(&quot;midpoint of extremes&quot;, midpoint(INT_MAX - 1, INT_MAX), INT_MAX - 1);</code></li><li><code>check_eq(&quot;midpoint of INT_MIN and INT_MAX&quot;, midpoint(INT_MIN, INT_MAX), -1);</code></li><li><code>check_eq(&quot;midpoint negative&quot;, midpoint(-7, -2), -5);</code></li><li><code>check_eq(&quot;rotate 4&quot;, rotate_left(0x12345678u, 4), 0x23456781u);</code></li><li><code>check_eq(&quot;rotate 0&quot;, rotate_left(0xDEADBEEFu, 0), 0xDEADBEEFu);</code></li><li><code>check_eq(&quot;rotate 32&quot;, rotate_left(0xDEADBEEFu, 32), 0xDEADBEEFu);</code></li><li><code>check_eq(&quot;rotate -4&quot;, rotate_left(0x12345678u, -4), 0x81234567u);</code></li><li><code>check_eq(&quot;to_int normal&quot;, to_int(-3.9).value(), -3);</code></li><li><code>check(&quot;to_int too big&quot;, !to_int(1e10).has_value());</code></li><li><code>check(&quot;to_int NaN&quot;, !to_int(std::nan(&quot;&quot;)).has_value());</code></li><li><code>check_eq(&quot;to_int INT_MAX&quot;, to_int(2147483647.5).value(), INT_MAX);</code></li><li><code>check_eq(&quot;misaligned read&quot;, read_u32(buf + 1), expected);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstring&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"midpoint small"</span><span class="p">,</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">),</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"midpoint rounds towards a (up)"</span><span class="p">,</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">),</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"midpoint rounds towards a (down)"</span><span class="p">,</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"midpoint of extremes"</span><span class="p">,</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="n">INT_MAX</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">INT_MAX</span><span class="p">),</span><span class="w"> </span><span class="n">INT_MAX</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"midpoint of INT_MIN and INT_MAX"</span><span class="p">,</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="n">INT_MIN</span><span class="p">,</span><span class="w"> </span><span class="n">INT_MAX</span><span class="p">),</span><span class="w"> </span><span class="mi">-1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"midpoint negative"</span><span class="p">,</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="mi">-7</span><span class="p">,</span><span class="w"> </span><span class="mi">-2</span><span class="p">),</span><span class="w"> </span><span class="mi">-5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"rotate 4"</span><span class="p">,</span><span class="w"> </span><span class="n">rotate_left</span><span class="p">(</span><span class="mh">0x12345678u</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="mh">0x23456781u</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"rotate 0"</span><span class="p">,</span><span class="w"> </span><span class="n">rotate_left</span><span class="p">(</span><span class="mh">0xDEADBEEFu</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mh">0xDEADBEEFu</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"rotate 32"</span><span class="p">,</span><span class="w"> </span><span class="n">rotate_left</span><span class="p">(</span><span class="mh">0xDEADBEEFu</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">),</span><span class="w"> </span><span class="mh">0xDEADBEEFu</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"rotate -4"</span><span class="p">,</span><span class="w"> </span><span class="n">rotate_left</span><span class="p">(</span><span class="mh">0x12345678u</span><span class="p">,</span><span class="w"> </span><span class="mi">-4</span><span class="p">),</span><span class="w"> </span><span class="mh">0x81234567u</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"to_int normal"</span><span class="p">,</span><span class="w"> </span><span class="n">to_int</span><span class="p">(</span><span class="mf">-3.9</span><span class="p">).</span><span class="n">value</span><span class="p">(),</span><span class="w"> </span><span class="mi">-3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"to_int too big"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">to_int</span><span class="p">(</span><span class="mf">1e10</span><span class="p">).</span><span class="n">has_value</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"to_int NaN"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">to_int</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">nan</span><span class="p">(</span><span class="s">""</span><span class="p">)).</span><span class="n">has_value</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"to_int INT_MAX"</span><span class="p">,</span><span class="w"> </span><span class="n">to_int</span><span class="p">(</span><span class="mf">2147483647.5</span><span class="p">).</span><span class="n">value</span><span class="p">(),</span><span class="w"> </span><span class="n">INT_MAX</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">alignas</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mh">0x78</span><span class="p">,</span><span class="w"> </span><span class="mh">0x56</span><span class="p">,</span><span class="w"> </span><span class="mh">0x34</span><span class="p">,</span><span class="w"> </span><span class="mh">0x12</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">expected</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">expected</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"misaligned read"</span><span class="p">,</span><span class="w"> </span><span class="n">read_u32</span><span class="p">(</span><span class="n">buf</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">expected</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;climits&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;limits&gt;
+int main() {
+    check_eq(&quot;midpoint small&quot;, midpoint(2, 8), 5);
+    check_eq(&quot;midpoint rounds towards a (up)&quot;, midpoint(3, 8), 5);
+    check_eq(&quot;midpoint rounds towards a (down)&quot;, midpoint(8, 3), 6);
+    check_eq(&quot;midpoint of extremes&quot;, midpoint(INT_MAX - 1, INT_MAX), INT_MAX - 1);
+    check_eq(&quot;midpoint of INT_MIN and INT_MAX&quot;, midpoint(INT_MIN, INT_MAX), -1);
+    check_eq(&quot;midpoint negative&quot;, midpoint(-7, -2), -5);
+    check_eq(&quot;rotate 4&quot;, rotate_left(0x12345678u, 4), 0x23456781u);
+    check_eq(&quot;rotate 0&quot;, rotate_left(0xDEADBEEFu, 0), 0xDEADBEEFu);
+    check_eq(&quot;rotate 32&quot;, rotate_left(0xDEADBEEFu, 32), 0xDEADBEEFu);
+    check_eq(&quot;rotate -4&quot;, rotate_left(0x12345678u, -4), 0x81234567u);
+    check_eq(&quot;to_int normal&quot;, to_int(-3.9).value(), -3);
+    check(&quot;to_int too big&quot;, !to_int(1e10).has_value());
+    check(&quot;to_int NaN&quot;, !to_int(std::nan(&quot;&quot;)).has_value());
+    check_eq(&quot;to_int INT_MAX&quot;, to_int(2147483647.5).value(), INT_MAX);
+    alignas(4) unsigned char buf[8] = {0, 0x78, 0x56, 0x34, 0x12, 0, 0, 0};
+    std::uint32_t expected;
+    std::memcpy(&amp;expected, buf + 1, 4);
+    check_eq(&quot;misaligned read&quot;, read_u32(buf + 1), expected);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstring&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;optional&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">midpoint</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// do the arithmetic in unsigned (wraps, no UB), then convert back</span>
+</span><span class="ln"><span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">U</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">U</span><span class="w"> </span><span class="n">ua</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U</span><span class="o">&gt;</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">ub</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U</span><span class="o">&gt;</span><span class="p">(</span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ua</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">ub</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ua</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ua</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">ua</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ub</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">rotate_left</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="o">&gt;</span><span class="p">(((</span><span class="n">k</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">32</span><span class="p">);</span><span class="w">     </span><span class="c1">// normalise to 0..31</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">(</span><span class="mi">32</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">r</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">to_int</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">isnan</span><span class="p">(</span><span class="n">d</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">trunc</span><span class="p">(</span><span class="n">d</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">INT_MIN</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">INT_MAX</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">nullopt</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">t</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">read_u32</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">memcpy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w">                                 </span><span class="c1">// no alignment or aliasing issue</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;climits&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;optional&gt;
+
+int midpoint(int a, int b) {
+    // do the arithmetic in unsigned (wraps, no UB), then convert back
+    using U = unsigned int;
+    U ua = static_cast&lt;U&gt;(a), ub = static_cast&lt;U&gt;(b);
+    if (a &lt;= b) return static_cast&lt;int&gt;(ua + (ub - ua) / 2);
+    return static_cast&lt;int&gt;(ua - (ua - ub) / 2);
+}
+
+std::uint32_t rotate_left(std::uint32_t x, int k) {
+    unsigned r = static_cast&lt;unsigned&gt;(((k % 32) + 32) % 32);     // normalise to 0..31
+    if (r == 0) return x;
+    return (x &lt;&lt; r) | (x &gt;&gt; (32 - r));
+}
+
+std::optional&lt;int&gt; to_int(double d) {
+    if (std::isnan(d)) return std::nullopt;
+    double t = std::trunc(d);
+    if (t &lt; static_cast&lt;double&gt;(INT_MIN) || t &gt; static_cast&lt;double&gt;(INT_MAX)) return std::nullopt;
+    return static_cast&lt;int&gt;(t);
+}
+
+std::uint32_t read_u32(const unsigned char* p) {
+    std::uint32_t v;
+    std::memcpy(&amp;v, p, sizeof v);                                 // no alignment or aliasing issue
+    return v;
+}</textarea></div><p><strong>Line by line.</strong> <code>midpoint</code> uses unsigned arithmetic, which is defined to wrap; the difference <code>ub - ua</code> of the two's-complement representations is the exact distance when <code>a &lt;= b</code>, and halving it before adding can't overflow. Rounding towards <code>a</code> matches <code>std::midpoint</code>. For <code>rotate_left</code>, shifting a 32-bit value by 32 is UB, so the amount is normalised to 0–31 and the 0 case returns early (otherwise <code>x &gt;&gt; 32</code> would occur). In <code>to_int</code>, the comparisons happen in <code>double</code>, where all <code>int</code> limits are exactly representable, and NaN is excluded first (comparisons with NaN are always false, which would let it through). <code>read_u32</code> uses <code>memcpy</code>, which is defined for any alignment and doesn't violate aliasing; compilers turn it into a single unaligned load on x86.</p></div></details></div>
+<div class="exercise" data-eid="20-memory-model-and-undefined-behaviour-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A fixed-capacity inline vector</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Implement <code>InlineVec&lt;T, N&gt;</code>: up to <code>N</code> elements stored <strong>inside the object</strong> in raw, aligned storage (<code>alignas(T) std::byte storage_[N * sizeof(T)]</code>), constructed only when pushed. Provide <code>push_back(T)</code> (returns <code>false</code> if full), <code>pop_back()</code>, <code>size()</code>, <code>operator[]</code>, and a destructor that destroys exactly the live elements in reverse order. Copying and moving may be deleted. The tests use a type that counts constructions and destructions.</p></div><textarea class="ex-starter" hidden>#include &lt;cstddef&gt;
+
+template &lt;typename T, std::size_t N&gt;
+class InlineVec {
+public:
+    bool push_back(T x) { return false; }
+    void pop_back() {}
+    std::size_t size() const { return 0; }
+    T&amp; operator[](std::size_t i) { return *reinterpret_cast&lt;T*&gt;(storage_); }
+private:
+    alignas(T) std::byte storage_[N * sizeof(T)];
+};</textarea><textarea class="ex-tests" hidden>#include &lt;string&gt;
+struct Counted {
+    std::string name;
+    static inline int alive = 0;
+    explicit Counted(std::string n) : name(std::move(n)) { ++alive; }
+    Counted(Counted&amp;&amp; o) noexcept : name(std::move(o.name)) { ++alive; }
+    ~Counted() { --alive; }
+};
+int main() {
+    {
+        InlineVec&lt;Counted, 3&gt; v;
+        check_eq(&quot;nothing constructed up front&quot;, Counted::alive, 0);
+        check(&quot;push 1&quot;, v.push_back(Counted(&quot;a&quot;)));
+        check(&quot;push 2&quot;, v.push_back(Counted(&quot;b&quot;)));
+        check_eq(&quot;two alive (temporaries destroyed)&quot;, Counted::alive, 2);
+        check_eq(&quot;element 1&quot;, v[1].name, std::string(&quot;b&quot;));
+        v.pop_back();
+        check_eq(&quot;one alive after pop&quot;, Counted::alive, 1);
+        check(&quot;push again&quot;, v.push_back(Counted(&quot;c&quot;)) &amp;&amp; v.push_back(Counted(&quot;d&quot;)));
+        check(&quot;full&quot;, !v.push_back(Counted(&quot;e&quot;)));
+        check_eq(&quot;size 3&quot;, v.size(), std::size_t{3});
+        check_eq(&quot;strings intact&quot;, v[0].name + v[1].name + v[2].name, std::string(&quot;acd&quot;));
+    }
+    check_eq(&quot;destructor destroyed everything&quot;, Counted::alive, 0);
+    InlineVec&lt;double, 4&gt; d;
+    d.push_back(1.5);
+    check_close(&quot;works for doubles&quot;, d[0], 1.5, 0.0);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 12 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq(&quot;nothing constructed up front&quot;, Counted::alive, 0);</code></li><li><code>check(&quot;push 1&quot;, v.push_back(Counted(&quot;a&quot;)));</code></li><li><code>check(&quot;push 2&quot;, v.push_back(Counted(&quot;b&quot;)));</code></li><li><code>check_eq(&quot;two alive (temporaries destroyed)&quot;, Counted::alive, 2);</code></li><li><code>check_eq(&quot;element 1&quot;, v[1].name, std::string(&quot;b&quot;));</code></li><li><code>check_eq(&quot;one alive after pop&quot;, Counted::alive, 1);</code></li><li><code>check(&quot;push again&quot;, v.push_back(Counted(&quot;c&quot;)) &amp;&amp; v.push_back(Counted(&quot;d&quot;)));</code></li><li><code>check(&quot;full&quot;, !v.push_back(Counted(&quot;e&quot;)));</code></li><li><code>check_eq(&quot;size 3&quot;, v.size(), std::size_t{3});</code></li><li><code>check_eq(&quot;strings intact&quot;, v[0].name + v[1].name + v[2].name, std::string(&quot;acd&quot;));</code></li><li><code>check_eq(&quot;destructor destroyed everything&quot;, Counted::alive, 0);</code></li><li><code>check_close(&quot;works for doubles&quot;, d[0], 1.5, 0.0);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Counted</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">alive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">explicit</span><span class="w"> </span><span class="n">Counted</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">name</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">++</span><span class="n">alive</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Counted</span><span class="p">(</span><span class="n">Counted</span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">name</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">++</span><span class="n">alive</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="o">~</span><span class="n">Counted</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">--</span><span class="n">alive</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">InlineVec</span><span class="o">&lt;</span><span class="n">Counted</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"nothing constructed up front"</span><span class="p">,</span><span class="w"> </span><span class="n">Counted</span><span class="o">::</span><span class="n">alive</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check</span><span class="p">(</span><span class="s">"push 1"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">Counted</span><span class="p">(</span><span class="s">"a"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check</span><span class="p">(</span><span class="s">"push 2"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">Counted</span><span class="p">(</span><span class="s">"b"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"two alive (temporaries destroyed)"</span><span class="p">,</span><span class="w"> </span><span class="n">Counted</span><span class="o">::</span><span class="n">alive</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"element 1"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">"b"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">pop_back</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"one alive after pop"</span><span class="p">,</span><span class="w"> </span><span class="n">Counted</span><span class="o">::</span><span class="n">alive</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check</span><span class="p">(</span><span class="s">"push again"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">Counted</span><span class="p">(</span><span class="s">"c"</span><span class="p">))</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">Counted</span><span class="p">(</span><span class="s">"d"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check</span><span class="p">(</span><span class="s">"full"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">Counted</span><span class="p">(</span><span class="s">"e"</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"size 3"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">3</span><span class="p">});</span>
+</span><span class="ln"><span class="w">        </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"strings intact"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">name</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">"acd"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"destructor destroyed everything"</span><span class="p">,</span><span class="w"> </span><span class="n">Counted</span><span class="o">::</span><span class="n">alive</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">InlineVec</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">d</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mf">1.5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"works for doubles"</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;string&gt;
+struct Counted {
+    std::string name;
+    static inline int alive = 0;
+    explicit Counted(std::string n) : name(std::move(n)) { ++alive; }
+    Counted(Counted&amp;&amp; o) noexcept : name(std::move(o.name)) { ++alive; }
+    ~Counted() { --alive; }
+};
+int main() {
+    {
+        InlineVec&lt;Counted, 3&gt; v;
+        check_eq(&quot;nothing constructed up front&quot;, Counted::alive, 0);
+        check(&quot;push 1&quot;, v.push_back(Counted(&quot;a&quot;)));
+        check(&quot;push 2&quot;, v.push_back(Counted(&quot;b&quot;)));
+        check_eq(&quot;two alive (temporaries destroyed)&quot;, Counted::alive, 2);
+        check_eq(&quot;element 1&quot;, v[1].name, std::string(&quot;b&quot;));
+        v.pop_back();
+        check_eq(&quot;one alive after pop&quot;, Counted::alive, 1);
+        check(&quot;push again&quot;, v.push_back(Counted(&quot;c&quot;)) &amp;&amp; v.push_back(Counted(&quot;d&quot;)));
+        check(&quot;full&quot;, !v.push_back(Counted(&quot;e&quot;)));
+        check_eq(&quot;size 3&quot;, v.size(), std::size_t{3});
+        check_eq(&quot;strings intact&quot;, v[0].name + v[1].name + v[2].name, std::string(&quot;acd&quot;));
+    }
+    check_eq(&quot;destructor destroyed everything&quot;, Counted::alive, 0);
+    InlineVec&lt;double, 4&gt; d;
+    d.push_back(1.5);
+    check_close(&quot;works for doubles&quot;, d[0], 1.5, 0.0);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstddef&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;new&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;utility&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">N</span><span class="o">&gt;</span>
+</span><span class="ln"><span class="k">class</span><span class="w"> </span><span class="nc">InlineVec</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="k">public</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="n">InlineVec</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">InlineVec</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">InlineVec</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">delete</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">InlineVec</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">InlineVec</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">delete</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="o">~</span><span class="n">InlineVec</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">size_</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">pop_back</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">push_back</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">size_</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">construct_at</span><span class="p">(</span><span class="n">slot</span><span class="p">(</span><span class="n">size_</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">x</span><span class="p">));</span><span class="w">          </span><span class="c1">// the element's lifetime begins</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">size_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">pop_back</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">size_</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="o">--</span><span class="n">size_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">destroy_at</span><span class="p">(</span><span class="n">element</span><span class="p">(</span><span class="n">size_</span><span class="p">));</span><span class="w">                        </span><span class="c1">// and ends</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">size_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="p">[](</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="n">element</span><span class="p">(</span><span class="n">i</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">private</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="o">*</span><span class="w"> </span><span class="n">slot</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">T</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">storage_</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">T</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="o">*</span><span class="w"> </span><span class="n">element</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">launder</span><span class="p">(</span><span class="n">slot</span><span class="p">(</span><span class="n">i</span><span class="p">));</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// an object really lives there</span>
+</span><span class="ln"><span class="w">    </span><span class="k">alignas</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="w"> </span><span class="n">storage_</span><span class="p">[</span><span class="n">N</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">T</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">size_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstddef&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+#include &lt;utility&gt;
+
+template &lt;typename T, std::size_t N&gt;
+class InlineVec {
+public:
+    InlineVec() = default;
+    InlineVec(const InlineVec&amp;) = delete;
+    InlineVec&amp; operator=(const InlineVec&amp;) = delete;
+    ~InlineVec() { while (size_ &gt; 0) pop_back(); }
+
+    bool push_back(T x) {
+        if (size_ == N) return false;
+        std::construct_at(slot(size_), std::move(x));          // the element&#x27;s lifetime begins
+        ++size_;
+        return true;
+    }
+    void pop_back() {
+        if (size_ == 0) return;
+        --size_;
+        std::destroy_at(element(size_));                        // and ends
+    }
+    std::size_t size() const { return size_; }
+    T&amp; operator[](std::size_t i) { return *element(i); }
+
+private:
+    T* slot(std::size_t i) { return reinterpret_cast&lt;T*&gt;(storage_ + i * sizeof(T)); }
+    T* element(std::size_t i) { return std::launder(slot(i)); } // an object really lives there
+    alignas(T) std::byte storage_[N * sizeof(T)];
+    std::size_t size_ = 0;
+};</textarea></div><p><strong>Line by line.</strong> The storage is an array of <code>std::byte</code> aligned for <code>T</code>, so no <code>T</code> is constructed until <code>push_back</code>, which uses <code>std::construct_at</code> (placement new) at the next slot. <code>pop_back</code> and the destructor end each element's lifetime with <code>std::destroy_at</code>, in reverse order, exactly once; the <code>Counted</code> tests verify the bookkeeping, and AddressSanitizer would report the leaked <code>std::string</code> buffers if any destructor were skipped. Accessing elements through <code>std::launder(slot(i))</code> tells the compiler that a <code>T</code> object now lives at an address obtained by casting byte storage, which is the formally correct way to get a usable pointer to it. Copying is deleted because the implicitly generated copy would copy raw bytes, not objects. This is the design of <code>boost::container::static_vector</code> and of the C++26 <code>std::inplace_vector</code>.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why can't sanitizers prove a program free of undefined behaviour, and what does a clean sanitizer run actually tell you?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Sanitizers instrument the code and check the operations that actually execute, with the inputs actually used: they find UB on the paths that were exercised, not on all possible paths, and some UB (strict-aliasing violations, many lifetime subtleties, data races outside TSan, uninitialised reads without MSan) isn't checked at all. A clean run means "no detected UB on these executions": strong evidence, especially combined with good test coverage and fuzzing, but not a proof. Static analysis, constant-evaluation tests (<code>static_assert</code> on constexpr code) and careful design complement them.</p></div></details>
+<p><strong>2.</strong> A network library reads packets with <code>auto* hdr = reinterpret_cast&lt;const Header*&gt;(buffer.data());</code>. It works on x86 at <code>-O0</code>. Name the potential problems and the correct approach.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Problems: (1) <strong>alignment</strong>: the buffer offset may not satisfy <code>alignof(Header)</code>, which is UB and crashes on strict-alignment platforms; (2) <strong>lifetime/aliasing</strong>: no <code>Header</code> object exists in that storage, so accessing one is formally UB (<code>std::start_lifetime_as</code> addresses this for implicit-lifetime types in C++23); (3) <strong>layout and endianness</strong>: the struct's padding and the host byte order may not match the wire format; (4) <strong>bounds</strong>: the buffer may be shorter than <code>sizeof(Header)</code>. The correct approach: check the length, <code>std::memcpy</code> the bytes into a local <code>Header</code> (or parse field by field), and convert byte order explicitly (<code>std::byteswap</code>, or by assembling bytes with shifts). Compilers optimise the <code>memcpy</code> into plain loads.</p></div></details>
+<p><strong>3.</strong> Why is <code>-ftrivial-auto-var-init=zero</code> called a <em>hardening</em> option rather than a bug fix, and why do some projects still enable it in production?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Reading an uninitialised variable is still a bug: zero may not be the right value, and the option doesn't make the program correct. It makes the behaviour <strong>deterministic</strong> (no garbage from the stack, no leaking of previous data such as secrets into uninitialised buffers), turning exploitable, irreproducible bugs into reproducible ones. Large projects (the Linux kernel, Chrome, Windows) enable it because the cost is small and it removes a whole class of information-leak vulnerabilities. Some use <code>=pattern</code> in testing instead, which fills with a recognisable value so that the bug shows up rather than being hidden by zero. C++26 makes such reads <em>erroneous behaviour</em> rather than undefined.</p></div></details>
+<h2 id="module-project-an-arena-allocator"><a class="anchor" href="#module-project-an-arena-allocator">#</a>Module project: an arena allocator</h2>
+<p><strong>Goal.</strong> An <strong>arena</strong> (also called a bump or region allocator) carves objects out of one big block: allocation just advances a pointer (with alignment), and everything is freed at once when the arena is destroyed or reset. It is much faster than general-purpose allocation for many small objects that die together (a parser's nodes, a per-frame game allocation, a per-request server buffer).</p>
+<p>Write <code>class Arena</code> that:</p>
+<ul>
+<li>owns a block of <code>capacity</code> bytes (from <code>std::make_unique&lt;std::byte[]&gt;</code>);</li>
+<li><code>void* allocate(std::size_t size, std::size_t align)</code> with correct alignment, returning <code>nullptr</code> when full;</li>
+<li><code>template &lt;typename T, typename... Args&gt; T* create(Args&amp;&amp;...)</code> constructs a <code>T</code> in place and, if <code>T</code> has a non-trivial destructor, <strong>registers</strong> it so that the arena's destructor or <code>reset()</code> destroys all such objects <strong>in reverse order of creation</strong>;</li>
+<li><code>reset()</code> destroys everything and reuses the block;</li>
+<li>under AddressSanitizer, <strong>poisons</strong> the unused part of the block, so that writing past an object into unallocated arena memory is reported (with <code>&lt;sanitizer/asan_interface.h&gt;</code>; compiled away otherwise).</li>
+</ul>
+<p>Demonstrate it with mixed types (doubles, strings, a struct), show the alignment of each allocation, compare its speed with <code>new</code>/<code>delete</code> for a million small allocations, and compare with the standard library's <code>std::pmr::monotonic_buffer_resource</code>, which is the same idea.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;chrono&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstddef&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory_resource&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;new&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;type_traits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;utility&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#if defined(__SANITIZE_ADDRESS__)</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;sanitizer/asan_interface.h&gt;</span>
+</span><span class="ln"><span class="cp">#define ARENA_POISON(p, n) __asan_poison_memory_region((p), (n))</span>
+</span><span class="ln"><span class="cp">#define ARENA_UNPOISON(p, n) __asan_unpoison_memory_region((p), (n))</span>
+</span><span class="ln"><span class="cp">#else</span>
+</span><span class="ln"><span class="cp">#define ARENA_POISON(p, n) ((void)(p), (void)(n))</span>
+</span><span class="ln"><span class="cp">#define ARENA_UNPOISON(p, n) ((void)(p), (void)(n))</span>
+</span><span class="ln"><span class="cp">#endif</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">class</span><span class="w"> </span><span class="nc">Arena</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="k">public</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="k">explicit</span><span class="w"> </span><span class="n">Arena</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="n">block_</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="n">capacity</span><span class="p">)),</span><span class="w"> </span><span class="n">capacity_</span><span class="p">(</span><span class="n">capacity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">ARENA_POISON</span><span class="p">(</span><span class="n">block_</span><span class="p">.</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">capacity_</span><span class="p">);</span><span class="w">                 </span><span class="c1">// nothing allocated yet</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="o">~</span><span class="n">Arena</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">reset</span><span class="p">();</span><span class="w"> </span><span class="n">ARENA_UNPOISON</span><span class="p">(</span><span class="n">block_</span><span class="p">.</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">capacity_</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Arena</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Arena</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">delete</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Arena</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Arena</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">delete</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="nf">allocate</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">align</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">block_</span><span class="p">.</span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">used_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">space</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">capacity_</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">used_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">std</span><span class="o">::</span><span class="n">align</span><span class="p">(</span><span class="n">align</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">space</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w">  </span><span class="c1">// adjusts p to the alignment, checks room</span>
+</span><span class="ln"><span class="w">        </span><span class="n">used_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">block_</span><span class="p">.</span><span class="n">get</span><span class="p">())</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">ARENA_UNPOISON</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">);</span><span class="w">                                  </span><span class="c1">// only the object's bytes become usable</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">allocations_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="p">...</span><span class="w"> </span><span class="n">Args</span><span class="o">&gt;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="o">*</span><span class="w"> </span><span class="n">create</span><span class="p">(</span><span class="n">Args</span><span class="o">&amp;&amp;</span><span class="p">...</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allocate</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="n">T</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="n">T</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">bad_alloc</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">T</span><span class="o">*</span><span class="w"> </span><span class="n">obj</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">construct_at</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">T</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">forward</span><span class="o">&lt;</span><span class="n">Args</span><span class="o">&gt;</span><span class="p">(</span><span class="n">args</span><span class="p">)...);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">std</span><span class="o">::</span><span class="n">is_trivially_destructible_v</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">destructors_</span><span class="p">.</span><span class="n">push_back</span><span class="p">({</span><span class="n">obj</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">destroy_at</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">T</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">q</span><span class="p">));</span><span class="w"> </span><span class="p">}});</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">obj</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">reset</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">destructors_</span><span class="p">.</span><span class="n">rbegin</span><span class="p">();</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">destructors_</span><span class="p">.</span><span class="n">rend</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">it</span><span class="p">)</span><span class="w"> </span><span class="n">it</span><span class="o">-&gt;</span><span class="n">destroy</span><span class="p">(</span><span class="n">it</span><span class="o">-&gt;</span><span class="n">object</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">destructors_</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="n">used_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">allocations_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">ARENA_POISON</span><span class="p">(</span><span class="n">block_</span><span class="p">.</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">capacity_</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">used</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">used_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">allocations</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">allocations_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="o">*</span><span class="w"> </span><span class="n">base</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">block_</span><span class="p">.</span><span class="n">get</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">private</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">Destructor</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">object</span><span class="p">;</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">destroy</span><span class="p">)(</span><span class="kt">void</span><span class="o">*</span><span class="p">);</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// type-erased destructor call</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="n">block_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">capacity_</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">used_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">allocations_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Destructor</span><span class="o">&gt;</span><span class="w"> </span><span class="n">destructors_</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Particle</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Particle</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x_</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">y_</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">z_</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">x</span><span class="p">(</span><span class="n">x_</span><span class="p">),</span><span class="w"> </span><span class="n">y</span><span class="p">(</span><span class="n">y_</span><span class="p">),</span><span class="w"> </span><span class="n">z</span><span class="p">(</span><span class="n">z_</span><span class="p">),</span><span class="w"> </span><span class="n">name</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">    </span><span class="o">~</span><span class="n">Particle</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"  ~Particle({})"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Arena</span><span class="w"> </span><span class="n">arena</span><span class="p">(</span><span class="mi">4096</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="sc">'A'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="o">*</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="mf">3.14</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"a string long enough to need its own heap buffer"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">p1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="n">Particle</span><span class="o">&gt;</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="s">"electron"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">alignas</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="n">Vec4</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">8</span><span class="p">];</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">v4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="n">Vec4</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">p2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="n">Particle</span><span class="o">&gt;</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="s">"muon"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">off</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">](</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">byte</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">base</span><span class="p">();</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"offsets: char {}, double {}, string {}, Particle {}, Vec4 {} (align 32), Particle {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">off</span><span class="p">(</span><span class="n">c</span><span class="p">),</span><span class="w"> </span><span class="n">off</span><span class="p">(</span><span class="n">d</span><span class="p">),</span><span class="w"> </span><span class="n">off</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="n">off</span><span class="p">(</span><span class="n">p1</span><span class="p">),</span><span class="w"> </span><span class="n">off</span><span class="p">(</span><span class="n">v4</span><span class="p">),</span><span class="w"> </span><span class="n">off</span><span class="p">(</span><span class="n">p2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} allocations, {} bytes used; *d = {}, s = '{:.10}...', p2 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">allocations</span><span class="p">(),</span><span class="w"> </span><span class="n">arena</span><span class="p">.</span><span class="n">used</span><span class="p">(),</span>
+</span><span class="ln"><span class="w">                 </span><span class="o">*</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">p2</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"reset (destroys in reverse order):"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">arena</span><span class="p">.</span><span class="n">reset</span><span class="p">();</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// speed: one million 32-byte objects</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1'000'000</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">t0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">now</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;*&gt;</span><span class="w"> </span><span class="n">ptrs</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">ptrs</span><span class="p">.</span><span class="n">reserve</span><span class="p">(</span><span class="n">n</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">ptrs</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="p">{});</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ptrs</span><span class="p">)</span><span class="w"> </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">now</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">Arena</span><span class="w"> </span><span class="n">big</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">64</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">big</span><span class="p">.</span><span class="n">create</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;&gt;</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                                                              </span><span class="c1">// freed all at once</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">t2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">steady_clock</span><span class="o">::</span><span class="n">now</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">pmr</span><span class="o">::</span><span class="n">monotonic_buffer_resource</span><span class="w"> </span><span class="n">pool</span><span class="p">;</span><span class="w">                  </span><span class="c1">// the standard library's arena</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">pmr</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">pmr</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pool</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">emplace_back</span><span class="p">(</span><span class="s">"strings allocated from the pool, not the heap"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">pmr: {} strings in a monotonic buffer resource"</span><span class="p">,</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[](</span><span class="k">auto</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">duration</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">milli</span><span class="o">&gt;</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">).</span><span class="n">count</span><span class="p">();</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"1e6 allocations: new/delete {:.1f} ms, arena {:.1f} ms"</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span><span class="p">(</span><span class="n">t0</span><span class="p">,</span><span class="w"> </span><span class="n">t1</span><span class="p">),</span><span class="w"> </span><span class="n">ms</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">t2</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#if defined(__SANITIZE_ADDRESS__)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">writing past the end of the last object into poisoned arena memory:"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Arena</span><span class="w"> </span><span class="n">small</span><span class="p">(</span><span class="mi">256</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">ints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">small</span><span class="p">.</span><span class="n">allocate</span><span class="p">(</span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="p">),</span><span class="w"> </span><span class="k">alignof</span><span class="p">(</span><span class="kt">int</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ints</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">99</span><span class="p">;</span><span class="w">                                                  </span><span class="c1">// one past the 4 allocated ints: ASan reports it</span>
+</span><span class="ln"><span class="cp">#endif</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;chrono&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+#include &lt;memory_resource&gt;
+#include &lt;new&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#if defined(__SANITIZE_ADDRESS__)
+#include &lt;sanitizer/asan_interface.h&gt;
+#define ARENA_POISON(p, n) __asan_poison_memory_region((p), (n))
+#define ARENA_UNPOISON(p, n) __asan_unpoison_memory_region((p), (n))
+#else
+#define ARENA_POISON(p, n) ((void)(p), (void)(n))
+#define ARENA_UNPOISON(p, n) ((void)(p), (void)(n))
+#endif
+
+class Arena {
+public:
+    explicit Arena(std::size_t capacity)
+        : block_(std::make_unique&lt;std::byte[]&gt;(capacity)), capacity_(capacity) {
+        ARENA_POISON(block_.get(), capacity_);                 // nothing allocated yet
+    }
+    ~Arena() { reset(); ARENA_UNPOISON(block_.get(), capacity_); }
+    Arena(const Arena&amp;) = delete;
+    Arena&amp; operator=(const Arena&amp;) = delete;
+
+    void* allocate(std::size_t size, std::size_t align) {
+        void* p = block_.get() + used_;
+        std::size_t space = capacity_ - used_;
+        if (!std::align(align, size, p, space)) return nullptr;  // adjusts p to the alignment, checks room
+        used_ = static_cast&lt;std::size_t&gt;(static_cast&lt;std::byte*&gt;(p) - block_.get()) + size;
+        ARENA_UNPOISON(p, size);                                  // only the object&#x27;s bytes become usable
+        ++allocations_;
+        return p;
+    }
+
+    template &lt;typename T, typename... Args&gt;
+    T* create(Args&amp;&amp;... args) {
+        void* p = allocate(sizeof(T), alignof(T));
+        if (!p) throw std::bad_alloc();
+        T* obj = std::construct_at(static_cast&lt;T*&gt;(p), std::forward&lt;Args&gt;(args)...);
+        if constexpr (!std::is_trivially_destructible_v&lt;T&gt;)
+            destructors_.push_back({obj, [](void* q) { std::destroy_at(static_cast&lt;T*&gt;(q)); }});
+        return obj;
+    }
+
+    void reset() {
+        for (auto it = destructors_.rbegin(); it != destructors_.rend(); ++it) it-&gt;destroy(it-&gt;object);
+        destructors_.clear();
+        used_ = 0;
+        allocations_ = 0;
+        ARENA_POISON(block_.get(), capacity_);
+    }
+
+    std::size_t used() const { return used_; }
+    std::size_t allocations() const { return allocations_; }
+    const std::byte* base() const { return block_.get(); }
+
+private:
+    struct Destructor { void* object; void (*destroy)(void*); };   // type-erased destructor call
+    std::unique_ptr&lt;std::byte[]&gt; block_;
+    std::size_t capacity_;
+    std::size_t used_ = 0;
+    std::size_t allocations_ = 0;
+    std::vector&lt;Destructor&gt; destructors_;
+};
+
+struct Particle {
+    double x, y, z;
+    std::string name;
+    Particle(double x_, double y_, double z_, std::string n) : x(x_), y(y_), z(z_), name(std::move(n)) {}
+    ~Particle() { std::println(&quot;  ~Particle({})&quot;, name); }
+};
+
+int main() {
+    Arena arena(4096);
+    char* c = arena.create&lt;char&gt;(&#x27;A&#x27;);
+    double* d = arena.create&lt;double&gt;(3.14);
+    auto* s = arena.create&lt;std::string&gt;(&quot;a string long enough to need its own heap buffer&quot;);
+    auto* p1 = arena.create&lt;Particle&gt;(1.0, 2.0, 3.0, &quot;electron&quot;);
+    struct alignas(32) Vec4 { float v[8]; };
+    auto* v4 = arena.create&lt;Vec4&gt;();
+    auto* p2 = arena.create&lt;Particle&gt;(0.0, 0.0, 1.0, &quot;muon&quot;);
+    auto off = [&amp;](const void* p) { return static_cast&lt;const std::byte*&gt;(p) - arena.base(); };
+    std::println(&quot;offsets: char {}, double {}, string {}, Particle {}, Vec4 {} (align 32), Particle {}&quot;,
+                 off(c), off(d), off(s), off(p1), off(v4), off(p2));
+    std::println(&quot;{} allocations, {} bytes used; *d = {}, s = &#x27;{:.10}...&#x27;, p2 = {}&quot;, arena.allocations(), arena.used(),
+                 *d, *s, p2-&gt;name);
+    std::println(&quot;reset (destroys in reverse order):&quot;);
+    arena.reset();
+
+    // speed: one million 32-byte objects
+    constexpr int n = 1&#x27;000&#x27;000;
+    auto t0 = std::chrono::steady_clock::now();
+    {
+        std::vector&lt;std::array&lt;double, 4&gt;*&gt; ptrs;
+        ptrs.reserve(n);
+        for (int i = 0; i &lt; n; ++i) ptrs.push_back(new std::array&lt;double, 4&gt;{});
+        for (auto* p : ptrs) delete p;
+    }
+    auto t1 = std::chrono::steady_clock::now();
+    {
+        Arena big(n * sizeof(std::array&lt;double, 4&gt;) + 64);
+        for (int i = 0; i &lt; n; ++i) big.create&lt;std::array&lt;double, 4&gt;&gt;();
+    }                                                              // freed all at once
+    auto t2 = std::chrono::steady_clock::now();
+    {
+        std::pmr::monotonic_buffer_resource pool;                  // the standard library&#x27;s arena
+        std::pmr::vector&lt;std::pmr::string&gt; words(&amp;pool);
+        for (int i = 0; i &lt; 1000; ++i) words.emplace_back(&quot;strings allocated from the pool, not the heap&quot;);
+        std::println(&quot;\npmr: {} strings in a monotonic buffer resource&quot;, words.size());
+    }
+    auto ms = [](auto a, auto b) { return std::chrono::duration&lt;double, std::milli&gt;(b - a).count(); };
+    std::println(&quot;1e6 allocations: new/delete {:.1f} ms, arena {:.1f} ms&quot;, ms(t0, t1), ms(t1, t2));
+
+#if defined(__SANITIZE_ADDRESS__)
+    std::println(&quot;\nwriting past the end of the last object into poisoned arena memory:&quot;);
+    Arena small(256);
+    int* ints = static_cast&lt;int*&gt;(small.allocate(4 * sizeof(int), alignof(int)));
+    ints[4] = 99;                                                  // one past the 4 allocated ints: ASan reports it
+#endif
+}</textarea></div>
+<p><strong>Bump allocation with alignment.</strong> <code>std::align(align, size, p, space)</code> moves <code>p</code> forward to the next address that is a multiple of <code>align</code> and checks that <code>size</code> bytes still fit; the arena then just advances <code>used_</code>. Allocation is a few instructions, with no per-object header and no free list. The offsets show the alignment at work: the <code>double</code> lands at offset 8 after the 1-byte <code>char</code>, and the <code>Vec4</code> (declared <code>alignas(32)</code>) at a multiple of 32.</p>
+<p><strong>Lifetimes.</strong> <code>create</code> constructs with <code>std::construct_at</code> and perfect forwarding. For types with non-trivial destructors (strings, <code>Particle</code>) it records a pair (object pointer, function pointer) whose function is a capture-less lambda converted to a plain function pointer: a minimal form of type erasure. <code>reset()</code> calls them in <strong>reverse</strong> order of creation, the same order as for local variables, so an object created later may safely refer to an earlier one. Trivially destructible types (<code>char</code>, <code>double</code>, <code>std::array&lt;double, 4&gt;</code>) need no bookkeeping at all.</p>
+<p><strong>Poisoning.</strong> With AddressSanitizer enabled (<code>__SANITIZE_ADDRESS__</code> is defined), the whole block starts <em>poisoned</em>, and each allocation unpoisons exactly its object's bytes. Writing <code>ints[4]</code>, just past a 16-byte allocation but still inside the arena's own block, would be invisible to ASan's normal checks (the block itself is valid heap memory); with manual poisoning it is reported as <code>use-after-poison</code>. That is how production allocators integrate with sanitizers. In the browser the program is compiled with ASan by default, so the last line triggers the report on purpose.</p>
+<p><strong>Speed and pmr.</strong> A million <code>new</code>/<code>delete</code> pairs take tens of milliseconds; the arena takes a few, because each allocation is a pointer bump and the whole block is freed at once. The standard library provides the same idea as <code>std::pmr::monotonic_buffer_resource</code>, and <strong>polymorphic allocators</strong> (<code>std::pmr::vector</code>, <code>std::pmr::string</code>, …) let ordinary containers allocate from it without changing their types' interfaces.</p>
+<p><strong>Extensions.</strong> Grow by chaining additional blocks when full instead of failing; add a <code>Marker</code> that records <code>used_</code> and rolls back to it (a stack allocator); make <code>Arena</code> a <code>std::pmr::memory_resource</code> so that pmr containers can use it; measure fragmentation and cache behaviour against <code>malloc</code>.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="20-memory-model-and-undefined-behaviour">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="19-compile-time-programming.html">← 19. Compile-Time Programming</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
