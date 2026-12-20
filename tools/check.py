@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HARNESS = (ROOT / "assets" / "harness.hpp").read_text()
 CXX = os.environ.get("CXX", "g++-14")
-BASE = [CXX, "-std=c++23", "-Wall", "-Wextra", "-Wpedantic", "-g", "-O0", "-fno-omit-frame-pointer"]
+BASE = [CXX, "-std=c++23", "-D_GLIBCXX_USE_TBB_PAR_BACKEND=0", "-Wall", "-Wextra", "-Wpedantic", "-g", "-O0", "-fno-omit-frame-pointer"]
 SAN = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
 TSAN = ["-fsanitize=thread"]
 LIBS = ["-pthread"]

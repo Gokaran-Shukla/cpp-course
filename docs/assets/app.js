@@ -57,7 +57,7 @@
 
   /* ------------------------------------------------------------ C++ compiler service
    * Programs are compiled with GCC 14 in C++23 mode and run on Compiler Explorer (godbolt.org). */
-  const BASE_FLAGS = ["-std=c++23", "-Wall", "-Wextra", "-Wpedantic", "-g", "-O0", "-fdiagnostics-color=never"];
+  const BASE_FLAGS = ["-std=c++23", "-D_GLIBCXX_USE_TBB_PAR_BACKEND=0", "-Wall", "-Wextra", "-Wpedantic", "-g", "-O0", "-fdiagnostics-color=never"];
   const SAN_FLAGS = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer"];
   const TSAN_FLAGS = ["-fsanitize=thread"];
   const LIBS = ["-pthread"];
