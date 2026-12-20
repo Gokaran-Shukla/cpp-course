@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Systems, Modules and Tooling · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li><li class=""><a href="../modules/02-types-values-initialisation.html" data-mod="02-types-values-initialisation"><span class="mnum">2</span><span class="mtitle">Types, Values and Initialisation</span><span class="mprog" data-mod="02-types-values-initialisation"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-vectors-standard-library.html" data-mod="04-strings-vectors-standard-library"><span class="mnum">4</span><span class="mtitle">Strings, Vectors and the Standard Library Basics</span><span class="mprog" data-mod="04-strings-vectors-standard-library"></span></a></li><li class=""><a href="../modules/05-references-pointers-memory.html" data-mod="05-references-pointers-memory"><span class="mnum">5</span><span class="mtitle">References, Pointers and Memory</span><span class="mprog" data-mod="05-references-pointers-memory"></span></a></li><li class=""><a href="../modules/06-classes-and-encapsulation.html" data-mod="06-classes-and-encapsulation"><span class="mnum">6</span><span class="mtitle">Classes and Encapsulation</span><span class="mprog" data-mod="06-classes-and-encapsulation"></span></a></li><li class="side-part">Part II · Core Modern C++</li><li class=""><a href="../modules/07-raii-and-smart-pointers.html" data-mod="07-raii-and-smart-pointers"><span class="mnum">7</span><span class="mtitle">RAII and Resource Management</span><span class="mprog" data-mod="07-raii-and-smart-pointers"></span></a></li><li class=""><a href="../modules/08-copy-and-move-semantics.html" data-mod="08-copy-and-move-semantics"><span class="mnum">8</span><span class="mtitle">Copy and Move Semantics</span><span class="mprog" data-mod="08-copy-and-move-semantics"></span></a></li><li class=""><a href="../modules/09-operator-overloading-value-types.html" data-mod="09-operator-overloading-value-types"><span class="mnum">9</span><span class="mtitle">Operator Overloading and Value Types</span><span class="mprog" data-mod="09-operator-overloading-value-types"></span></a></li><li class=""><a href="../modules/10-inheritance-and-polymorphism.html" data-mod="10-inheritance-and-polymorphism"><span class="mnum">10</span><span class="mtitle">Inheritance and Polymorphism</span><span class="mprog" data-mod="10-inheritance-and-polymorphism"></span></a></li><li class=""><a href="../modules/11-templates.html" data-mod="11-templates"><span class="mnum">11</span><span class="mtitle">Templates</span><span class="mprog" data-mod="11-templates"></span></a></li><li class=""><a href="../modules/12-concepts.html" data-mod="12-concepts"><span class="mnum">12</span><span class="mtitle">Concepts</span><span class="mprog" data-mod="12-concepts"></span></a></li><li class=""><a href="../modules/13-error-handling.html" data-mod="13-error-handling"><span class="mnum">13</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="13-error-handling"></span></a></li><li class="side-part">Part III · The Standard Library</li><li class=""><a href="../modules/14-containers.html" data-mod="14-containers"><span class="mnum">14</span><span class="mtitle">Containers</span><span class="mprog" data-mod="14-containers"></span></a></li><li class=""><a href="../modules/15-iterators-and-algorithms.html" data-mod="15-iterators-and-algorithms"><span class="mnum">15</span><span class="mtitle">Iterators and Algorithms</span><span class="mprog" data-mod="15-iterators-and-algorithms"></span></a></li><li class=""><a href="../modules/16-ranges-and-views.html" data-mod="16-ranges-and-views"><span class="mnum">16</span><span class="mtitle">Ranges and Views</span><span class="mprog" data-mod="16-ranges-and-views"></span></a></li><li class=""><a href="../modules/17-lambdas-and-functional-programming.html" data-mod="17-lambdas-and-functional-programming"><span class="mnum">17</span><span class="mtitle">Lambdas and Functional Programming</span><span class="mprog" data-mod="17-lambdas-and-functional-programming"></span></a></li><li class=""><a href="../modules/18-text-formatting-io-chrono.html" data-mod="18-text-formatting-io-chrono"><span class="mnum">18</span><span class="mtitle">Text, Formatting, Files and Time</span><span class="mprog" data-mod="18-text-formatting-io-chrono"></span></a></li><li class="side-part">Part IV · Advanced Language</li><li class=""><a href="../modules/19-compile-time-programming.html" data-mod="19-compile-time-programming"><span class="mnum">19</span><span class="mtitle">Compile-Time Programming</span><span class="mprog" data-mod="19-compile-time-programming"></span></a></li><li class=""><a href="../modules/20-memory-model-and-undefined-behaviour.html" data-mod="20-memory-model-and-undefined-behaviour"><span class="mnum">20</span><span class="mtitle">Object Lifetime, Undefined Behaviour and Sanitizers</span><span class="mprog" data-mod="20-memory-model-and-undefined-behaviour"></span></a></li><li class="active"><a href="../modules/21-build-systems-modules-tooling.html" data-mod="21-build-systems-modules-tooling"><span class="mnum">21</span><span class="mtitle">Build Systems, Modules and Tooling</span><span class="mprog" data-mod="21-build-systems-modules-tooling"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="21-build-systems-modules-tooling">
+  <div class="module-hero">
+    <div class="kicker">Module 21 <span class="pill focus">★★ Important</span><span class="pill">⏱ 8 h</span><span class="pill">1 quiz</span><span class="pill">2 exercises</span></div>
+    <h1>Build Systems, Modules and Tooling</h1>
+    <p class="lede">Turning code into maintainable projects. Namespaces (nested, anonymous, inline) and argument-dependent lookup; linkage, the one-definition rule across files, inline functions and variables; static and shared libraries, symbol visibility; modern target-based CMake (executables, libraries, usage requirements, options, sanitizer builds, presets, FetchContent, find_package, CTest); C++20 modules and import std; package managers (vcpkg, Conan); testing frameworks; clang-format, clang-tidy, compiler warnings as policy; debuggers; continuous integration with sanitizer builds. Project: a self-registering unit-test framework (in the style of doctest and Catch2), plus the complete CMake layout of a library, an application and its tests.</p>
+    <div class="mod-score" data-mod="21-build-systems-modules-tooling"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#21-1-namespaces">21.1 Namespaces</a></li><li><a href="#21-2-linkage-and-the-one-definition-rule">21.2 Linkage and the one-definition rule</a></li><li><a href="#21-3-libraries">21.3 Libraries</a></li><li><a href="#21-4-cmake">21.4 CMake</a></li><li><a href="#21-5-c20-modules">21.5 C++20 modules</a></li><li><a href="#21-6-the-professional-toolbox">21.6 The professional toolbox</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-self-registering-unit-test-framework">Module project: a self-registering unit-test framework</a></li></ol></details>
+  <p>A single file compiled with one command is fine for learning. Real software has hundreds of files, external libraries, tests, several build configurations and several platforms, and is worked on by many people. This module covers the language features that organise code across files (namespaces, linkage, modules) and the tools of a professional C++ project: CMake, package managers, test frameworks, formatters, static analysers, debuggers and CI. The code that can run in the browser does; the rest is shown as files to use on your machine.</p>
+<h2 id="21-1-namespaces"><a class="anchor" href="#21-1-namespaces">#</a>21.1 Namespaces</h2>
+<p>A <strong>namespace</strong> groups names and prevents clashes between libraries:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">physics</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">299'792'458.0</span><span class="p">;</span><span class="w">                    </span><span class="c1">// m/s</span>
+</span><span class="ln"><span class="w">    </span><span class="k">namespace</span><span class="w"> </span><span class="nn">units</span><span class="w"> </span><span class="p">{</span><span class="w">                                       </span><span class="c1">// nested</span>
+</span><span class="ln"><span class="w">        </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">eV</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.602176634e-19</span><span class="p">;</span><span class="w">              </span><span class="c1">// J</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">rest_energy</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">mass</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">mass</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">physics</span><span class="o">::</span><span class="nn">detail</span><span class="w"> </span><span class="p">{</span><span class="w">                                 </span><span class="c1">// C++17 nested namespace definition</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">version</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"1.0"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="p">{</span><span class="w">                                                 </span><span class="c1">// anonymous: names visible only in this file</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">helper</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">lib</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kr">inline</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">v2</span><span class="w"> </span><span class="p">{</span><span class="w">                                   </span><span class="c1">// the current version, used by default</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="nf">api</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">namespace</span><span class="w"> </span><span class="nn">v1</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="nf">api</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">physics</span><span class="o">::</span><span class="n">rest_energy</span><span class="p">(</span><span class="mf">9.1093837e-31</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"electron rest energy = {:.4e} J = {:.1f} keV"</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">physics</span><span class="o">::</span><span class="n">units</span><span class="o">::</span><span class="n">eV</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e3</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">namespace</span><span class="w"> </span><span class="nn">pu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nn">physics</span><span class="o">::</span><span class="nn">units</span><span class="p">;</span><span class="w">                          </span><span class="c1">// a namespace alias</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"1 eV = {} J, helper {}, version {}"</span><span class="p">,</span><span class="w"> </span><span class="n">pu</span><span class="o">::</span><span class="n">eV</span><span class="p">,</span><span class="w"> </span><span class="n">helper</span><span class="p">(</span><span class="mf">1.5</span><span class="p">),</span><span class="w"> </span><span class="n">physics</span><span class="o">::</span><span class="n">detail</span><span class="o">::</span><span class="n">version</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"lib::api() = {} (inline v2), lib::v1::api() = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">lib</span><span class="o">::</span><span class="n">api</span><span class="p">(),</span><span class="w"> </span><span class="n">lib</span><span class="o">::</span><span class="n">v1</span><span class="o">::</span><span class="n">api</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+
+namespace physics {
+    constexpr double c = 299&#x27;792&#x27;458.0;                    // m/s
+    namespace units {                                       // nested
+        constexpr double eV = 1.602176634e-19;              // J
+    }
+    double rest_energy(double mass) { return mass * c * c; }
+}
+
+namespace physics::detail {                                 // C++17 nested namespace definition
+    std::string version() { return &quot;1.0&quot;; }
+}
+
+namespace {                                                 // anonymous: names visible only in this file
+    double helper(double x) { return 2 * x; }
+}
+
+namespace lib {
+    inline namespace v2 {                                   // the current version, used by default
+        int api() { return 2; }
+    }
+    namespace v1 {
+        int api() { return 1; }
+    }
+}
+
+int main() {
+    double e = physics::rest_energy(9.1093837e-31);
+    std::println(&quot;electron rest energy = {:.4e} J = {:.1f} keV&quot;, e, e / physics::units::eV / 1e3);
+    namespace pu = physics::units;                          // a namespace alias
+    std::println(&quot;1 eV = {} J, helper {}, version {}&quot;, pu::eV, helper(1.5), physics::detail::version());
+    std::println(&quot;lib::api() = {} (inline v2), lib::v1::api() = {}&quot;, lib::api(), lib::v1::api());
+}</textarea></div>
+<ul>
+<li>Put all of a library's names in its own namespace; never add your own names to <code>std</code> (except the specialisations it explicitly allows, like <code>std::hash</code> and <code>std::formatter</code>).</li>
+<li>An <strong>anonymous namespace</strong> gives its contents <em>internal linkage</em>: they're private to the translation unit, like <code>static</code> functions in C, so they can't collide with names in other files.</li>
+<li><strong>Inline namespaces</strong> let a library version its ABI: <code>lib::api</code> refers to the current version, while <code>lib::v1::api</code> remains available.</li>
+<li><code>using namespace std;</code> is acceptable inside a function body in small programs, never in a header (it would leak into every file that includes it). <code>using std::vector;</code> or a namespace alias is more precise.</li>
+</ul>
+<h3 id="argument-dependent-lookup"><a class="anchor" href="#argument-dependent-lookup">#</a>Argument-dependent lookup</h3>
+<p>When an unqualified function is called, the compiler also looks in the namespaces of the <strong>argument types</strong>. That's why <code>println(std::cout, …)</code>-style calls, operators and <code>swap</code> work without qualification:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">geom</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">norm2</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Point</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Point</span><span class="w"> </span><span class="k">operator</span><span class="o">+</span><span class="p">(</span><span class="n">Point</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="n">a</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">y</span><span class="p">};</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">geom</span><span class="o">::</span><span class="n">Point</span><span class="w"> </span><span class="n">p</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">norm2</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="p">));</span><span class="w">        </span><span class="c1">// norm2 and operator+ are found via the argument's namespace</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+namespace geom {
+    struct Point { double x, y; };
+    double norm2(const Point&amp; p) { return p.x * p.x + p.y * p.y; }
+    Point operator+(Point a, Point b) { return {a.x + b.x, a.y + b.y}; }
+}
+
+int main() {
+    geom::Point p{3, 4};
+    std::println(&quot;{}&quot;, norm2(p + p));        // norm2 and operator+ are found via the argument&#x27;s namespace
+}</textarea></div>
+<p>ADL is how operators and customisation points (<code>swap</code>, <code>begin</code>, <code>hash_value</code>) work for user types. The idiom for calling a customisable <code>swap</code> is <code>using std::swap; swap(a, b);</code>: ADL finds a type's own <code>swap</code> if it has one, otherwise <code>std::swap</code> is used.</p>
+<h2 id="21-2-linkage-and-the-one-definition-rule"><a class="anchor" href="#21-2-linkage-and-the-one-definition-rule">#</a>21.2 Linkage and the one-definition rule</h2>
+<p>Each name with external <strong>linkage</strong> refers to the same entity in every translation unit; names with internal linkage (anonymous namespaces, <code>static</code> at namespace scope, <code>const</code> and <code>constexpr</code> variables at namespace scope) are separate in each file. The <strong>one-definition rule (ODR)</strong>: a non-inline function or variable may be defined only once in the whole program; inline functions, inline variables, classes and templates may be defined in several translation units, provided every definition is <strong>identical</strong>.</p>
+<div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1">// config.hpp ---------------------------------------------------------------------------------</span>
+</span><span class="ln"><span class="cp">#pragma once</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">verbosity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                    </span><span class="c1">// C++17 inline variable: one object shared by all files</span>
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">app_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"sim"</span><span class="p">;</span><span class="w">   </span><span class="c1">// same here</span>
+</span><span class="ln"><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">pi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.141592653589793</span><span class="p">;</span><span class="w">     </span><span class="c1">// constexpr: internal linkage, a copy per file (fine for constants)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">square</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// inline function: may be defined in every including file</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">extern</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">instance_count</span><span class="p">;</span><span class="w">                   </span><span class="c1">// a declaration only: defined in exactly one .cpp</span>
+</span><span class="ln"><span class="c1">// config.cpp ---------------------------------------------------------------------------------</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">"config.hpp"</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">instance_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                      </span><span class="c1">// the single definition</span>
+</span></code></pre><textarea class="raw" hidden>// config.hpp ---------------------------------------------------------------------------------
+#pragma once
+#include &lt;string&gt;
+
+inline int verbosity = 1;                    // C++17 inline variable: one object shared by all files
+inline const std::string app_name = &quot;sim&quot;;   // same here
+constexpr double pi = 3.141592653589793;     // constexpr: internal linkage, a copy per file (fine for constants)
+
+inline double square(double x) { return x * x; }   // inline function: may be defined in every including file
+
+extern int instance_count;                   // a declaration only: defined in exactly one .cpp
+// config.cpp ---------------------------------------------------------------------------------
+#include &quot;config.hpp&quot;
+int instance_count = 0;                      // the single definition</textarea></div>
+<p>Violating the ODR with <em>different</em> definitions of the same inline function or class in different files (e.g. a header compiled with different macros) is undefined behaviour that no compiler is required to diagnose; it typically shows up as one translation unit silently using the other's code. Link-time optimisation (<code>-flto</code>) and <code>-Wodr</code> catch some cases.</p>
+<h2 id="21-3-libraries"><a class="anchor" href="#21-3-libraries">#</a>21.3 Libraries</h2>
+<p>A <strong>static library</strong> (<code>libphysics.a</code>, <code>.lib</code>) is an archive of object files, copied into each executable that uses it. A <strong>shared library</strong> (<code>libphysics.so</code>, <code>.dylib</code>, <code>.dll</code>) is loaded at run time and shared between programs: smaller executables and updatable without relinking, at the cost of deployment complexity and a stable-ABI requirement.</p>
+<div class="code" data-lang="bash" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Shell</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1"># static library</span>
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>-O2<span class="w"> </span>-c<span class="w"> </span>vec.cpp<span class="w"> </span>matrix.cpp
+</span><span class="ln">ar<span class="w"> </span>rcs<span class="w"> </span>libphysics.a<span class="w"> </span>vec.o<span class="w"> </span>matrix.o
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>main.cpp<span class="w"> </span>-L.<span class="w"> </span>-lphysics<span class="w"> </span>-o<span class="w"> </span>app
+</span><span class="ln">
+</span><span class="ln"><span class="c1"># shared library: position-independent code, hidden symbols by default</span>
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>-O2<span class="w"> </span>-fPIC<span class="w"> </span>-fvisibility<span class="o">=</span>hidden<span class="w"> </span>-shared<span class="w"> </span>vec.cpp<span class="w"> </span>matrix.cpp<span class="w"> </span>-o<span class="w"> </span>libphysics.so
+</span><span class="ln">g++<span class="w"> </span>-std<span class="o">=</span>c++23<span class="w"> </span>main.cpp<span class="w"> </span>-L.<span class="w"> </span>-lphysics<span class="w"> </span>-Wl,-rpath,<span class="s1">'$ORIGIN'</span><span class="w"> </span>-o<span class="w"> </span>app
+</span><span class="ln">nm<span class="w"> </span>-C<span class="w"> </span>--defined-only<span class="w"> </span>libphysics.so<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w">    </span><span class="c1"># list the exported symbols</span>
+</span></code></pre><textarea class="raw" hidden># static library
+g++ -std=c++23 -O2 -c vec.cpp matrix.cpp
+ar rcs libphysics.a vec.o matrix.o
+g++ -std=c++23 main.cpp -L. -lphysics -o app
+
+# shared library: position-independent code, hidden symbols by default
+g++ -std=c++23 -O2 -fPIC -fvisibility=hidden -shared vec.cpp matrix.cpp -o libphysics.so
+g++ -std=c++23 main.cpp -L. -lphysics -Wl,-rpath,&#x27;$ORIGIN&#x27; -o app
+nm -C --defined-only libphysics.so | head    # list the exported symbols</textarea></div>
+<p>With <code>-fvisibility=hidden</code>, only symbols explicitly marked <code>__attribute__((visibility("default")))</code> (usually through a macro such as <code>PHYSICS_API</code>) are exported. That keeps the library's interface small, speeds up loading and lets the compiler optimise internal functions.</p>
+<h2 id="21-4-cmake"><a class="anchor" href="#21-4-cmake">#</a>21.4 CMake</h2>
+<p><strong>CMake</strong> is the de facto standard build system generator for C++: it reads <code>CMakeLists.txt</code> files and generates Ninja files, Makefiles or IDE projects. Modern CMake is <strong>target-based</strong>: you declare targets (libraries, executables) and their <em>usage requirements</em> (include directories, compile features, dependencies), which propagate automatically to whatever links against them.</p>
+<div class="code" data-lang="cmake" data-mode="" data-flags=""><div class="code-head"><span class="code-label">CMake</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c"># CMakeLists.txt (top level)</span>
+</span><span class="ln"><span class="nb">cmake_minimum_required</span><span class="p">(</span><span class="s">VERSION</span><span class="w"> </span><span class="s">3.28</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">project</span><span class="p">(</span><span class="s">physics</span><span class="w"> </span><span class="s">VERSION</span><span class="w"> </span><span class="s">1.0</span><span class="w"> </span><span class="s">LANGUAGES</span><span class="w"> </span><span class="s">CXX</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nb">option</span><span class="p">(</span><span class="s">PHYSICS_SANITIZE</span><span class="w"> </span><span class="s2">"Build with AddressSanitizer and UBSan"</span><span class="w"> </span><span class="s">OFF</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">option</span><span class="p">(</span><span class="s">PHYSICS_TESTS</span><span class="w"> </span><span class="s2">"Build the tests"</span><span class="w"> </span><span class="s">ON</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nb">add_library</span><span class="p">(</span><span class="s">physics</span>
+</span><span class="ln"><span class="w">    </span><span class="s">src/vec.cpp</span>
+</span><span class="ln"><span class="w">    </span><span class="s">src/matrix.cpp</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">target_include_directories</span><span class="p">(</span><span class="s">physics</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">include</span><span class="p">)</span><span class="w">          </span><span class="c"># users of 'physics' get these headers too</span>
+</span><span class="ln"><span class="nb">target_compile_features</span><span class="p">(</span><span class="s">physics</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">cxx_std_23</span><span class="p">)</span><span class="w">          </span><span class="c"># and C++23</span>
+</span><span class="ln"><span class="nb">target_compile_options</span><span class="p">(</span><span class="s">physics</span><span class="w"> </span><span class="s">PRIVATE</span>
+</span><span class="ln"><span class="w">    </span><span class="o">$&lt;</span><span class="nv">$&lt;CXX_COMPILER_ID:GNU,Clang</span><span class="o">&gt;</span><span class="s">:-Wall</span><span class="w"> </span><span class="s">-Wextra</span><span class="w"> </span><span class="s">-Wpedantic</span><span class="w"> </span><span class="s">-Wconversion&gt;</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nb">if</span><span class="p">(</span><span class="s">PHYSICS_SANITIZE</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">target_compile_options</span><span class="p">(</span><span class="s">physics</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">-fsanitize=address,undefined</span><span class="w"> </span><span class="s">-fno-omit-frame-pointer</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">target_link_options</span><span class="p">(</span><span class="s">physics</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">-fsanitize=address,undefined</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">endif</span><span class="p">()</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nb">add_executable</span><span class="p">(</span><span class="s">simulate</span><span class="w"> </span><span class="s">app/main.cpp</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">simulate</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">physics</span><span class="p">)</span><span class="w">             </span><span class="c"># inherits physics's PUBLIC requirements</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nb">include</span><span class="p">(</span><span class="s">FetchContent</span><span class="p">)</span><span class="w">                                        </span><span class="c"># download a dependency at configure time</span>
+</span><span class="ln"><span class="nb">FetchContent_Declare</span><span class="p">(</span><span class="s">doctest</span>
+</span><span class="ln"><span class="w">    </span><span class="s">GIT_REPOSITORY</span><span class="w"> </span><span class="s">https://github.com/doctest/doctest.git</span>
+</span><span class="ln"><span class="w">    </span><span class="s">GIT_TAG</span><span class="w"> </span><span class="s">v2.4.11</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">FetchContent_MakeAvailable</span><span class="p">(</span><span class="s">doctest</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nb">if</span><span class="p">(</span><span class="s">PHYSICS_TESTS</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">enable_testing</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">add_executable</span><span class="p">(</span><span class="s">physics_tests</span><span class="w"> </span><span class="s">tests/test_vec.cpp</span><span class="w"> </span><span class="s">tests/test_matrix.cpp</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">physics_tests</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">physics</span><span class="w"> </span><span class="s">doctest::doctest</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nb">add_test</span><span class="p">(</span><span class="s">NAME</span><span class="w"> </span><span class="s">physics_tests</span><span class="w"> </span><span class="s">COMMAND</span><span class="w"> </span><span class="s">physics_tests</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">endif</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden># CMakeLists.txt (top level)
+cmake_minimum_required(VERSION 3.28)
+project(physics VERSION 1.0 LANGUAGES CXX)
+
+option(PHYSICS_SANITIZE &quot;Build with AddressSanitizer and UBSan&quot; OFF)
+option(PHYSICS_TESTS &quot;Build the tests&quot; ON)
+
+add_library(physics
+    src/vec.cpp
+    src/matrix.cpp)
+target_include_directories(physics PUBLIC include)          # users of &#x27;physics&#x27; get these headers too
+target_compile_features(physics PUBLIC cxx_std_23)          # and C++23
+target_compile_options(physics PRIVATE
+    $&lt;$&lt;CXX_COMPILER_ID:GNU,Clang&gt;:-Wall -Wextra -Wpedantic -Wconversion&gt;)
+
+if(PHYSICS_SANITIZE)
+    target_compile_options(physics PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(physics PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(simulate app/main.cpp)
+target_link_libraries(simulate PRIVATE physics)             # inherits physics&#x27;s PUBLIC requirements
+
+include(FetchContent)                                        # download a dependency at configure time
+FetchContent_Declare(doctest
+    GIT_REPOSITORY https://github.com/doctest/doctest.git
+    GIT_TAG v2.4.11)
+FetchContent_MakeAvailable(doctest)
+
+if(PHYSICS_TESTS)
+    enable_testing()
+    add_executable(physics_tests tests/test_vec.cpp tests/test_matrix.cpp)
+    target_link_libraries(physics_tests PRIVATE physics doctest::doctest)
+    add_test(NAME physics_tests COMMAND physics_tests)
+endif()</textarea></div>
+<div class="code" data-lang="bash" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Shell</span><span class="code-actions"></span></div><pre><code><span class="ln">cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w">        </span><span class="c1"># configure</span>
+</span><span class="ln">cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>-j<span class="w">                                          </span><span class="c1"># build</span>
+</span><span class="ln">ctest<span class="w"> </span>--test-dir<span class="w"> </span>build<span class="w"> </span>--output-on-failure<span class="w">                     </span><span class="c1"># run the tests</span>
+</span><span class="ln">cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-asan<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Debug<span class="w"> </span>-DPHYSICS_SANITIZE<span class="o">=</span>ON<span class="w">   </span><span class="c1"># a second, sanitized build tree</span>
+</span></code></pre><textarea class="raw" hidden>cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release        # configure
+cmake --build build -j                                          # build
+ctest --test-dir build --output-on-failure                     # run the tests
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DPHYSICS_SANITIZE=ON   # a second, sanitized build tree</textarea></div>
+<p>Key ideas: <strong>build out of source</strong> (one build directory per configuration); <code>PUBLIC</code> requirements propagate to dependents, <code>PRIVATE</code> ones don't, <code>INTERFACE</code> ones apply only to dependents; prefer <code>target_*</code> commands over global variables like <code>CMAKE_CXX_FLAGS</code>; use <code>find_package(Eigen3 REQUIRED)</code> for installed libraries and <code>FetchContent</code> or a package manager for others; record common configurations in <code>CMakePresets.json</code> (<code>cmake --preset release</code>).</p>
+<h2 id="21-5-c20-modules"><a class="anchor" href="#21-5-c20-modules">#</a>21.5 C++20 modules</h2>
+<p>Headers are textually re-parsed by every translation unit that includes them, leak macros, and depend on include order. <strong>Modules</strong> are compiled once into a binary interface that importers load:</p>
+<div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1">// geometry.cppm -- a module interface unit</span>
+</span><span class="ln"><span class="k">module</span><span class="p">;</span><span class="w">                              </span><span class="c1">// global module fragment: old-style #includes go here</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="k">module</span><span class="w"> </span><span class="n">geometry</span><span class="p">;</span><span class="w">              </span><span class="c1">// this file defines the module 'geometry'</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">geometry</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">Point</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">distance</span><span class="p">(</span><span class="n">Point</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">geometry</span><span class="w"> </span><span class="p">{</span><span class="w">                 </span><span class="c1">// not exported: invisible to importers</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">square</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">distance</span><span class="p">(</span><span class="n">Point</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sqrt</span><span class="p">(</span><span class="n">square</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">square</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">y</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// main.cpp</span>
+</span><span class="ln"><span class="k">import</span><span class="w"> </span><span class="n">std</span><span class="p">;</span><span class="w">                          </span><span class="c1">// C++23: the whole standard library as one module</span>
+</span><span class="ln"><span class="k">import</span><span class="w"> </span><span class="n">geometry</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">geometry</span><span class="o">::</span><span class="n">Point</span><span class="w"> </span><span class="n">p</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="n">q</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">geometry</span><span class="o">::</span><span class="n">distance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>// geometry.cppm -- a module interface unit
+module;                              // global module fragment: old-style #includes go here
+#include &lt;cmath&gt;
+export module geometry;              // this file defines the module &#x27;geometry&#x27;
+
+export namespace geometry {
+    struct Point { double x, y; };
+    double distance(Point a, Point b);
+}
+
+namespace geometry {                 // not exported: invisible to importers
+    double square(double v) { return v * v; }
+    double distance(Point a, Point b) { return std::sqrt(square(a.x - b.x) + square(a.y - b.y)); }
+}
+
+// main.cpp
+import std;                          // C++23: the whole standard library as one module
+import geometry;
+
+int main() {
+    geometry::Point p{0, 0}, q{3, 4};
+    std::println(&quot;{}&quot;, geometry::distance(p, q));
+}</textarea></div>
+<div class="code" data-lang="cmake" data-mode="" data-flags=""><div class="code-head"><span class="code-label">CMake</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c"># CMake 3.28+ with Ninja and GCC 14 / Clang 17 / MSVC</span>
+</span><span class="ln"><span class="nb">add_library</span><span class="p">(</span><span class="s">geometry</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">target_sources</span><span class="p">(</span><span class="s">geometry</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">FILE_SET</span><span class="w"> </span><span class="s">CXX_MODULES</span><span class="w"> </span><span class="s">FILES</span><span class="w"> </span><span class="s">geometry.cppm</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">add_executable</span><span class="p">(</span><span class="s">app</span><span class="w"> </span><span class="s">main.cpp</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">app</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">geometry</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">set</span><span class="p">(</span><span class="s">CMAKE_CXX_MODULE_STD</span><span class="w"> </span><span class="s">ON</span><span class="p">)</span><span class="w">         </span><span class="c"># for 'import std;' (CMake 3.30+, experimental)</span>
+</span></code></pre><textarea class="raw" hidden># CMake 3.28+ with Ninja and GCC 14 / Clang 17 / MSVC
+add_library(geometry)
+target_sources(geometry PUBLIC FILE_SET CXX_MODULES FILES geometry.cppm)
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE geometry)
+set(CMAKE_CXX_MODULE_STD ON)         # for &#x27;import std;&#x27; (CMake 3.30+, experimental)</textarea></div>
+<p>Benefits: names are visible only if <code>export</code>ed, macros don't leak in or out, import order doesn't matter, and builds can be much faster (<code>import std;</code> costs a fraction of including the equivalent headers). Modules need build-system support because importers must be compiled after the modules they import; CMake 3.28+ with Ninja handles that. Adoption is growing; most existing libraries are still header-based, and both coexist.</p>
+<h2 id="21-6-the-professional-toolbox"><a class="anchor" href="#21-6-the-professional-toolbox">#</a>21.6 The professional toolbox</h2>
+<ul>
+<li><strong>Package managers:</strong> <strong>vcpkg</strong> (<code>vcpkg install fmt eigen3</code>, integrates with CMake via a toolchain file and a <code>vcpkg.json</code> manifest) and <strong>Conan</strong> (<code>conanfile.txt</code>, binary package caching). They solve "how do I get this library built consistently on every platform".</li>
+<li><strong>Testing frameworks:</strong> <strong>GoogleTest</strong> (widely used, with mocking), <strong>Catch2</strong> and <strong>doctest</strong> (lightweight, test cases written as <code>TEST_CASE("name") { CHECK(…); }</code>). The project below implements the core of such a framework.</li>
+<li><strong>Formatting:</strong> <strong>clang-format</strong> with a checked-in <code>.clang-format</code> file ends style debates; run it on save and in CI.</li>
+<li><strong>Static analysis:</strong> <strong>clang-tidy</strong> (checks such as <code>bugprone-*</code>, <code>modernize-*</code>, <code>cppcoreguidelines-*</code>, <code>performance-*</code>, many with automatic fixes), GCC's <code>-fanalyzer</code>, cppcheck.</li>
+<li><strong>Warnings as policy:</strong> build with <code>-Wall -Wextra -Wpedantic -Wconversion -Wshadow</code> and <code>-Werror</code> in CI, so that new warnings fail the build.</li>
+<li><strong>Debuggers:</strong> <strong>gdb</strong> and <strong>lldb</strong> (<code>break file.cpp:42</code>, <code>run</code>, <code>bt</code> for a backtrace, <code>print expr</code>, <code>watch var</code>), or an IDE's front end; build with <code>-g -O0</code> (or <code>-Og</code>) for a good debugging experience. On a crash, a core dump plus <code>bt</code> shows where it happened.</li>
+<li><strong>Continuous integration:</strong> run every commit on several compilers (GCC, Clang, MSVC), in Debug with sanitizers and in Release, plus clang-tidy and clang-format checks:</li>
+</ul>
+<div class="code" data-lang="yaml" data-mode="" data-flags=""><div class="code-head"><span class="code-label">YAML</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1"># .github/workflows/ci.yml</span>
+</span><span class="ln"><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ci</span>
+</span><span class="ln"><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+</span><span class="ln"><span class="nt">jobs</span><span class="p">:</span>
+</span><span class="ln"><span class="w">  </span><span class="nt">build</span><span class="p">:</span>
+</span><span class="ln"><span class="w">    </span><span class="nt">strategy</span><span class="p">:</span>
+</span><span class="ln"><span class="w">      </span><span class="nt">matrix</span><span class="p">:</span>
+</span><span class="ln"><span class="w">        </span><span class="nt">compiler</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">g++-14</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">clang++-18</span><span class="p p-Indicator">]</span>
+</span><span class="ln"><span class="w">        </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Release</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Asan</span><span class="p p-Indicator">]</span>
+</span><span class="ln"><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-24.04</span>
+</span><span class="ln"><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sudo apt-get install -y ninja-build</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+</span><span class="ln"><span class="w">          </span><span class="no">cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}</span>
+</span><span class="ln"><span class="w">          </span><span class="no">-DCMAKE_BUILD_TYPE=${{ matrix.config == 'Asan' &amp;&amp; 'Debug' || 'Release' }}</span>
+</span><span class="ln"><span class="w">          </span><span class="no">-DPHYSICS_SANITIZE=${{ matrix.config == 'Asan' &amp;&amp; 'ON' || 'OFF' }}</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cmake --build build</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ctest --test-dir build --output-on-failure</span>
+</span></code></pre><textarea class="raw" hidden># .github/workflows/ci.yml
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    strategy:
+      matrix:
+        compiler: [g++-14, clang++-18]
+        config: [Release, Asan]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y ninja-build
+      - run: &gt;
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+          -DCMAKE_BUILD_TYPE=${{ matrix.config == &#x27;Asan&#x27; &amp;&amp; &#x27;Debug&#x27; || &#x27;Release&#x27; }}
+          -DPHYSICS_SANITIZE=${{ matrix.config == &#x27;Asan&#x27; &amp;&amp; &#x27;ON&#x27; || &#x27;OFF&#x27; }}
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure</textarea></div>
+<div class="quiz" data-qid="21-build-systems-modules-tooling-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="21-build-systems-modules-tooling-q1"><span class="opt-text">In CMake, a <code>PUBLIC</code> include directory of a library is also used when compiling targets that link to it</span></label><label class="opt" data-correct="0"><input type="checkbox" name="21-build-systems-modules-tooling-q1"><span class="opt-text">Putting <code>using namespace std;</code> at the top of a header is good practice because it saves typing</span></label><label class="opt" data-correct="1"><input type="checkbox" name="21-build-systems-modules-tooling-q1"><span class="opt-text">An <code>inline</code> variable defined in a header refers to the same object in every translation unit</span></label><label class="opt" data-correct="1"><input type="checkbox" name="21-build-systems-modules-tooling-q1"><span class="opt-text">Names in an anonymous namespace can't clash with names in other translation units</span></label><label class="opt" data-correct="0"><input type="checkbox" name="21-build-systems-modules-tooling-q1"><span class="opt-text">A C++20 module interface makes all of its declarations visible to importers, whether exported or not</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>PUBLIC usage requirements propagate to dependents. A using-directive in a header affects every file that includes it, causing ambiguities. <code>inline</code> variables (C++17) have one definition shared program-wide. Anonymous namespaces give internal linkage. Modules export only what is marked <code>export</code>; everything else stays private to the module.</p></div></div>
+<div class="exercise" data-eid="21-build-systems-modules-tooling-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Namespaces and argument-dependent lookup</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Inside a namespace <code>stats</code>, define:</p>
+<ul>
+<li>a struct <code>Sample</code> holding a <code>std::vector&lt;double&gt; values</code>;</li>
+<li>free functions <code>double mean(const Sample&amp;)</code> and <code>double variance(const Sample&amp;)</code> (population variance; 0 for fewer than 1 value);</li>
+<li><code>void swap(Sample&amp; a, Sample&amp; b) noexcept</code> that swaps the vectors and increments a counter <code>stats::swap_count</code> (an <code>inline</code> variable);</li>
+<li>an anonymous-namespace helper (inside <code>stats</code>) used by <code>variance</code>.</li>
+</ul>
+<p>The tests call <code>mean(s)</code> and <code>variance(s)</code> <strong>without</strong> qualification (ADL must find them) and use the <code>using std::swap; swap(a, b);</code> idiom, which must pick your <code>swap</code>.</p></div><textarea class="ex-starter" hidden>#include &lt;vector&gt;
+
+namespace stats {
+    struct Sample { std::vector&lt;double&gt; values; };
+}</textarea><textarea class="ex-tests" hidden>#include &lt;utility&gt;
+#include &lt;vector&gt;
+int main() {
+    stats::Sample s{{2, 4, 4, 4, 5, 5, 7, 9}};
+    check_close(&quot;mean via ADL&quot;, mean(s), 5.0, 1e-12);
+    check_close(&quot;variance via ADL&quot;, variance(s), 4.0, 1e-12);
+    stats::Sample empty;
+    check_close(&quot;empty mean&quot;, mean(empty), 0.0, 0.0);
+    stats::Sample a{{1, 2}}, b{{3, 4, 5}};
+    using std::swap;
+    swap(a, b);                                    // ADL prefers stats::swap over std::swap
+    check_eq(&quot;custom swap used&quot;, stats::swap_count, 1);
+    check_eq(&quot;contents swapped&quot;, a.values.size(), std::size_t{3});
+    int x = 1, y = 2;
+    swap(x, y);                                    // for ints, std::swap is used
+    check(&quot;std::swap for ints&quot;, x == 2 &amp;&amp; y == 1 &amp;&amp; stats::swap_count == 1);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_close(&quot;mean via ADL&quot;, mean(s), 5.0, 1e-12);</code></li><li><code>check_close(&quot;variance via ADL&quot;, variance(s), 4.0, 1e-12);</code></li><li><code>check_close(&quot;empty mean&quot;, mean(empty), 0.0, 0.0);</code></li><li><code>check_eq(&quot;custom swap used&quot;, stats::swap_count, 1);</code></li><li><code>check_eq(&quot;contents swapped&quot;, a.values.size(), std::size_t{3});</code></li><li><code>check(&quot;std::swap for ints&quot;, x == 2 &amp;&amp; y == 1 &amp;&amp; stats::swap_count == 1);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;utility&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats</span><span class="o">::</span><span class="n">Sample</span><span class="w"> </span><span class="n">s</span><span class="p">{{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">}};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"mean via ADL"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"variance via ADL"</span><span class="p">,</span><span class="w"> </span><span class="n">variance</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats</span><span class="o">::</span><span class="n">Sample</span><span class="w"> </span><span class="n">empty</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"empty mean"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">(</span><span class="n">empty</span><span class="p">),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">stats</span><span class="o">::</span><span class="n">Sample</span><span class="w"> </span><span class="n">a</span><span class="p">{{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">}},</span><span class="w"> </span><span class="n">b</span><span class="p">{{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">}};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">swap</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w">                                    </span><span class="c1">// ADL prefers stats::swap over std::swap</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"custom swap used"</span><span class="p">,</span><span class="w"> </span><span class="n">stats</span><span class="o">::</span><span class="n">swap_count</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"contents swapped"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">3</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">swap</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span><span class="w">                                    </span><span class="c1">// for ints, std::swap is used</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"std::swap for ints"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">stats</span><span class="o">::</span><span class="n">swap_count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;utility&gt;
+#include &lt;vector&gt;
+int main() {
+    stats::Sample s{{2, 4, 4, 4, 5, 5, 7, 9}};
+    check_close(&quot;mean via ADL&quot;, mean(s), 5.0, 1e-12);
+    check_close(&quot;variance via ADL&quot;, variance(s), 4.0, 1e-12);
+    stats::Sample empty;
+    check_close(&quot;empty mean&quot;, mean(empty), 0.0, 0.0);
+    stats::Sample a{{1, 2}}, b{{3, 4, 5}};
+    using std::swap;
+    swap(a, b);                                    // ADL prefers stats::swap over std::swap
+    check_eq(&quot;custom swap used&quot;, stats::swap_count, 1);
+    check_eq(&quot;contents swapped&quot;, a.values.size(), std::size_t{3});
+    int x = 1, y = 2;
+    swap(x, y);                                    // for ints, std::swap is used
+    check(&quot;std::swap for ints&quot;, x == 2 &amp;&amp; y == 1 &amp;&amp; stats::swap_count == 1);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;utility&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">stats</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">Sample</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">values</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">swap_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">namespace</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="nf">sum_of_squared_deviations</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="kt">double</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Sample</span><span class="o">&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">double</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="nf">variance</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Sample</span><span class="o">&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">sum_of_squared_deviations</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">swap</span><span class="p">(</span><span class="n">Sample</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Sample</span><span class="o">&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">a</span><span class="p">.</span><span class="n">values</span><span class="p">.</span><span class="n">swap</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">values</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">swap_count</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+namespace stats {
+    struct Sample { std::vector&lt;double&gt; values; };
+
+    inline int swap_count = 0;
+
+    namespace {
+        double sum_of_squared_deviations(const std::vector&lt;double&gt;&amp; v, double m) {
+            double s = 0.0;
+            for (double x : v) s += (x - m) * (x - m);
+            return s;
+        }
+    }
+
+    double mean(const Sample&amp; s) {
+        if (s.values.empty()) return 0.0;
+        double t = 0.0;
+        for (double x : s.values) t += x;
+        return t / static_cast&lt;double&gt;(s.values.size());
+    }
+
+    double variance(const Sample&amp; s) {
+        if (s.values.empty()) return 0.0;
+        return sum_of_squared_deviations(s.values, mean(s)) / static_cast&lt;double&gt;(s.values.size());
+    }
+
+    void swap(Sample&amp; a, Sample&amp; b) noexcept {
+        a.values.swap(b.values);
+        ++swap_count;
+    }
+}</textarea></div><p><strong>Line by line.</strong> Because <code>mean</code>, <code>variance</code> and <code>swap</code> are declared in the same namespace as <code>Sample</code>, an unqualified call with a <code>Sample</code> argument finds them by argument-dependent lookup, which is how libraries extend generic code without modifying it. With <code>using std::swap;</code> in scope, the call <code>swap(a, b)</code> considers both <code>std::swap</code> and (by ADL) <code>stats::swap</code>; the non-template <code>stats::swap</code> is an exact match and wins. For <code>int</code>s there is no associated namespace, so <code>std::swap</code> is used. The helper in the anonymous namespace has internal linkage: other translation units can't call it or collide with it. <code>inline int swap_count</code> is a single variable shared by every file that includes the header it would live in.</p></div></details></div>
+<div class="exercise" data-eid="21-build-systems-modules-tooling-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A self-registering factory</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Plugin systems often let each implementation <strong>register itself</strong> at program start-up, with no central list to edit. Write:</p>
+<ul>
+<li><code>class Shape</code> (abstract, with <code>virtual double area() const = 0</code>);</li>
+<li>a registry <code>std::map&lt;std::string, std::function&lt;std::unique_ptr&lt;Shape&gt;(double)&gt;&gt;&amp; registry()</code> returning a function-local <code>static</code> map (avoiding the static initialisation order fiasco);</li>
+<li><code>bool register_shape(std::string name, factory)</code> that inserts into the registry and returns <code>true</code>;</li>
+<li>two shapes, <code>Square(side)</code> and <code>Circle(radius)</code>, each registered by an <code>inline const bool</code> variable initialised with <code>register_shape(...)</code>;</li>
+<li><code>std::unique_ptr&lt;Shape&gt; make_shape(const std::string&amp; name, double size)</code> returning <code>nullptr</code> for unknown names.</li>
+</ul></div><textarea class="ex-starter" hidden>#include &lt;functional&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+std::unique_ptr&lt;Shape&gt; make_shape(const std::string&amp; name, double size) { return nullptr; }</textarea><textarea class="ex-tests" hidden>#include &lt;numbers&gt;
+int main() {
+    auto sq = make_shape(&quot;square&quot;, 3.0);
+    check(&quot;square created&quot;, sq != nullptr);
+    check_close(&quot;square area&quot;, sq-&gt;area(), 9.0, 1e-12);
+    auto c = make_shape(&quot;circle&quot;, 1.0);
+    check_close(&quot;circle area&quot;, c-&gt;area(), std::numbers::pi, 1e-12);
+    check(&quot;unknown shape&quot;, make_shape(&quot;hexagon&quot;, 1.0) == nullptr);
+    check_eq(&quot;two registered&quot;, registry().size(), std::size_t{2});
+    register_shape(&quot;unit-square&quot;, [](double) { return make_shape(&quot;square&quot;, 1.0); });
+    check_close(&quot;registered at run time too&quot;, make_shape(&quot;unit-square&quot;, 99.0)-&gt;area(), 1.0, 1e-12);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>check(&quot;square created&quot;, sq != nullptr);</code></li><li><code>check_close(&quot;square area&quot;, sq-&gt;area(), 9.0, 1e-12);</code></li><li><code>check_close(&quot;circle area&quot;, c-&gt;area(), std::numbers::pi, 1e-12);</code></li><li><code>check(&quot;unknown shape&quot;, make_shape(&quot;hexagon&quot;, 1.0) == nullptr);</code></li><li><code>check_eq(&quot;two registered&quot;, registry().size(), std::size_t{2});</code></li><li><code>check_close(&quot;registered at run time too&quot;, make_shape(&quot;unit-square&quot;, 99.0)-&gt;area(), 1.0, 1e-12);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;numbers&gt;</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">sq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_shape</span><span class="p">(</span><span class="s">"square"</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"square created"</span><span class="p">,</span><span class="w"> </span><span class="n">sq</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"square area"</span><span class="p">,</span><span class="w"> </span><span class="n">sq</span><span class="o">-&gt;</span><span class="n">area</span><span class="p">(),</span><span class="w"> </span><span class="mf">9.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_shape</span><span class="p">(</span><span class="s">"circle"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"circle area"</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="o">-&gt;</span><span class="n">area</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numbers</span><span class="o">::</span><span class="n">pi</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"unknown shape"</span><span class="p">,</span><span class="w"> </span><span class="n">make_shape</span><span class="p">(</span><span class="s">"hexagon"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"two registered"</span><span class="p">,</span><span class="w"> </span><span class="n">registry</span><span class="p">().</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">2</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">register_shape</span><span class="p">(</span><span class="s">"unit-square"</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">make_shape</span><span class="p">(</span><span class="s">"square"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"registered at run time too"</span><span class="p">,</span><span class="w"> </span><span class="n">make_shape</span><span class="p">(</span><span class="s">"unit-square"</span><span class="p">,</span><span class="w"> </span><span class="mf">99.0</span><span class="p">)</span><span class="o">-&gt;</span><span class="n">area</span><span class="p">(),</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;numbers&gt;
+int main() {
+    auto sq = make_shape(&quot;square&quot;, 3.0);
+    check(&quot;square created&quot;, sq != nullptr);
+    check_close(&quot;square area&quot;, sq-&gt;area(), 9.0, 1e-12);
+    auto c = make_shape(&quot;circle&quot;, 1.0);
+    check_close(&quot;circle area&quot;, c-&gt;area(), std::numbers::pi, 1e-12);
+    check(&quot;unknown shape&quot;, make_shape(&quot;hexagon&quot;, 1.0) == nullptr);
+    check_eq(&quot;two registered&quot;, registry().size(), std::size_t{2});
+    register_shape(&quot;unit-square&quot;, [](double) { return make_shape(&quot;square&quot;, 1.0); });
+    check_close(&quot;registered at run time too&quot;, make_shape(&quot;unit-square&quot;, 99.0)-&gt;area(), 1.0, 1e-12);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;functional&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;map&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;numbers&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">class</span><span class="w"> </span><span class="nc">Shape</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="k">public</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">Shape</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">area</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Factory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Shape</span><span class="o">&gt;</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">Factory</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">registry</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="n">Factory</span><span class="o">&gt;</span><span class="w"> </span><span class="n">r</span><span class="p">;</span><span class="w">        </span><span class="c1">// constructed on first use: always ready in time</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">r</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="n">register_shape</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">Factory</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">registry</span><span class="p">().</span><span class="n">emplace</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">name</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">f</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">class</span><span class="w"> </span><span class="nc">Square</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Shape</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="k">public</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="k">explicit</span><span class="w"> </span><span class="n">Square</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s_</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">area</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">s_</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">s_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">private</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">s_</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">square_registered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">register_shape</span><span class="p">(</span><span class="s">"square"</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">double</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">Square</span><span class="o">&gt;</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">class</span><span class="w"> </span><span class="nc">Circle</span><span class="w"> </span><span class="k">final</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Shape</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="k">public</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="k">explicit</span><span class="w"> </span><span class="n">Circle</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">r_</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">area</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numbers</span><span class="o">::</span><span class="n">pi</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r_</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="k">private</span><span class="o">:</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">r_</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">circle_registered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">register_shape</span><span class="p">(</span><span class="s">"circle"</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">double</span><span class="w"> </span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">Circle</span><span class="o">&gt;</span><span class="p">(</span><span class="n">r</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Shape</span><span class="o">&gt;</span><span class="w"> </span><span class="n">make_shape</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">registry</span><span class="p">().</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">registry</span><span class="p">().</span><span class="n">end</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">it</span><span class="o">-&gt;</span><span class="n">second</span><span class="p">(</span><span class="n">size</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;functional&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;numbers&gt;
+#include &lt;string&gt;
+
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+using Factory = std::function&lt;std::unique_ptr&lt;Shape&gt;(double)&gt;;
+
+std::map&lt;std::string, Factory&gt;&amp; registry() {
+    static std::map&lt;std::string, Factory&gt; r;        // constructed on first use: always ready in time
+    return r;
+}
+
+bool register_shape(std::string name, Factory f) {
+    registry().emplace(std::move(name), std::move(f));
+    return true;
+}
+
+class Square final : public Shape {
+public:
+    explicit Square(double s) : s_(s) {}
+    double area() const override { return s_ * s_; }
+private:
+    double s_;
+};
+inline const bool square_registered = register_shape(&quot;square&quot;, [](double s) { return std::make_unique&lt;Square&gt;(s); });
+
+class Circle final : public Shape {
+public:
+    explicit Circle(double r) : r_(r) {}
+    double area() const override { return std::numbers::pi * r_ * r_; }
+private:
+    double r_;
+};
+inline const bool circle_registered = register_shape(&quot;circle&quot;, [](double r) { return std::make_unique&lt;Circle&gt;(r); });
+
+std::unique_ptr&lt;Shape&gt; make_shape(const std::string&amp; name, double size) {
+    auto it = registry().find(name);
+    return it == registry().end() ? nullptr : it-&gt;second(size);
+}</textarea></div><p><strong>Line by line.</strong> Each <code>inline const bool …_registered = register_shape(…)</code> is a global whose <em>initialiser</em> runs before <code>main</code>, registering the shape as a side effect. In a real project each shape lives in its own <code>.cpp</code> file, and adding a shape means adding a file, with no central switch statement to edit. The registry is a <strong>function-local static</strong>, created the first time <code>registry()</code> is called, which is guaranteed to happen before any registration uses it, whatever order the translation units' globals are initialised in. A plain global map could be used before its own constructor ran: the <em>static initialisation order fiasco</em>. (One caveat in real builds: if a registration object lives in a static library and nothing references its translation unit, the linker may drop it, a well-known pitfall of self-registration.)</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> What is the "static initialisation order fiasco", and list three ways to avoid it.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Globals with dynamic initialisers in <em>different</em> translation units are initialised in an unspecified order. If one global's initialiser uses another from a different file, it may read it before it was initialised (often zero-filled, or garbage for class types), producing subtle start-up bugs. Remedies: (1) make globals <code>constexpr</code> or <code>constinit</code>, so they're initialised at compile time with no ordering issue; (2) replace them with function-local statics (<code>Registry&amp; registry() { static Registry r; return r; }</code>, "construct on first use"); (3) avoid global objects with dynamic initialisation, passing dependencies explicitly. C++20 modules also define a stricter initialisation order between imported modules.</p></div></details>
+<p><strong>2.</strong> Why does changing a private data member of a widely used class force recompiling most of a project, and what is the "pimpl" idiom?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Every translation unit that uses the class needs its complete definition to know its size and member offsets (for stack allocation, member access and inlined functions), so the class definition (including private members) lives in the header, and any change there invalidates every file that includes it. The <strong>pimpl</strong> ("pointer to implementation") idiom moves the private data into a separate struct, defined only in the <code>.cpp</code> file, and keeps only a <code>std::unique_ptr&lt;Impl&gt;</code> in the class. The header no longer changes when the implementation does, which cuts rebuild times and keeps a library's ABI stable, at the cost of a heap allocation and an extra indirection. (The class must declare its destructor in the header and define it in the <code>.cpp</code>, where <code>Impl</code> is complete.)</p></div></details>
+<p><strong>3.</strong> Why do C++20 modules need build-system support, while headers don't?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>With headers, every <code>.cpp</code> file can be compiled independently in any order: <code>#include</code> is textual and the compiler finds header files on disk. A module must be <strong>compiled before</strong> any file that imports it, because importers read the module's compiled binary interface (a BMI/CMI file), not its source. The build system must therefore scan sources for <code>export module</code>/<code>import</code> declarations to discover the dependency graph and order the compilations, and must pass the right BMI paths to the compiler. CMake 3.28+ does this with Ninja using the P1689 dependency-scanning format supported by GCC, Clang and MSVC.</p></div></details>
+<h2 id="module-project-a-self-registering-unit-test-framework"><a class="anchor" href="#module-project-a-self-registering-unit-test-framework">#</a>Module project: a self-registering unit-test framework</h2>
+<p><strong>Goal.</strong> Implement the core of a test framework like doctest or Catch2 in a single header-style file:</p>
+<ul>
+<li>a <code>TEST_CASE("name")</code> macro that defines a test function and <strong>registers</strong> it automatically (no list to maintain);</li>
+<li><code>CHECK(expr)</code> (records a failure and continues) and <code>REQUIRE(expr)</code> (stops the current test), reporting file, line and the expression text;</li>
+<li><code>CHECK_EQ(a, b)</code> printing both values on failure, and <code>CHECK_THROWS_AS(expr, Type)</code>;</li>
+<li>a runner that executes every test (catching unexpected exceptions), supports a name filter, prints a summary and returns a non-zero exit code on failure;</li>
+<li>a few test cases (some deliberately failing) showing the output.</li>
+</ul>
+<p>Then write the CMake layout that would use it in a real project.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="cpp" data-mode="exit" data-flags=""><div class="code-head"><span class="code-label">C++ · exits with an error status on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;exception&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;format&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;functional&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;source_location&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">namespace</span><span class="w"> </span><span class="nn">minitest</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">TestCase</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">source_location</span><span class="w"> </span><span class="n">where</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">TestCase</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">registry</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// construct on first use</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">TestCase</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tests</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">tests</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Registrar</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Registrar</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">()</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">source_location</span><span class="w"> </span><span class="n">where</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">source_location</span><span class="o">::</span><span class="n">current</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">registry</span><span class="p">().</span><span class="n">push_back</span><span class="p">({</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">name</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">body</span><span class="p">),</span><span class="w"> </span><span class="n">where</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">RequireFailed</span><span class="w"> </span><span class="p">{};</span><span class="w">                              </span><span class="c1">// thrown by REQUIRE to abort a test</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">current_failures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">expr</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">detail</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">fatal</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                   </span><span class="n">std</span><span class="o">::</span><span class="n">source_location</span><span class="w"> </span><span class="n">loc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">source_location</span><span class="o">::</span><span class="n">current</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="o">++</span><span class="n">current_failures</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"    {}:{}: {} failed: {}{}"</span><span class="p">,</span><span class="w"> </span><span class="n">loc</span><span class="p">.</span><span class="n">file_name</span><span class="p">(),</span><span class="w"> </span><span class="n">loc</span><span class="p">.</span><span class="n">line</span><span class="p">(),</span><span class="w"> </span><span class="n">fatal</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"REQUIRE"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"CHECK"</span><span class="p">,</span><span class="w"> </span><span class="n">expr</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">detail</span><span class="p">.</span><span class="n">empty</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">"  ({})"</span><span class="p">,</span><span class="w"> </span><span class="n">detail</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fatal</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">RequireFailed</span><span class="p">{};</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kr">inline</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">run_all</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">passed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">registry</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">filter</span><span class="p">.</span><span class="n">empty</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="n">filter</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">current_failures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">t</span><span class="p">.</span><span class="n">body</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">RequireFailed</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="c1">// already reported</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="o">&amp;</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="o">++</span><span class="n">current_failures</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"    unexpected exception: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">what</span><span class="p">());</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(...)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="o">++</span><span class="n">current_failures</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"    unexpected non-standard exception"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">current_failures</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">++</span><span class="n">passed</span><span class="p">;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"[ PASS ] {}"</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">++</span><span class="n">failed</span><span class="p">;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"[ FAIL ] {} ({} failure(s), defined at line {})"</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">current_failures</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">where</span><span class="p">.</span><span class="n">line</span><span class="p">());</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">{} test case(s): {} passed, {} failed"</span><span class="p">,</span><span class="w"> </span><span class="n">passed</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">failed</span><span class="p">,</span><span class="w"> </span><span class="n">passed</span><span class="p">,</span><span class="w"> </span><span class="n">failed</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">failed</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="p">}</span><span class="w">  </span><span class="c1">// namespace minitest</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ---- the macros: unique names via __LINE__, stringised expressions via # ---------------------------</span>
+</span><span class="ln"><span class="cp">#define MT_CONCAT2(a, b) a##b</span>
+</span><span class="ln"><span class="cp">#define MT_CONCAT(a, b) MT_CONCAT2(a, b)</span>
+</span><span class="ln"><span class="cp">#define TEST_CASE(name)                                                                           \</span>
+</span><span class="ln"><span class="cp">    static void MT_CONCAT(mt_test_, __LINE__)();                                                  \</span>
+</span><span class="ln"><span class="cp">    static const minitest::Registrar MT_CONCAT(mt_reg_, __LINE__)(name, &amp;MT_CONCAT(mt_test_, __LINE__)); \</span>
+</span><span class="ln"><span class="cp">    static void MT_CONCAT(mt_test_, __LINE__)()</span>
+</span><span class="ln">
+</span><span class="ln"><span class="cp">#define CHECK(expr) minitest::report(static_cast&lt;bool&gt;(expr), #expr, "", false)</span>
+</span><span class="ln"><span class="cp">#define REQUIRE(expr) minitest::report(static_cast&lt;bool&gt;(expr), #expr, "", true)</span>
+</span><span class="ln"><span class="cp">#define CHECK_EQ(a, b)                                                                            \</span>
+</span><span class="ln"><span class="cp">    do {                                                                                          \</span>
+</span><span class="ln"><span class="cp">        const auto&amp; mt_a = (a); const auto&amp; mt_b = (b);                                           \</span>
+</span><span class="ln"><span class="cp">        minitest::report(mt_a == mt_b, #a " == " #b, std::format("{} vs {}", mt_a, mt_b), false); \</span>
+</span><span class="ln"><span class="cp">    } while (false)</span>
+</span><span class="ln"><span class="cp">#define CHECK_THROWS_AS(expr, Type)                                                               \</span>
+</span><span class="ln"><span class="cp">    do {                                                                                          \</span>
+</span><span class="ln"><span class="cp">        bool mt_ok = false;                                                                       \</span>
+</span><span class="ln"><span class="cp">        try { (void)(expr); } catch (const Type&amp;) { mt_ok = true; } catch (...) {}                \</span>
+</span><span class="ln"><span class="cp">        minitest::report(mt_ok, #expr " throws " #Type, "", false);                               \</span>
+</span><span class="ln"><span class="cp">    } while (false)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ================================ the code under test ===========================================</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdexcept&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">factorial</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">domain_error</span><span class="p">(</span><span class="s">"negative factorial"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">primes_up_to</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">bool</span><span class="w"> </span><span class="n">prime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">prime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">prime</span><span class="p">)</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">k</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ================================ the tests ======================================================</span>
+</span><span class="ln"><span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"factorial: small values"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="mi">120</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="mi">3628800</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"factorial: negative input throws"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_THROWS_AS</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">-1</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">domain_error</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"primes: count below 100"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">primes_up_to</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">REQUIRE</span><span class="p">(</span><span class="o">!</span><span class="n">p</span><span class="p">.</span><span class="n">empty</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">25</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">back</span><span class="p">(),</span><span class="w"> </span><span class="mi">97</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"deliberately failing: wrong expectations"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="mi">25</span><span class="p">);</span><span class="w">                      </span><span class="c1">// fails, continues</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK</span><span class="p">(</span><span class="n">primes_up_to</span><span class="p">(</span><span class="mi">10</span><span class="p">).</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span><span class="w">             </span><span class="c1">// fails, continues</span>
+</span><span class="ln"><span class="w">    </span><span class="n">REQUIRE</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">7</span><span class="p">);</span><span class="w">                      </span><span class="c1">// fails and stops this test</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span><span class="w">                                    </span><span class="c1">// never reached</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"deliberately failing: unexpected exception"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">CHECK_EQ</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">-3</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">                      </span><span class="c1">// throws domain_error outside a CHECK_THROWS</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">minitest</span><span class="o">::</span><span class="n">run_all</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;exception&gt;
+#include &lt;format&gt;
+#include &lt;functional&gt;
+#include &lt;print&gt;
+#include &lt;source_location&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+namespace minitest {
+
+struct TestCase {
+    std::string name;
+    std::function&lt;void()&gt; body;
+    std::source_location where;
+};
+
+inline std::vector&lt;TestCase&gt;&amp; registry() {           // construct on first use
+    static std::vector&lt;TestCase&gt; tests;
+    return tests;
+}
+
+struct Registrar {
+    Registrar(std::string name, std::function&lt;void()&gt; body, std::source_location where = std::source_location::current()) {
+        registry().push_back({std::move(name), std::move(body), where});
+    }
+};
+
+struct RequireFailed {};                              // thrown by REQUIRE to abort a test
+
+inline int current_failures = 0;
+
+inline void report(bool ok, std::string_view expr, std::string_view detail, bool fatal,
+                   std::source_location loc = std::source_location::current()) {
+    if (ok) return;
+    ++current_failures;
+    std::println(&quot;    {}:{}: {} failed: {}{}&quot;, loc.file_name(), loc.line(), fatal ? &quot;REQUIRE&quot; : &quot;CHECK&quot;, expr,
+                 detail.empty() ? &quot;&quot; : std::format(&quot;  ({})&quot;, detail));
+    if (fatal) throw RequireFailed{};
+}
+
+inline int run_all(std::string_view filter = &quot;&quot;) {
+    int passed = 0, failed = 0;
+    for (const auto&amp; t : registry()) {
+        if (!filter.empty() &amp;&amp; t.name.find(filter) == std::string::npos) continue;
+        current_failures = 0;
+        try {
+            t.body();
+        } catch (const RequireFailed&amp;) {
+            // already reported
+        } catch (const std::exception&amp; e) {
+            ++current_failures;
+            std::println(&quot;    unexpected exception: {}&quot;, e.what());
+        } catch (...) {
+            ++current_failures;
+            std::println(&quot;    unexpected non-standard exception&quot;);
+        }
+        if (current_failures == 0) { ++passed; std::println(&quot;[ PASS ] {}&quot;, t.name); }
+        else { ++failed; std::println(&quot;[ FAIL ] {} ({} failure(s), defined at line {})&quot;, t.name, current_failures, t.where.line()); }
+    }
+    std::println(&quot;\n{} test case(s): {} passed, {} failed&quot;, passed + failed, passed, failed);
+    return failed == 0 ? 0 : 1;
+}
+
+}  // namespace minitest
+
+// ---- the macros: unique names via __LINE__, stringised expressions via # ---------------------------
+#define MT_CONCAT2(a, b) a##b
+#define MT_CONCAT(a, b) MT_CONCAT2(a, b)
+#define TEST_CASE(name)                                                                           \
+    static void MT_CONCAT(mt_test_, __LINE__)();                                                  \
+    static const minitest::Registrar MT_CONCAT(mt_reg_, __LINE__)(name, &amp;MT_CONCAT(mt_test_, __LINE__)); \
+    static void MT_CONCAT(mt_test_, __LINE__)()
+
+#define CHECK(expr) minitest::report(static_cast&lt;bool&gt;(expr), #expr, &quot;&quot;, false)
+#define REQUIRE(expr) minitest::report(static_cast&lt;bool&gt;(expr), #expr, &quot;&quot;, true)
+#define CHECK_EQ(a, b)                                                                            \
+    do {                                                                                          \
+        const auto&amp; mt_a = (a); const auto&amp; mt_b = (b);                                           \
+        minitest::report(mt_a == mt_b, #a &quot; == &quot; #b, std::format(&quot;{} vs {}&quot;, mt_a, mt_b), false); \
+    } while (false)
+#define CHECK_THROWS_AS(expr, Type)                                                               \
+    do {                                                                                          \
+        bool mt_ok = false;                                                                       \
+        try { (void)(expr); } catch (const Type&amp;) { mt_ok = true; } catch (...) {}                \
+        minitest::report(mt_ok, #expr &quot; throws &quot; #Type, &quot;&quot;, false);                               \
+    } while (false)
+
+// ================================ the code under test ===========================================
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+
+int factorial(int n) {
+    if (n &lt; 0) throw std::domain_error(&quot;negative factorial&quot;);
+    return n &lt;= 1 ? 1 : n * factorial(n - 1);
+}
+
+std::vector&lt;int&gt; primes_up_to(int n) {
+    std::vector&lt;int&gt; out;
+    for (int k = 2; k &lt;= n; ++k) {
+        bool prime = true;
+        for (int d = 2; d * d &lt;= k; ++d) if (k % d == 0) { prime = false; break; }
+        if (prime) out.push_back(k);
+    }
+    return out;
+}
+
+// ================================ the tests ======================================================
+TEST_CASE(&quot;factorial: small values&quot;) {
+    CHECK_EQ(factorial(0), 1);
+    CHECK_EQ(factorial(5), 120);
+    CHECK_EQ(factorial(10), 3628800);
+}
+
+TEST_CASE(&quot;factorial: negative input throws&quot;) {
+    CHECK_THROWS_AS(factorial(-1), std::domain_error);
+}
+
+TEST_CASE(&quot;primes: count below 100&quot;) {
+    auto p = primes_up_to(100);
+    REQUIRE(!p.empty());
+    CHECK_EQ(p.size(), std::size_t{25});
+    CHECK_EQ(p.back(), 97);
+}
+
+TEST_CASE(&quot;deliberately failing: wrong expectations&quot;) {
+    CHECK_EQ(factorial(4), 25);                      // fails, continues
+    CHECK(primes_up_to(10).size() == 5);             // fails, continues
+    REQUIRE(factorial(3) == 7);                      // fails and stops this test
+    CHECK(false);                                    // never reached
+}
+
+TEST_CASE(&quot;deliberately failing: unexpected exception&quot;) {
+    CHECK_EQ(factorial(-3), 0);                      // throws domain_error outside a CHECK_THROWS
+}
+
+int main() {
+    return minitest::run_all();
+}</textarea></div>
+<p><strong>Self-registration.</strong> <code>TEST_CASE("name")</code> expands to three things: a declaration of a uniquely named function (<code>mt_test_123</code>, using <code>__LINE__</code> and token pasting <code>##</code> through two macro levels so that <code>__LINE__</code> is expanded first), a static <code>Registrar</code> object whose constructor adds that function to the registry before <code>main</code> runs, and the function's definition header, so the braces written after the macro become its body. The registry is a function-local static, immune to initialisation order problems.</p>
+<p><strong>Assertions.</strong> Macros are needed for two things functions can't do: capturing the <strong>text</strong> of the expression (<code>#expr</code> stringises it) and evaluating it in the caller's context. Everything else is ordinary code: <code>report</code> uses <code>std::source_location::current()</code> as a default argument, which records the <strong>caller's</strong> file and line (C++20's replacement for <code>__FILE__</code>/<code>__LINE__</code>). <code>REQUIRE</code> throws a private exception type that the runner catches, ending only the current test. <code>CHECK_EQ</code> evaluates each operand once into a reference (<code>mt_a</code>, <code>mt_b</code>) before formatting both values, and the <code>do { … } while (false)</code> wrapper makes the multi-statement macro behave like one statement (safe after an <code>if</code> without braces).</p>
+<p><strong>The runner</strong> isolates tests from each other: any exception escaping a test is reported as a failure of that test, and the next one runs. It returns 1 if anything failed, so the program's exit status (shown as non-zero here, because two tests fail on purpose) tells <code>ctest</code> or CI whether the build is good.</p>
+<p><strong>In a real project</strong> the framework would live in <code>tests/minitest.hpp</code>, each component's tests in their own files, and CMake would build and register them:</p>
+<div class="code" data-lang="cmake" data-mode="" data-flags=""><div class="code-head"><span class="code-label">CMake</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nb">add_executable</span><span class="p">(</span><span class="s">unit_tests</span><span class="w"> </span><span class="s">tests/main.cpp</span><span class="w"> </span><span class="s">tests/test_factorial.cpp</span><span class="w"> </span><span class="s">tests/test_primes.cpp</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">unit_tests</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">mylib</span><span class="p">)</span>
+</span><span class="ln"><span class="nb">add_test</span><span class="p">(</span><span class="s">NAME</span><span class="w"> </span><span class="s">unit_tests</span><span class="w"> </span><span class="s">COMMAND</span><span class="w"> </span><span class="s">unit_tests</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>add_executable(unit_tests tests/main.cpp tests/test_factorial.cpp tests/test_primes.cpp)
+target_link_libraries(unit_tests PRIVATE mylib)
+add_test(NAME unit_tests COMMAND unit_tests)</textarea></div>
+<p>Because tests register themselves, adding a test file to the target is all it takes. (Production frameworks add sections, parametrised and property-based tests, fixtures, timing, colour output, and parallel execution; this core is what makes them feel effortless.)</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="21-build-systems-modules-tooling">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="20-memory-model-and-undefined-behaviour.html">← 20. Object Lifetime, Undefined Behaviour and Sanitizers</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
