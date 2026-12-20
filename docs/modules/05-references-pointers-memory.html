@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References, Pointers and Memory · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li><li class=""><a href="../modules/02-types-values-initialisation.html" data-mod="02-types-values-initialisation"><span class="mnum">2</span><span class="mtitle">Types, Values and Initialisation</span><span class="mprog" data-mod="02-types-values-initialisation"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-vectors-standard-library.html" data-mod="04-strings-vectors-standard-library"><span class="mnum">4</span><span class="mtitle">Strings, Vectors and the Standard Library Basics</span><span class="mprog" data-mod="04-strings-vectors-standard-library"></span></a></li><li class="active"><a href="../modules/05-references-pointers-memory.html" data-mod="05-references-pointers-memory"><span class="mnum">5</span><span class="mtitle">References, Pointers and Memory</span><span class="mprog" data-mod="05-references-pointers-memory"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="05-references-pointers-memory">
+  <div class="module-hero">
+    <div class="kicker">Module 05 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 9 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span><span class="pill">1 memory diagram</span></div>
+    <h1>References, Pointers and Memory</h1>
+    <p class="lede">How a running program uses memory (stack, heap, static storage); object lifetime and storage duration; addresses and the address-of operator; references as aliases, const references and binding to temporaries; pointers, dereferencing, nullptr and when to use a pointer instead of a reference; pointer arithmetic over arrays (with a widget) and array-to-pointer decay; const with pointers; std::span as the safe pointer-plus-length; dynamic allocation with new and delete, and the four classic bugs (leak, double free, use after free, dangling pointer), each caught by AddressSanitizer; a preview of smart pointers. Project: a memory inspector that prints where objects live and dumps their bytes.</p>
+    <div class="mod-score" data-mod="05-references-pointers-memory"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#5-1-where-objects-live">5.1 Where objects live</a></li><li><a href="#5-2-addresses">5.2 Addresses</a></li><li><a href="#5-3-references">5.3 References</a></li><li><a href="#5-4-pointers">5.4 Pointers</a></li><li><a href="#5-5-pointer-arithmetic-and-arrays">5.5 Pointer arithmetic and arrays</a></li><li><a href="#5-6-const-and-pointers">5.6 const and pointers</a></li><li><a href="#5-7-stdspan-pointer-plus-length-done-right">5.7 std::span: pointer plus length, done right</a></li><li><a href="#5-8-dynamic-memory-new-and-delete">5.8 Dynamic memory: new and delete</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-memory-inspector">Module project: a memory inspector</a></li></ol></details>
+  <p>Modern C++ code rarely manages memory by hand, but every C++ programmer must understand what memory <em>is</em>, where objects live, how long they live, and how references and pointers refer to them. Without that model, bugs like dangling references and iterator invalidation (Module 4) are mysterious. With it, they are obvious. This module builds the model and then shows why the standard library and smart pointers (Module 7) make manual memory management unnecessary.</p>
+<h2 id="5-1-where-objects-live"><a class="anchor" href="#5-1-where-objects-live">#</a>5.1 Where objects live</h2>
+<figure class="diagram dg-memmap"><div class="svgbox"><svg class="dg" viewBox="0 0 720 366" width="720" role="img"><text class="addr" x="8" y="20">high addresses</text><rect class="seg" style="fill:#4c8bf5" x="120" y="24" width="230" height="46"/><text class="segt" x="235.0" y="52" text-anchor="middle">stack</text><text class="segnote" x="362" y="52">local variables and parameters, one frame per active call (grows ↓); a few MB</text><rect class="gapseg" x="120" y="72" width="230" height="26"/><text class="segnote" x="235.0" y="89" text-anchor="middle">unused address space: touching it is a segmentation fault</text><rect class="seg" style="fill:#3fb57a" x="120" y="100" width="230" height="46"/><text class="segt" x="235.0" y="128" text-anchor="middle">heap</text><text class="segnote" x="362" y="128">the free store: new / delete, and the buffers of vector, string, … (grows ↑)</text><rect class="seg" style="fill:#e0b356" x="120" y="148" width="230" height="46"/><text class="segt" x="235.0" y="176" text-anchor="middle">bss</text><text class="segnote" x="362" y="176">static and global variables without an initialiser (zero-filled)</text><rect class="seg" style="fill:#f2a93b" x="120" y="196" width="230" height="46"/><text class="segt" x="235.0" y="224" text-anchor="middle">data</text><text class="segnote" x="362" y="224">static and global variables with an initialiser</text><rect class="seg" style="fill:#c58ae0" x="120" y="244" width="230" height="46"/><text class="segt" x="235.0" y="272" text-anchor="middle">rodata</text><text class="segnote" x="362" y="272">constants and string literals (read-only)</text><rect class="seg" style="fill:#8e6bd8" x="120" y="292" width="230" height="46"/><text class="segt" x="235.0" y="320" text-anchor="middle">text</text><text class="segnote" x="362" y="320">the machine code of your functions (read-only, executable)</text><text class="addr" x="8" y="356">low addresses</text></svg></div><figcaption>The memory of a running C++ program (simplified)</figcaption></figure>
+<p>Every object has a <strong>storage duration</strong> that decides when it is created and destroyed:</p>
+<table>
+<thead>
+<tr>
+<th>Storage duration</th>
+<th>Examples</th>
+<th>Lifetime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>automatic</strong></td>
+<td>local variables, parameters</td>
+<td>from the declaration to the end of the enclosing block</td>
+</tr>
+<tr>
+<td><strong>static</strong></td>
+<td>globals, <code>static</code> locals, <code>static</code> class members</td>
+<td>the whole run of the program</td>
+</tr>
+<tr>
+<td><strong>dynamic</strong></td>
+<td>objects created with <code>new</code> (and inside <code>vector</code>, <code>string</code>, …)</td>
+<td>until explicitly destroyed (<code>delete</code>, or by their owner)</td>
+</tr>
+<tr>
+<td><strong>thread</strong></td>
+<td><code>thread_local</code> variables</td>
+<td>the life of the thread</td>
+</tr>
+</tbody>
+</table>
+<p>The stack is extremely fast (allocation is one pointer adjustment) but small and tied to the call structure; the heap is large and flexible but each allocation costs tens to hundreds of nanoseconds. The rule that makes C++ safe and efficient: <strong>objects on the stack own objects on the heap, and free them when they themselves are destroyed.</strong> A <code>std::vector</code> local variable is a small object on the stack that owns a buffer on the heap.</p>
+<h2 id="5-2-addresses"><a class="anchor" href="#5-2-addresses">#</a>5.2 Addresses</h2>
+<p>Every object occupies one or more bytes, and each byte has an <strong>address</strong>. The unary <code>&amp;</code> operator gives the address of an object:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">global_counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.14</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">calls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"x  at {}  ({} bytes)"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">*&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"y  at {}  ({} bytes)"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">*&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"global_counter at {}"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">*&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">global_counter</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"static calls   at {}"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">*&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">calls</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int global_counter = 0;
+
+int main() {
+    int x = 42;
+    double y = 3.14;
+    static int calls = 0;
+    std::println(&quot;x  at {}  ({} bytes)&quot;, static_cast&lt;void*&gt;(&amp;x), sizeof x);
+    std::println(&quot;y  at {}  ({} bytes)&quot;, static_cast&lt;void*&gt;(&amp;y), sizeof y);
+    std::println(&quot;global_counter at {}&quot;, static_cast&lt;void*&gt;(&amp;global_counter));
+    std::println(&quot;static calls   at {}&quot;, static_cast&lt;void*&gt;(&amp;calls));
+}</textarea></div>
+<p>The locals are near each other (on the stack, at high addresses); the global and the <code>static</code> are together somewhere else (in the data segment, at low addresses). Addresses change from run to run because of <strong>address-space layout randomisation</strong>, a security feature. Casting to <code>void*</code> makes <code>std::println</code> format the value as a hexadecimal address.</p>
+<h2 id="5-3-references"><a class="anchor" href="#5-3-references">#</a>5.3 References</h2>
+<p>A <strong>reference</strong> is another name, an <em>alias</em>, for an existing object. It must be initialised when declared and can never be made to refer to a different object.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">&amp;</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w">          </span><span class="c1">// r is another name for a</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">               </span><span class="c1">// assigns to a</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"a = {}, r = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"same address? {}"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">&amp;</span><span class="n">r</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">99</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w">               </span><span class="c1">// NOT rebinding: assigns b's value to a</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"a = {}, b = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int a = 1;
+    int&amp; r = a;          // r is another name for a
+    r = 5;               // assigns to a
+    std::println(&quot;a = {}, r = {}&quot;, a, r);
+    std::println(&quot;same address? {}&quot;, &amp;a == &amp;r);
+
+    int b = 99;
+    r = b;               // NOT rebinding: assigns b&#x27;s value to a
+    std::println(&quot;a = {}, b = {}&quot;, a, b);
+}</textarea></div>
+<p>References are how C++ passes objects to functions without copying (Module 3). A <strong><code>const T&amp;</code></strong> promises not to modify the object, and it can also bind to a <strong>temporary</strong>, which then lives as long as the reference:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">make_name</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"temporary"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_name</span><span class="p">();</span><span class="w">   </span><span class="c1">// the temporary's lifetime is extended to r's</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// std::string&amp; bad = make_name();    // error: a non-const reference can't bind to a temporary</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="o">&amp;</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                  </span><span class="c1">// creates a temporary double 1.0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+
+std::string make_name() { return &quot;temporary&quot;; }
+
+int main() {
+    const std::string&amp; r = make_name();   // the temporary&#x27;s lifetime is extended to r&#x27;s
+    std::println(&quot;{}&quot;, r);
+
+    // std::string&amp; bad = make_name();    // error: a non-const reference can&#x27;t bind to a temporary
+    const double&amp; d = 1;                  // creates a temporary double 1.0
+    std::println(&quot;{}&quot;, d);
+}</textarea></div>
+<h3 id="lvalues-and-rvalues"><a class="anchor" href="#lvalues-and-rvalues">#</a>lvalues and rvalues</h3>
+<p>An <strong>lvalue</strong> is an expression that names an object with an identity, something you could take the address of: a variable, <code>v[3]</code>, <code>*p</code>. An <strong>rvalue</strong> is a temporary value: <code>2 + 3</code>, <code>make_name()</code>, a literal. A non-const lvalue reference <code>T&amp;</code> binds only to lvalues; <code>const T&amp;</code> binds to both. Module 8 introduces <strong>rvalue references</strong> <code>T&amp;&amp;</code>, which bind only to temporaries and make move semantics possible.</p>
+<h3 id="dangling-references"><a class="anchor" href="#dangling-references">#</a>Dangling references</h3>
+<p>A reference doesn't keep its object alive (except for the temporary-extension rule above). If the object dies first, the reference <strong>dangles</strong>:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">&amp;</span><span class="w"> </span><span class="nf">largest</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span><span class="w">                       </span><span class="c1">// BUG: reference to a local variable</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">&amp;</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">largest</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+const int&amp; largest(const std::vector&lt;int&gt;&amp; v) {
+    int best = v[0];
+    for (int x : v) if (x &gt; best) best = x;
+    return best;                       // BUG: reference to a local variable
+}
+
+int main() {
+    std::vector&lt;int&gt; v{3, 9, 4};
+    const int&amp; m = largest(v);
+    std::println(&quot;{}&quot;, m);
+}</textarea></div>
+<p>GCC warns (<code>returning reference to local variable</code>), and AddressSanitizer reports a <em>stack-use-after-return</em> when the reference is read. The fix: return <code>int</code> by value. Returning a reference is only correct when the object outlives the call, for example an element of a container that was passed in (<code>return v[i];</code> with <code>v</code> a reference parameter) or a member of <code>*this</code>.</p>
+<h2 id="5-4-pointers"><a class="anchor" href="#5-4-pointers">#</a>5.4 Pointers</h2>
+<p>A <strong>pointer</strong> is an object that holds an address. <code>T*</code> is "pointer to <code>T</code>"; <code>*p</code> (dereference) is the object it points to; <code>nullptr</code> is the pointer that points to nothing.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">;</span><span class="w">                 </span><span class="c1">// p holds the address of x</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"p = {}, *p = {}"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">void</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span><span class="w">                     </span><span class="c1">// modify x through p</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"x = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">y</span><span class="p">;</span><span class="w">                      </span><span class="c1">// unlike a reference, a pointer can be re-pointed</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"*p = {}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w">            </span><span class="c1">// points to nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">q</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"q is null"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"(same test)"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int x = 10;
+    int* p = &amp;x;                 // p holds the address of x
+    std::println(&quot;p = {}, *p = {}&quot;, static_cast&lt;void*&gt;(p), *p);
+    *p = 20;                     // modify x through p
+    std::println(&quot;x = {}&quot;, x);
+
+    int y = 7;
+    p = &amp;y;                      // unlike a reference, a pointer can be re-pointed
+    std::println(&quot;*p = {}&quot;, *p);
+
+    int* q = nullptr;            // points to nothing
+    if (q == nullptr) std::println(&quot;q is null&quot;);
+    if (!q) std::println(&quot;(same test)&quot;);
+}</textarea></div>
+<div class="memviz" data-title="A pointer holds an address; dereferencing follows it"><script type="application/json">{"code": ["int x = 10;", "int* p = &x;", "*p = 20;", "int y = 7;", "p = &y;"], "steps": [{"line": 1, "caption": "x is an int on the stack", "stack": [{"name": "main", "vars": [{"name": "x", "type": "int", "changed": true, "v": "10"}]}], "heap": [], "static": []}, {"line": 2, "caption": "p holds x's address", "stack": [{"name": "main", "vars": [{"name": "x", "type": "int", "v": "10"}, {"name": "p", "type": "int*", "changed": true, "to": "main.x", "dangling": false, "ptr": true}]}], "heap": [], "static": []}, {"line": 3, "caption": "*p = 20 writes through the pointer: x changes", "stack": [{"name": "main", "vars": [{"name": "x", "type": "int", "changed": true, "v": "20"}, {"name": "p", "type": "int*", "to": "main.x", "dangling": false, "ptr": true}]}], "heap": [], "static": []}, {"line": 5, "caption": "p is re-pointed at y; x is unaffected", "stack": [{"name": "main", "vars": [{"name": "x", "type": "int", "v": "20"}, {"name": "p", "type": "int*", "changed": true, "to": "main.y", "dangling": false, "ptr": true}, {"name": "y", "type": "int", "changed": true, "v": "7"}]}], "heap": [], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<p>Dereferencing a null pointer, an uninitialised pointer or a dangling pointer is undefined behaviour (on most systems a null dereference crashes with a <em>segmentation fault</em>). Always initialise pointers, to <code>nullptr</code> if nothing else.</p>
+<p><strong>References or pointers?</strong> Use a reference when there is always an object (a function parameter that must be given). Use a pointer when "no object" is a valid state (an optional argument, a link that may be empty, a "not found" result) or when you need to re-point it. In modern code, raw pointers are <strong>non-owning</strong>: they observe an object someone else owns. Ownership is expressed with values, containers and smart pointers.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Particle</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">mass</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// returns a pointer to the matching element, or nullptr if there is none</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">Particle</span><span class="o">*</span><span class="w"> </span><span class="nf">find_by_name</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Particle</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">ps</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ps</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="o">&amp;</span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Particle</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ps</span><span class="p">{{</span><span class="s">"electron"</span><span class="p">,</span><span class="w"> </span><span class="mf">0.511</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">"muon"</span><span class="p">,</span><span class="w"> </span><span class="mf">105.66</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="s">"tau"</span><span class="p">,</span><span class="w"> </span><span class="mf">1776.86</span><span class="p">}};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Particle</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find_by_name</span><span class="p">(</span><span class="n">ps</span><span class="p">,</span><span class="w"> </span><span class="s">"muon"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}: {} MeV"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">mass</span><span class="p">);</span><span class="w">   </span><span class="c1">// p-&gt;m is (*p).m</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">find_by_name</span><span class="p">(</span><span class="n">ps</span><span class="p">,</span><span class="w"> </span><span class="s">"gluino"</span><span class="p">))</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"gluino not found"</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Particle {
+    std::string name;
+    double mass;
+};
+
+// returns a pointer to the matching element, or nullptr if there is none
+const Particle* find_by_name(const std::vector&lt;Particle&gt;&amp; ps, const std::string&amp; name) {
+    for (const auto&amp; p : ps) {
+        if (p.name == name) return &amp;p;
+    }
+    return nullptr;
+}
+
+int main() {
+    std::vector&lt;Particle&gt; ps{{&quot;electron&quot;, 0.511}, {&quot;muon&quot;, 105.66}, {&quot;tau&quot;, 1776.86}};
+    if (const Particle* p = find_by_name(ps, &quot;muon&quot;)) {
+        std::println(&quot;{}: {} MeV&quot;, p-&gt;name, p-&gt;mass);   // p-&gt;m is (*p).m
+    }
+    if (!find_by_name(ps, &quot;gluino&quot;)) std::println(&quot;gluino not found&quot;);
+}</textarea></div>
+<p><code>p-&gt;member</code> is shorthand for <code>(*p).member</code>.</p>
+<div class="quiz" data-qid="05-references-pointers-memory-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about references and pointers are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="05-references-pointers-memory-q1"><span class="opt-text">A reference must be initialised and can't be re-bound to another object</span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-references-pointers-memory-q1"><span class="opt-text">A reference can be null</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-references-pointers-memory-q1"><span class="opt-text">A pointer can be null, and can be changed to point elsewhere</span></label><label class="opt" data-correct="1"><input type="checkbox" name="05-references-pointers-memory-q1"><span class="opt-text"><code>const T&amp;</code> can bind to a temporary and extends its lifetime</span></label><label class="opt" data-correct="0"><input type="checkbox" name="05-references-pointers-memory-q1"><span class="opt-text">Returning a reference to a local variable is safe if the caller copies it immediately</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>References always alias an object (a "null reference" can only arise from undefined behaviour). Pointers can be null and re-pointed. Binding a temporary to <code>const T&amp;</code> extends its lifetime to the reference's. A reference to a local dangles the moment the function returns, before the caller can copy anything; reading through it is undefined behaviour.</p></div></div>
+<h2 id="5-5-pointer-arithmetic-and-arrays"><a class="anchor" href="#5-5-pointer-arithmetic-and-arrays">#</a>5.5 Pointer arithmetic and arrays</h2>
+<p>The elements of an array (and of a <code>std::vector</code>, <code>std::array</code> or <code>std::string</code>) are contiguous. If <code>p</code> points to an element, <code>p + k</code> points <code>k</code> <strong>elements</strong> further, whatever the element size: the compiler multiplies by <code>sizeof(T)</code>. Explore it:</p>
+<div class="widget" data-widget="ptrarith" data-args="type=int"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">};</span><span class="w">    </span><span class="c1">// a built-in (C-style) array</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w">                         </span><span class="c1">// the array name converts to a pointer to its first element</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"*p = {}, *(p + 2) = {}, p[3] = {}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span><span class="w">  </span><span class="c1">// p[k] means *(p + k)</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">                   </span><span class="c1">// one past the last element: valid to form, not to dereference</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">end</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"{} "</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">q</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"distance = {} elements"</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"sizeof(a) = {}, sizeof(p) = {}"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">p</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int a[5] = {10, 20, 30, 40, 50};    // a built-in (C-style) array
+    int* p = a;                         // the array name converts to a pointer to its first element
+    std::println(&quot;*p = {}, *(p + 2) = {}, p[3] = {}&quot;, *p, *(p + 2), p[3]);  // p[k] means *(p + k)
+    int* end = a + 5;                   // one past the last element: valid to form, not to dereference
+    for (int* q = a; q != end; ++q) std::print(&quot;{} &quot;, *q);
+    std::println(&quot;&quot;);
+    std::println(&quot;distance = {} elements&quot;, end - p);
+    std::println(&quot;sizeof(a) = {}, sizeof(p) = {}&quot;, sizeof(a), sizeof(p));
+}</textarea></div>
+<p>Rules:</p>
+<ul>
+<li><code>p + k</code> is valid only while it stays within the array or exactly <strong>one past the end</strong>; forming any other address is undefined behaviour, and dereferencing one-past-the-end is too.</li>
+<li>Subtracting two pointers into the same array gives the number of elements between them (a <code>std::ptrdiff_t</code>).</li>
+<li>A built-in array <strong>decays</strong> to a pointer to its first element in most expressions, including when passed to a function. The function then knows nothing about the size, which is why C APIs take <code>(T* data, size_t n)</code> pairs, and why <code>sizeof</code> inside such a function gives the pointer size, not the array size.</li>
+</ul>
+<p>Prefer <code>std::array</code> and <code>std::vector</code> to built-in arrays: they don't decay and they know their size. When an API wants raw memory, pass <code>v.data()</code> and <code>v.size()</code>.</p>
+<h2 id="5-6-const-and-pointers"><a class="anchor" href="#5-6-const-and-pointers">#</a>5.6 const and pointers</h2>
+<p>With pointers, there are two things that can be <code>const</code>: the object pointed to, and the pointer itself. Read declarations <strong>right to left</strong>:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">;</span><span class="w">      </span><span class="c1">// pointer to const int: can't modify *p1, can re-point p1</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">y</span><span class="p">;</span><span class="w">                 </span><span class="c1">// ok</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// *p1 = 5;              // error</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">p2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">;</span><span class="w">      </span><span class="c1">// const pointer to int: can modify *p2, can't re-point</span>
+</span><span class="ln"><span class="w">    </span><span class="o">*</span><span class="n">p2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">                 </span><span class="c1">// ok</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// p2 = &amp;y;              // error</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">p3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">x</span><span class="p">;</span><span class="w">   </span><span class="c1">// neither</span>
+</span><span class="ln"><span class="w">    </span><span class="o">*</span><span class="n">p3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span><span class="w">                 </span><span class="c1">// error: assignment of read-only location</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="n">p1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">*</span><span class="n">p2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">*</span><span class="n">p3</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    int x = 1, y = 2;
+
+    const int* p1 = &amp;x;      // pointer to const int: can&#x27;t modify *p1, can re-point p1
+    p1 = &amp;y;                 // ok
+    // *p1 = 5;              // error
+
+    int* const p2 = &amp;x;      // const pointer to int: can modify *p2, can&#x27;t re-point
+    *p2 = 5;                 // ok
+    // p2 = &amp;y;              // error
+
+    const int* const p3 = &amp;x;   // neither
+    *p3 = 7;                 // error: assignment of read-only location
+    return *p1 + *p2 + *p3;
+}</textarea></div>
+<p><code>const int*</code> and <code>int const*</code> mean the same thing. A pointer-to-const parameter (<code>const double* data</code>) promises that the function only reads the data, just like <code>const T&amp;</code>.</p>
+<h2 id="5-7-stdspan-pointer-plus-length-done-right"><a class="anchor" href="#5-7-stdspan-pointer-plus-length-done-right">#</a>5.7 std::span: pointer plus length, done right</h2>
+<p><strong><code>std::span&lt;T&gt;</code></strong> (C++20) is a non-owning view of a contiguous sequence: a pointer and a size, like <code>string_view</code> for any element type. One function taking a <code>std::span</code> accepts a <code>std::vector</code>, a <code>std::array</code>, a built-in array or part of any of them, without copying:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">          </span><span class="c1">// read-only view</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">xs</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">factor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// mutable view</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="o">&amp;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">factor</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">{</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">raw</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">raw</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"first three of v: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="p">(</span><span class="n">v</span><span class="p">).</span><span class="n">first</span><span class="p">(</span><span class="mi">3</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"middle of v:      {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="p">(</span><span class="n">v</span><span class="p">).</span><span class="n">subspan</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">scale</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"after scaling: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;array&gt;
+#include &lt;print&gt;
+#include &lt;span&gt;
+#include &lt;vector&gt;
+
+double sum(std::span&lt;const double&gt; xs) {          // read-only view
+    double s = 0.0;
+    for (double x : xs) s += x;
+    return s;
+}
+
+void scale(std::span&lt;double&gt; xs, double factor) { // mutable view
+    for (double&amp; x : xs) x *= factor;
+}
+
+int main() {
+    std::vector&lt;double&gt; v{1, 2, 3, 4, 5};
+    std::array&lt;double, 3&gt; a{10, 20, 30};
+    double raw[] = {0.5, 0.25};
+
+    std::println(&quot;{} {} {}&quot;, sum(v), sum(a), sum(raw));
+    std::println(&quot;first three of v: {}&quot;, sum(std::span(v).first(3)));
+    std::println(&quot;middle of v:      {}&quot;, sum(std::span(v).subspan(1, 3)));
+    scale(v, 2.0);
+    std::println(&quot;after scaling: {}&quot;, sum(v));
+}</textarea></div>
+<p>Like <code>string_view</code>, a span <strong>doesn't own</strong> its elements and dangles if they go away (for example after the vector reallocates). Use <code>std::span</code> as a parameter type for functions that work on "some contiguous doubles"; it replaces the old <code>(double* data, std::size_t n)</code> pair, and its size travels with it.</p>
+<h2 id="5-8-dynamic-memory-new-and-delete"><a class="anchor" href="#5-8-dynamic-memory-new-and-delete">#</a>5.8 Dynamic memory: new and delete</h2>
+<p><code>new T(args)</code> creates an object on the heap and returns a pointer to it; <code>delete p</code> destroys it and frees the memory. <code>new T[n]</code> and <code>delete[] p</code> do the same for arrays.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span><span class="w">            </span><span class="c1">// one int on the heap</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="o">*</span><span class="w"> </span><span class="n">arr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">double</span><span class="p">[</span><span class="mi">4</span><span class="p">]{};</span><span class="w">   </span><span class="c1">// four doubles, zero-initialised</span>
+</span><span class="ln"><span class="w">    </span><span class="n">arr</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.5</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"*p = {}, arr[2] = {}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">                        </span><span class="c1">// must match new</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="p">[]</span><span class="w"> </span><span class="n">arr</span><span class="p">;</span><span class="w">                    </span><span class="c1">// must match new[]</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int* p = new int(42);            // one int on the heap
+    double* arr = new double[4]{};   // four doubles, zero-initialised
+    arr[2] = 3.5;
+    std::println(&quot;*p = {}, arr[2] = {}&quot;, *p, arr[2]);
+    delete p;                        // must match new
+    delete[] arr;                    // must match new[]
+}</textarea></div>
+<p>Raw <code>new</code>/<code>delete</code> are easy to get wrong, and there are four classic bugs. Each one below is caught by AddressSanitizer:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="p">);</span><span class="w">          </span><span class="c1">// 1. use after free</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int* p = new int(1);
+    delete p;
+    std::println(&quot;{}&quot;, *p);          // 1. use after free
+}</textarea></div>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="w"> </span><span class="n">p</span><span class="p">;</span><span class="w">                        </span><span class="c1">// 2. double free</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    int* p = new int(1);
+    delete p;
+    delete p;                        // 2. double free
+}</textarea></div>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">[</span><span class="mi">1000</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"allocated block {}"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w">                                </span><span class="c1">// 3. leak: the pointer is gone, the memory is never freed</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    for (int i = 0; i &lt; 3; ++i) {
+        int* buffer = new int[1000];
+        buffer[0] = i;
+        std::println(&quot;allocated block {}&quot;, i);
+    }                                // 3. leak: the pointer is gone, the memory is never freed
+}</textarea></div>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="p">[</span><span class="mi">10</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                       </span><span class="c1">// 4. heap buffer overflow: index 10 of a 10-element array</span>
+</span><span class="ln"><span class="w">    </span><span class="k">delete</span><span class="p">[]</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int* p = new int[10];
+    p[10] = 1;                       // 4. heap buffer overflow: index 10 of a 10-element array
+    delete[] p;
+}</textarea></div>
+<p>Other ways to go wrong: mismatching <code>new[]</code> with <code>delete</code> (undefined behaviour), forgetting <code>delete</code> when an early <code>return</code> or an exception skips it, and two pointers that both believe they own the object.</p>
+<aside class="callout warn"><div class="callout-title">Watch out</div><p><strong>In modern C++, you almost never write <code>new</code> or <code>delete</code>.</strong> Use <code>std::vector</code> / <code>std::string</code> for sequences, local variables and members for single objects, and when you really need a heap object, <code>std::make_unique&lt;T&gt;(args)</code> (Module 7), which deletes it automatically. A <code>new</code> without a matching owner object is a code-review red flag.</p></aside>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Big</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">1000</span><span class="p">]{};</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">Big</span><span class="o">&gt;</span><span class="p">();</span><span class="w">   </span><span class="c1">// heap-allocated, owned by p</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+</span><span class="ln"><span class="p">}</span><span class="w">                                       </span><span class="c1">// p is destroyed here, and it deletes the Big automatically</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;memory&gt;
+#include &lt;print&gt;
+
+struct Big {
+    double data[1000]{};
+};
+
+int main() {
+    auto p = std::make_unique&lt;Big&gt;();   // heap-allocated, owned by p
+    p-&gt;data[0] = 1.5;
+    std::println(&quot;{}&quot;, p-&gt;data[0]);
+}                                       // p is destroyed here, and it deletes the Big automatically</textarea></div>
+<div class="quiz" data-qid="05-references-pointers-memory-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which of these leaks memory?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="05-references-pointers-memory-q2"><span class="opt-text"><code>std::vector&lt;int&gt; v(1000);</code> in a function that returns early</span></label><label class="opt" data-correct="1"><input type="radio" name="05-references-pointers-memory-q2"><span class="opt-text"><code>int* p = new int[1000];</code> in a function that returns early before <code>delete[] p</code></span></label><label class="opt" data-correct="0"><input type="radio" name="05-references-pointers-memory-q2"><span class="opt-text"><code>auto p = std::make_unique&lt;int[]&gt;(1000);</code> in a function that throws an exception</span></label><label class="opt" data-correct="0"><input type="radio" name="05-references-pointers-memory-q2"><span class="opt-text"><code>std::string s(1000, 'x');</code> in a loop body executed a million times</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Only the raw <code>new[]</code> depends on a <code>delete[]</code> being reached. The vector, the <code>unique_ptr</code> and the string are objects whose destructors free their memory automatically whenever they go out of scope, including on early returns and exceptions. That guarantee is RAII, the subject of Module 7.</p></div></div>
+<div class="exercise" data-eid="05-references-pointers-memory-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Pointer algorithms</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Practise pointer arithmetic on raw ranges <code>[first, last)</code> (a pointer to the first element and one past the last, like the standard algorithms use):</p>
+<ul>
+<li><code>void reverse_range(int* first, int* last)</code>: reverse the elements in place using two pointers moving towards each other.</li>
+<li><code>const int* find_max(const int* first, const int* last)</code>: a pointer to the largest element (the first one if tied), or <code>last</code> if the range is empty.</li>
+<li><code>int* partition_even(int* first, int* last)</code>: rearrange so that all even numbers come before all odd numbers, and return a pointer to the first odd one (the order within each group doesn't matter). Use two pointers.</li>
+</ul></div><textarea class="ex-starter" hidden>void reverse_range(int* first, int* last) {
+}
+
+const int* find_max(const int* first, const int* last) {
+    return first;
+}
+
+int* partition_even(int* first, int* last) {
+    return first;
+}</textarea><textarea class="ex-tests" hidden>#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;int&gt; a{1, 2, 3, 4, 5};
+    reverse_range(a.data(), a.data() + a.size());
+    check_eq(&quot;reverse odd length&quot;, a, std::vector&lt;int&gt;{5, 4, 3, 2, 1});
+    std::vector&lt;int&gt; b{1, 2, 3, 4};
+    reverse_range(b.data(), b.data() + b.size());
+    check_eq(&quot;reverse even length&quot;, b, std::vector&lt;int&gt;{4, 3, 2, 1});
+    std::vector&lt;int&gt; e;
+    reverse_range(e.data(), e.data());
+    check(&quot;reverse empty&quot;, e.empty());
+
+    std::vector&lt;int&gt; m{3, 9, 2, 9, 1};
+    const int* pm = find_max(m.data(), m.data() + m.size());
+    check_eq(&quot;max value&quot;, *pm, 9);
+    check_eq(&quot;first of tied maxima&quot;, pm - m.data(), std::ptrdiff_t{1});
+    check(&quot;max of empty range is last&quot;, find_max(m.data(), m.data()) == m.data());
+
+    std::vector&lt;int&gt; p{1, 2, 3, 4, 5, 6, 7};
+    int* split = partition_even(p.data(), p.data() + p.size());
+    check_eq(&quot;three evens&quot;, split - p.data(), std::ptrdiff_t{3});
+    check(&quot;evens first&quot;, std::all_of(p.data(), split, [](int x) { return x % 2 == 0; }));
+    check(&quot;odds after&quot;, std::all_of(split, p.data() + p.size(), [](int x) { return x % 2 != 0; }));
+    std::vector&lt;int&gt; odd{1, 3, 5};
+    check(&quot;all odd -&gt; split at start&quot;, partition_even(odd.data(), odd.data() + 3) == odd.data());
+    std::vector&lt;int&gt; even{2, 4};
+    check(&quot;all even -&gt; split at end&quot;, partition_even(even.data(), even.data() + 2) == even.data() + 2);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 11 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq(&quot;reverse odd length&quot;, a, std::vector&lt;int&gt;{5, 4, 3, 2, 1});</code></li><li><code>check_eq(&quot;reverse even length&quot;, b, std::vector&lt;int&gt;{4, 3, 2, 1});</code></li><li><code>check(&quot;reverse empty&quot;, e.empty());</code></li><li><code>check_eq(&quot;max value&quot;, *pm, 9);</code></li><li><code>check_eq(&quot;first of tied maxima&quot;, pm - m.data(), std::ptrdiff_t{1});</code></li><li><code>check(&quot;max of empty range is last&quot;, find_max(m.data(), m.data()) == m.data());</code></li><li><code>check_eq(&quot;three evens&quot;, split - p.data(), std::ptrdiff_t{3});</code></li><li><code>check(&quot;evens first&quot;, std::all_of(p.data(), split, [](int x) { return x % 2 == 0; }));</code></li><li><code>check(&quot;odds after&quot;, std::all_of(split, p.data() + p.size(), [](int x) { return x % 2 != 0; }));</code></li><li><code>check(&quot;all odd -&gt; split at start&quot;, partition_even(odd.data(), odd.data() + 3) == odd.data());</code></li><li><code>check(&quot;all even -&gt; split at end&quot;, partition_even(even.data(), even.data() + 2) == even.data() + 2);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reverse_range</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"reverse odd length"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reverse_range</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"reverse even length"</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">e</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reverse_range</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"reverse empty"</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">empty</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">pm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">find_max</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"max value"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">pm</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"first of tied maxima"</span><span class="p">,</span><span class="w"> </span><span class="n">pm</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">ptrdiff_t</span><span class="p">{</span><span class="mi">1</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"max of empty range is last"</span><span class="p">,</span><span class="w"> </span><span class="n">find_max</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">data</span><span class="p">())</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">p</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">split</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">partition_even</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"three evens"</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">ptrdiff_t</span><span class="p">{</span><span class="mi">3</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"evens first"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">all_of</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">split</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"odds after"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">all_of</span><span class="p">(</span><span class="n">split</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="p">[](</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">odd</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"all odd -&gt; split at start"</span><span class="p">,</span><span class="w"> </span><span class="n">partition_even</span><span class="p">(</span><span class="n">odd</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">odd</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">odd</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">even</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"all even -&gt; split at end"</span><span class="p">,</span><span class="w"> </span><span class="n">partition_even</span><span class="p">(</span><span class="n">even</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">even</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">even</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;int&gt; a{1, 2, 3, 4, 5};
+    reverse_range(a.data(), a.data() + a.size());
+    check_eq(&quot;reverse odd length&quot;, a, std::vector&lt;int&gt;{5, 4, 3, 2, 1});
+    std::vector&lt;int&gt; b{1, 2, 3, 4};
+    reverse_range(b.data(), b.data() + b.size());
+    check_eq(&quot;reverse even length&quot;, b, std::vector&lt;int&gt;{4, 3, 2, 1});
+    std::vector&lt;int&gt; e;
+    reverse_range(e.data(), e.data());
+    check(&quot;reverse empty&quot;, e.empty());
+
+    std::vector&lt;int&gt; m{3, 9, 2, 9, 1};
+    const int* pm = find_max(m.data(), m.data() + m.size());
+    check_eq(&quot;max value&quot;, *pm, 9);
+    check_eq(&quot;first of tied maxima&quot;, pm - m.data(), std::ptrdiff_t{1});
+    check(&quot;max of empty range is last&quot;, find_max(m.data(), m.data()) == m.data());
+
+    std::vector&lt;int&gt; p{1, 2, 3, 4, 5, 6, 7};
+    int* split = partition_even(p.data(), p.data() + p.size());
+    check_eq(&quot;three evens&quot;, split - p.data(), std::ptrdiff_t{3});
+    check(&quot;evens first&quot;, std::all_of(p.data(), split, [](int x) { return x % 2 == 0; }));
+    check(&quot;odds after&quot;, std::all_of(split, p.data() + p.size(), [](int x) { return x % 2 != 0; }));
+    std::vector&lt;int&gt; odd{1, 3, 5};
+    check(&quot;all odd -&gt; split at start&quot;, partition_even(odd.data(), odd.data() + 3) == odd.data());
+    std::vector&lt;int&gt; even{2, 4};
+    check(&quot;all even -&gt; split at end&quot;, partition_even(even.data(), even.data() + 2) == even.data() + 2);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;utility&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">reverse_range</span><span class="p">(</span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="o">--</span><span class="n">last</span><span class="p">;</span><span class="w">                       </span><span class="c1">// last now points at a real element</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">swap</span><span class="p">(</span><span class="o">*</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">last</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">first</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="nf">find_max</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">last</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">last</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="o">*</span><span class="n">best</span><span class="p">)</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="nf">partition_even</span><span class="p">(</span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">*</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">*</span><span class="n">first</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">++</span><span class="n">first</span><span class="p">;</span><span class="w">      </span><span class="c1">// skip evens at the front</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">last</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">--</span><span class="n">last</span><span class="p">;</span><span class="w">  </span><span class="c1">// skip odds at the back</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">last</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">first</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">swap</span><span class="p">(</span><span class="o">*</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">last</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span><span class="w">                         </span><span class="c1">// an odd at the front, an even at the back</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">first</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="o">--</span><span class="n">last</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;utility&gt;
+
+void reverse_range(int* first, int* last) {
+    while (first &lt; last) {
+        --last;                       // last now points at a real element
+        if (first == last) break;
+        std::swap(*first, *last);
+        ++first;
+    }
+}
+
+const int* find_max(const int* first, const int* last) {
+    if (first == last) return last;
+    const int* best = first;
+    for (const int* p = first + 1; p != last; ++p) {
+        if (*p &gt; *best) best = p;
+    }
+    return best;
+}
+
+int* partition_even(int* first, int* last) {
+    while (true) {
+        while (first != last &amp;&amp; *first % 2 == 0) ++first;      // skip evens at the front
+        while (first != last &amp;&amp; *(last - 1) % 2 != 0) --last;  // skip odds at the back
+        if (first == last) return first;
+        std::swap(*first, *(last - 1));                         // an odd at the front, an even at the back
+        ++first;
+        --last;
+    }
+}</textarea></div><p><strong>Line by line.</strong> In <code>reverse_range</code>, <code>last</code> points one past the end, so it is decremented <em>before</em> use; the loop stops when the pointers meet or cross, so each pair is swapped once. Comparing pointers with <code>&lt;</code> is fine within one array. <code>find_max</code> keeps a pointer to the best element so far; returning <code>last</code> for an empty range is the standard "nothing found" convention, which the caller can test without a special null value. <code>partition_even</code> is the two-pointer scheme at the heart of quicksort's partition step: advance <code>first</code> past elements already in the right place, retreat <code>last</code> past odds already at the back, then swap the misplaced pair. Each element is examined a bounded number of times, so it runs in O(n). In real code these are <code>std::ranges::reverse</code>, <code>std::ranges::max_element</code> and <code>std::ranges::partition</code>.</p></div></details></div>
+<div class="exercise" data-eid="05-references-pointers-memory-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Spans for numerical kernels</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write numerical functions on <code>std::span</code>:</p>
+<ul>
+<li><code>double dot(std::span&lt;const double&gt; a, std::span&lt;const double&gt; b)</code>: the dot product; if the sizes differ, use the common length (the shorter).</li>
+<li><code>void axpy(double alpha, std::span&lt;const double&gt; x, std::span&lt;double&gt; y)</code>: <code>y[i] += alpha * x[i]</code> for every <code>i</code> (sizes are equal).</li>
+<li><code>std::size_t argmax_abs(std::span&lt;const double&gt; x)</code>: the index of the element with the largest absolute value (the first if tied); <code>0</code> for an empty span.</li>
+</ul></div><textarea class="ex-starter" hidden>#include &lt;span&gt;
+
+double dot(std::span&lt;const double&gt; a, std::span&lt;const double&gt; b) {
+    double s = 0.0;
+    for (std::size_t i = 0; i &lt; a.size(); ++i) s += a[i] * b[i];
+    return s;
+}
+
+void axpy(double alpha, std::span&lt;const double&gt; x, std::span&lt;double&gt; y) {
+}
+
+std::size_t argmax_abs(std::span&lt;const double&gt; x) {
+    return 0;
+}</textarea><textarea class="ex-tests" hidden>#include &lt;array&gt;
+#include &lt;span&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;double&gt; a{1, 2, 3};
+    std::array&lt;double, 3&gt; b{4, 5, 6};
+    check_close(&quot;dot vector . array&quot;, dot(a, b), 32.0, 0.0);
+    std::vector&lt;double&gt; longer{1, 1, 1, 1, 1};
+    check_close(&quot;dot with different lengths&quot;, dot(a, longer), 6.0, 0.0);
+    check_close(&quot;dot of a subspan&quot;, dot(std::span(longer).subspan(1, 2), b), 9.0, 0.0);
+    std::vector&lt;double&gt; y{1, 1, 1};
+    axpy(2.0, a, y);
+    check_close(&quot;axpy&quot;, y, std::vector&lt;double&gt;{3, 5, 7}, 0.0);
+    double raw[] = {0.5, -0.5};
+    axpy(-1.0, raw, std::span(y).last(2));
+    check_close(&quot;axpy on the last two&quot;, y, std::vector&lt;double&gt;{3, 4.5, 7.5}, 0.0);
+    check_eq(&quot;argmax_abs&quot;, argmax_abs(std::vector&lt;double&gt;{1, -7, 3, 7}), std::size_t{1});
+    check_eq(&quot;argmax_abs of empty&quot;, argmax_abs({}), std::size_t{0});
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_close(&quot;dot vector . array&quot;, dot(a, b), 32.0, 0.0);</code></li><li><code>check_close(&quot;dot with different lengths&quot;, dot(a, longer), 6.0, 0.0);</code></li><li><code>check_close(&quot;dot of a subspan&quot;, dot(std::span(longer).subspan(1, 2), b), 9.0, 0.0);</code></li><li><code>check_close(&quot;axpy&quot;, y, std::vector&lt;double&gt;{3, 5, 7}, 0.0);</code></li><li><code>check_close(&quot;axpy on the last two&quot;, y, std::vector&lt;double&gt;{3, 4.5, 7.5}, 0.0);</code></li><li><code>check_eq(&quot;argmax_abs&quot;, argmax_abs(std::vector&lt;double&gt;{1, -7, 3, 7}), std::size_t{1});</code></li><li><code>check_eq(&quot;argmax_abs of empty&quot;, argmax_abs({}), std::size_t{0});</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">{</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"dot vector . array"</span><span class="p">,</span><span class="w"> </span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">),</span><span class="w"> </span><span class="mf">32.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">longer</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"dot with different lengths"</span><span class="p">,</span><span class="w"> </span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">longer</span><span class="p">),</span><span class="w"> </span><span class="mf">6.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"dot of a subspan"</span><span class="p">,</span><span class="w"> </span><span class="n">dot</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="p">(</span><span class="n">longer</span><span class="p">).</span><span class="n">subspan</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">b</span><span class="p">),</span><span class="w"> </span><span class="mf">9.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">y</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">axpy</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"axpy"</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">},</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">raw</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.5</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">axpy</span><span class="p">(</span><span class="mf">-1.0</span><span class="p">,</span><span class="w"> </span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="p">(</span><span class="n">y</span><span class="p">).</span><span class="n">last</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"axpy on the last two"</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mf">4.5</span><span class="p">,</span><span class="w"> </span><span class="mf">7.5</span><span class="p">},</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"argmax_abs"</span><span class="p">,</span><span class="w"> </span><span class="n">argmax_abs</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">-7</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">}),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">1</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"argmax_abs of empty"</span><span class="p">,</span><span class="w"> </span><span class="n">argmax_abs</span><span class="p">({}),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">0</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;array&gt;
+#include &lt;span&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;double&gt; a{1, 2, 3};
+    std::array&lt;double, 3&gt; b{4, 5, 6};
+    check_close(&quot;dot vector . array&quot;, dot(a, b), 32.0, 0.0);
+    std::vector&lt;double&gt; longer{1, 1, 1, 1, 1};
+    check_close(&quot;dot with different lengths&quot;, dot(a, longer), 6.0, 0.0);
+    check_close(&quot;dot of a subspan&quot;, dot(std::span(longer).subspan(1, 2), b), 9.0, 0.0);
+    std::vector&lt;double&gt; y{1, 1, 1};
+    axpy(2.0, a, y);
+    check_close(&quot;axpy&quot;, y, std::vector&lt;double&gt;{3, 5, 7}, 0.0);
+    double raw[] = {0.5, -0.5};
+    axpy(-1.0, raw, std::span(y).last(2));
+    check_close(&quot;axpy on the last two&quot;, y, std::vector&lt;double&gt;{3, 4.5, 7.5}, 0.0);
+    check_eq(&quot;argmax_abs&quot;, argmax_abs(std::vector&lt;double&gt;{1, -7, 3, 7}), std::size_t{1});
+    check_eq(&quot;argmax_abs of empty&quot;, argmax_abs({}), std::size_t{0});
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;span&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">dot</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">axpy</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">y</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="nf">argmax_abs</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">best</span><span class="p">]))</span><span class="w"> </span><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;span&gt;
+
+double dot(std::span&lt;const double&gt; a, std::span&lt;const double&gt; b) {
+    std::size_t n = std::min(a.size(), b.size());
+    double s = 0.0;
+    for (std::size_t i = 0; i &lt; n; ++i) s += a[i] * b[i];
+    return s;
+}
+
+void axpy(double alpha, std::span&lt;const double&gt; x, std::span&lt;double&gt; y) {
+    for (std::size_t i = 0; i &lt; y.size(); ++i) y[i] += alpha * x[i];
+}
+
+std::size_t argmax_abs(std::span&lt;const double&gt; x) {
+    std::size_t best = 0;
+    for (std::size_t i = 1; i &lt; x.size(); ++i) {
+        if (std::abs(x[i]) &gt; std::abs(x[best])) best = i;
+    }
+    return best;
+}</textarea></div><p><strong>Line by line.</strong> A <code>std::span&lt;const double&gt;</code> parameter accepts a vector, a <code>std::array</code>, a C array or a subspan, all without copying, and the <code>const</code> element type guarantees read-only access. The starter's <code>dot</code> reads <code>b[i]</code> past the end of a shorter <code>b</code>, a heap overflow that the sanitizer reports; taking the minimum length fixes it. <code>axpy</code> ("a times x plus y", the classic BLAS level-1 routine) writes through a <code>std::span&lt;double&gt;</code>, so the caller's data changes, including when the span is just the last two elements of <code>y</code>. <code>argmax_abs</code> (BLAS <code>idamax</code>) starts from index 0 and only moves on a <em>strictly</em> larger value, which keeps the first of tied elements, and returns 0 for an empty span without reading anything.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> <code>std::vector&lt;int&gt; v{1, 2, 3}; int* p = &amp;v[0]; v.reserve(100); *p = 5;</code> What is wrong, and would changing <code>int*</code> to <code>int&amp;</code> help?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p><code>reserve(100)</code> exceeds the capacity, so the vector allocates a new buffer, moves the elements and frees the old one: <code>p</code> dangles and <code>*p = 5</code> writes to freed memory (heap-use-after-free; undefined behaviour). A reference would dangle in exactly the same way: references and pointers into a container are both invalidated by reallocation. Fixes: take the pointer <em>after</em> the reserve, or store an index (<code>std::size_t i = 0; … v[i] = 5;</code>), which stays valid as long as the element exists.</p></div></details>
+<p><strong>2.</strong> Why does <code>void f(int a[10]) { std::println("{}", sizeof(a)); }</code> print 8, not 40? How do you write <code>f</code> so that the size is known?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>A function parameter declared as an array is adjusted to a pointer: <code>int a[10]</code> <em>is</em> <code>int* a</code>, and the 10 is ignored. <code>sizeof(a)</code> is therefore the size of a pointer. Ways to keep the size: take <code>std::span&lt;int&gt; a</code> (any length, size carried at run time); take <code>std::array&lt;int, 10&gt;&amp; a</code> (fixed length, part of the type); take a reference to an array, <code>int (&amp;a)[10]</code>, or a template <code>template &lt;std::size_t N&gt; void f(int (&amp;a)[N])</code> that deduces N. Better still, avoid built-in arrays altogether.</p></div></details>
+<p><strong>3.</strong> A colleague argues that <code>delete p; p = nullptr;</code> makes code safe. What does it fix, and what does it not fix?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>It turns a later accidental <code>delete p</code> into a harmless no-op (deleting <code>nullptr</code> does nothing) and makes an accidental dereference a reliable crash rather than silent corruption. But it only resets <em>that one</em> pointer: any other pointers or references to the same object (copies stored elsewhere, iterators, <code>this</code> captured somewhere) still dangle. The real fix is single, clear ownership: an owning <code>std::unique_ptr</code> (or a container) that frees the object exactly once, with all other access through non-owning pointers or references whose lifetimes are shorter than the owner's.</p></div></details>
+<h2 id="module-project-a-memory-inspector"><a class="anchor" href="#module-project-a-memory-inspector">#</a>Module project: a memory inspector</h2>
+<p><strong>Goal.</strong> Write a program that makes memory visible:</p>
+<ol>
+<li>Print the addresses of a global, a <code>static</code> local, two locals in <code>main</code>, a local in a nested call, a string literal, a function, and two heap allocations. Sort them by address and label each with its region (stack, heap, static data, read-only data, code).</li>
+<li>Show that the stack grows downward: compare the address of a local in <code>main</code> with one in a function called from <code>main</code>, and one in a recursive call two levels deeper.</li>
+<li>A <code>hexdump(const void* p, std::size_t n)</code> function that prints bytes as hexadecimal, used to show: the <strong>endianness</strong> of the machine (the bytes of <code>0x11223344</code>), the bytes of the <code>double</code> 1.0, a short and a long <code>std::string</code> object (to see the small-string optimisation), and a <code>struct</code> with padding.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstddef&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;memory&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">global_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span><span class="w">                       </span><span class="c1">// static storage (.data)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Sample</span><span class="w"> </span><span class="p">{</span><span class="w">                             </span><span class="c1">// a struct with padding</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">tag</span><span class="p">;</span><span class="w">                               </span><span class="c1">// 1 byte, then 7 bytes of padding</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">value</span><span class="p">;</span><span class="w">                           </span><span class="c1">// 8 bytes, 8-byte aligned</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w">                              </span><span class="c1">// 4 bytes, then 4 bytes of padding</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span><span class="w"> </span><span class="nc">Location</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="w"> </span><span class="n">address</span><span class="p">;</span>
+</span><span class="ln"><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="w"> </span><span class="nf">addr</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">hexdump</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">);</span><span class="w">   </span><span class="c1">// inspecting bytes is always allowed</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"{:02x}{}"</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">15</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">" "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="w"> </span><span class="nf">frame_address</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">depth</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// address of a local, 'depth' calls deeper</span>
+</span><span class="ln"><span class="w">    </span><span class="k">volatile</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">depth</span><span class="p">;</span><span class="w">             </span><span class="c1">// volatile: keep it in memory, with a real address</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">depth</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="k">const_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">*&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">local</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">frame_address</span><span class="p">(</span><span class="n">depth</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Location</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">where</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">callee_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">where</span><span class="p">.</span><span class="n">push_back</span><span class="p">({</span><span class="s">"stack: local in a called function"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">callee_local</span><span class="p">)});</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// ---- 1. where things live --------------------------------------------------------</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">static_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">local_a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">local_b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">heap_small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">heap_big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">1'000</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">literal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a string literal"</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Location</span><span class="o">&gt;</span><span class="w"> </span><span class="n">where</span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"static data: global"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">global_value</span><span class="p">)},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"static data: static local"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">static_local</span><span class="p">)},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"stack: local_a in main"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">local_a</span><span class="p">)},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"stack: local_b in main"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">local_b</span><span class="p">)},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"heap: make_unique&lt;int&gt;"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="n">heap_small</span><span class="p">.</span><span class="n">get</span><span class="p">())},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"heap: make_unique&lt;double[]&gt;(1000)"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="n">heap_big</span><span class="p">.</span><span class="n">get</span><span class="p">())},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"read-only data: string literal"</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="n">literal</span><span class="p">)},</span>
+</span><span class="ln"><span class="w">        </span><span class="p">{</span><span class="s">"code: function hexdump"</span><span class="p">,</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">hexdump</span><span class="p">)},</span>
+</span><span class="ln"><span class="w">    </span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">collect</span><span class="p">(</span><span class="n">where</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">where</span><span class="p">,</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Location</span><span class="o">::</span><span class="n">address</span><span class="p">);</span><span class="w">       </span><span class="c1">// sort by the address member</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"Objects sorted by address (low to high):"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="p">[</span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">where</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"  {:#018x}  {}"</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// ---- 2. the stack grows downward -----------------------------------------------</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">here</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_address</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">deeper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_address</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">local at depth 0: {:#x}, at depth 2: {:#x} -&gt; stack grows {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">here</span><span class="p">,</span><span class="w"> </span><span class="n">deeper</span><span class="p">,</span><span class="w"> </span><span class="n">deeper</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">here</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"downward"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"upward"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// ---- 3. bytes ----------------------------------------------------------------------</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x11223344</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">0x11223344 in memory: "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hexdump</span><span class="p">(</span><span class="o">&amp;</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">word</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">*&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">word</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"-&gt; {}-endian"</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mh">0x44</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"little"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"big"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">the double 1.0:"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hexdump</span><span class="p">(</span><span class="o">&amp;</span><span class="n">one</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">one</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">short_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hi"</span><span class="p">,</span><span class="w"> </span><span class="n">long_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"this string is far too long for SSO"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">std::string </span><span class="se">\"</span><span class="s">hi</span><span class="se">\"</span><span class="s"> (sizeof {}): object at {:#x}, characters at {:#x} (inside the object)"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="k">sizeof</span><span class="w"> </span><span class="n">short_s</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">short_s</span><span class="p">),</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="n">short_s</span><span class="p">.</span><span class="n">data</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hexdump</span><span class="p">(</span><span class="o">&amp;</span><span class="n">short_s</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">short_s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"std::string of {} chars: object at {:#x}, characters at {:#x} (on the heap)"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">long_s</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">long_s</span><span class="p">),</span><span class="w"> </span><span class="n">addr</span><span class="p">(</span><span class="n">long_s</span><span class="p">.</span><span class="n">data</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hexdump</span><span class="p">(</span><span class="o">&amp;</span><span class="n">long_s</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">long_s</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">Sample</span><span class="w"> </span><span class="n">s</span><span class="p">{</span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Sample: sizeof {} (1 + 8 + 4 = 13 bytes of data); offsets tag {}, value {}, count {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="k">sizeof</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">offsetof</span><span class="p">(</span><span class="n">Sample</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="p">),</span><span class="w"> </span><span class="n">offsetof</span><span class="p">(</span><span class="n">Sample</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">),</span><span class="w"> </span><span class="n">offsetof</span><span class="p">(</span><span class="n">Sample</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hexdump</span><span class="p">(</span><span class="o">&amp;</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;memory&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int global_value = 7;                       // static storage (.data)
+
+struct Sample {                             // a struct with padding
+    char tag;                               // 1 byte, then 7 bytes of padding
+    double value;                           // 8 bytes, 8-byte aligned
+    int count;                              // 4 bytes, then 4 bytes of padding
+};
+
+struct Location {
+    std::string label;
+    std::uintptr_t address;
+};
+
+std::uintptr_t addr(const void* p) { return reinterpret_cast&lt;std::uintptr_t&gt;(p); }
+
+void hexdump(const void* p, std::size_t n) {
+    const auto* bytes = static_cast&lt;const unsigned char*&gt;(p);   // inspecting bytes is always allowed
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        std::print(&quot;{:02x}{}&quot;, bytes[i], (i % 16 == 15 || i + 1 == n) ? &quot;\n&quot; : &quot; &quot;);
+    }
+}
+
+std::uintptr_t frame_address(int depth) {   // address of a local, &#x27;depth&#x27; calls deeper
+    volatile int local = depth;             // volatile: keep it in memory, with a real address
+    if (depth == 0) return addr(const_cast&lt;int*&gt;(&amp;local));
+    return frame_address(depth - 1);
+}
+
+void collect(std::vector&lt;Location&gt;&amp; where) {
+    int callee_local = 1;
+    where.push_back({&quot;stack: local in a called function&quot;, addr(&amp;callee_local)});
+}
+
+int main() {
+    // ---- 1. where things live --------------------------------------------------------
+    static int static_local = 3;
+    int local_a = 1, local_b = 2;
+    auto heap_small = std::make_unique&lt;int&gt;(5);
+    auto heap_big = std::make_unique&lt;double[]&gt;(1&#x27;000);
+    const char* literal = &quot;a string literal&quot;;
+
+    std::vector&lt;Location&gt; where{
+        {&quot;static data: global&quot;, addr(&amp;global_value)},
+        {&quot;static data: static local&quot;, addr(&amp;static_local)},
+        {&quot;stack: local_a in main&quot;, addr(&amp;local_a)},
+        {&quot;stack: local_b in main&quot;, addr(&amp;local_b)},
+        {&quot;heap: make_unique&lt;int&gt;&quot;, addr(heap_small.get())},
+        {&quot;heap: make_unique&lt;double[]&gt;(1000)&quot;, addr(heap_big.get())},
+        {&quot;read-only data: string literal&quot;, addr(literal)},
+        {&quot;code: function hexdump&quot;, reinterpret_cast&lt;std::uintptr_t&gt;(&amp;hexdump)},
+    };
+    collect(where);
+    std::ranges::sort(where, {}, &amp;Location::address);       // sort by the address member
+    std::println(&quot;Objects sorted by address (low to high):&quot;);
+    for (const auto&amp; [label, address] : where) std::println(&quot;  {:#018x}  {}&quot;, address, label);
+
+    // ---- 2. the stack grows downward -----------------------------------------------
+    auto here = frame_address(0), deeper = frame_address(2);
+    std::println(&quot;\nlocal at depth 0: {:#x}, at depth 2: {:#x} -&gt; stack grows {}&quot;,
+                 here, deeper, deeper &lt; here ? &quot;downward&quot; : &quot;upward&quot;);
+
+    // ---- 3. bytes ----------------------------------------------------------------------
+    std::uint32_t word = 0x11223344;
+    std::println(&quot;\n0x11223344 in memory: &quot;);
+    hexdump(&amp;word, sizeof word);
+    auto first = *reinterpret_cast&lt;unsigned char*&gt;(&amp;word);
+    std::println(&quot;-&gt; {}-endian&quot;, first == 0x44 ? &quot;little&quot; : &quot;big&quot;);
+
+    double one = 1.0;
+    std::println(&quot;\nthe double 1.0:&quot;);
+    hexdump(&amp;one, sizeof one);
+
+    std::string short_s = &quot;hi&quot;, long_s = &quot;this string is far too long for SSO&quot;;
+    std::println(&quot;\nstd::string \&quot;hi\&quot; (sizeof {}): object at {:#x}, characters at {:#x} (inside the object)&quot;,
+                 sizeof short_s, addr(&amp;short_s), addr(short_s.data()));
+    hexdump(&amp;short_s, sizeof short_s);
+    std::println(&quot;std::string of {} chars: object at {:#x}, characters at {:#x} (on the heap)&quot;,
+                 long_s.size(), addr(&amp;long_s), addr(long_s.data()));
+    hexdump(&amp;long_s, sizeof long_s);
+
+    Sample s{&#x27;A&#x27;, 2.5, 42};
+    std::println(&quot;\nSample: sizeof {} (1 + 8 + 4 = 13 bytes of data); offsets tag {}, value {}, count {}&quot;,
+                 sizeof s, offsetof(Sample, tag), offsetof(Sample, value), offsetof(Sample, count));
+    hexdump(&amp;s, sizeof s);
+}</textarea></div>
+<p><strong>Addresses as numbers.</strong> <code>reinterpret_cast&lt;std::uintptr_t&gt;(p)</code> converts a pointer to an integer large enough to hold it, so addresses can be sorted and printed with <code>{:#018x}</code>. Sorting uses a <strong>projection</strong>: <code>std::ranges::sort(where, {}, &amp;Location::address)</code> sorts by the <code>address</code> member with the default comparison <code>{}</code>. The typical order on Linux x86-64, from low to high: the code, the read-only literal, the static data, the heap allocations, and finally the stack near the top of the address space. A large heap block (8000 bytes here is still small, but blocks above 128 kB) may come from <code>mmap</code>, far from the small ones.</p>
+<p><strong>Stack direction.</strong> Each recursive call gets a new frame below the previous one, so a local two calls deeper has a lower address. <code>volatile</code> stops the optimiser from keeping <code>local</code> in a register, so it really has a stack address.</p>
+<p><strong>Reading bytes.</strong> Converting a pointer to any object into <code>const unsigned char*</code> (or <code>std::byte*</code>) and reading its bytes is one of the few type-punning operations the language explicitly permits. On x86 and ARM the least significant byte <code>44</code> comes first: <strong>little-endian</strong>. The double 1.0 is <code>00 00 00 00 00 00 f0 3f</code>: read backwards it is <code>3ff0000000000000</code>, a zero sign bit, the biased exponent 1023 and a zero fraction (Module 2).</p>
+<p><strong>Strings.</strong> The 32-byte <code>std::string</code> object for <code>"hi"</code> contains a pointer to <em>its own internal buffer</em> (the address of the characters lies inside the object), then the size 2, then the characters <code>68 69 00</code>. The long string's pointer leads to the heap, and its capacity is stored where the short string kept its characters. Those layout details belong to GCC's library and differ in Clang's and Microsoft's.</p>
+<p><strong>Padding.</strong> <code>Sample</code> holds 13 bytes of data but <code>sizeof</code> is 24: the <code>double</code> must start at a multiple of 8, so 7 padding bytes follow <code>tag</code>, and the whole struct's size is rounded up to a multiple of 8 so that arrays of <code>Sample</code> keep every element aligned. Reordering the members by decreasing size (<code>double</code>, <code>int</code>, <code>char</code>) shrinks it to 16 bytes. Module 6 explores layout with an interactive widget.</p>
+<p><strong>Extensions.</strong> Print the address range of a <code>std::vector</code> buffer before and after a reallocation; show that <code>std::array&lt;int, 4&gt;</code> lives entirely inside its object while <code>std::vector&lt;int&gt;</code> doesn't; measure the size of a stack frame from the addresses at each recursion depth; dump a <code>float</code> and a negative <code>int</code>.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="05-references-pointers-memory">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="04-strings-vectors-standard-library.html">← 04. Strings, Vectors and the Standard Library Basics</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
