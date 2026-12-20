@@ -8,7 +8,7 @@ summary: Using all the cores, correctly. Threads with std::thread and std::jthre
 
 Every modern processor has several cores, and a single-threaded program uses one of them. **Concurrency** lets a program do several things at once: compute on all cores, keep a user interface responsive while working, or serve many network clients. It is also the easiest way to write bugs that appear once in a million runs. C++11 gave the language a formal **memory model** and a threading library; this module teaches how to use them correctly, and how to let tools find the mistakes.
 
-The in-browser runner gives each program a couple of cores, so the speedups you'll see there are modest; the correctness lessons are the same everywhere. Examples marked with ThreadSanitizer are compiled with `-fsanitize=thread`.
+The in-browser runner gives each program a couple of cores, so the speedups you'll see there are modest; the correctness lessons are the same everywhere. Examples marked with ThreadSanitizer use `-fsanitize=thread`; TSan can't run on the Compiler Explorer servers (their memory layout is incompatible with it), so in the browser those examples run without it and show the command to see the race report on your own machine, where it works out of the box.
 
 ## 23.1 Threads
 
@@ -79,7 +79,7 @@ int main() {
 }
 ```
 
-`++counter` is a read, an add and a write; two threads interleave them and lose updates, so the total is usually less than 200 000. **ThreadSanitizer** (this example is compiled with `-fsanitize=thread`) reports the race with both threads' stack traces, even on runs where the total happens to be right. Run multithreaded tests under TSan regularly: races are the hardest bugs to reproduce otherwise.
+`++counter` is a read, an add and a write; two threads interleave them and lose updates, so the total is usually less than 200 000. **ThreadSanitizer** (`g++ -g -fsanitize=thread`, on your own machine) reports the race with both threads' stack traces, even on runs where the total happens to be right. Run multithreaded tests under TSan regularly: races are the hardest bugs to reproduce otherwise.
 
 There are three cures: **don't share** (give each thread its own data and combine at the end; the best option), **protect** shared data with a mutex, or use **atomic** operations.
 

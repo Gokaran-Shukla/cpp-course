@@ -104,7 +104,17 @@
       if (!j.didExecute) {
         return { compiled: false, diag: diag || remap(lines(j.stderr), segs) || "Compilation failed.", backend: BACKEND };
       }
-      return { compiled: true, diag, out: lines(j.stdout), err: remap(lines(j.stderr), segs), code: j.code,
+      const err = remap(lines(j.stderr), segs);
+      if (san === TSAN_FLAGS && /FATAL: ThreadSanitizer: unexpected memory mapping/.test(err)) {
+        // The Compiler Explorer servers use an address-space layout that ThreadSanitizer can't run under.
+        // Run the program without it, and say so.
+        const r = await this.run(src, { stdin, sanitize: false, words, segs, timeoutMs });
+        r.err = "[ThreadSanitizer can't run on the Compiler Explorer servers, so this run is without it. " +
+                "On your own machine, compile with: g++ -std=c++23 -g -fsanitize=thread main.cpp -o main && ./main " +
+                "to see the data-race report.]\n" + (r.err || "");
+        return r;
+      }
+      return { compiled: true, diag, out: lines(j.stdout), err, code: j.code,
                timedOut: !!j.timedOut, backend: BACKEND };
     },
   };
