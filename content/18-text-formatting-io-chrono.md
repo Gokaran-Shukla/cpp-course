@@ -284,6 +284,15 @@ int main() {
 
 `year_month_day::ok()` checks validity; arithmetic with `months` and `years` works on the fields (it can produce invalid dates like January 31 plus one month, which `ok()` reports); converting to `sys_days` gives a count of days for exact differences. Time zones (`std::chrono::zoned_time`) are also standardised, with library support arriving in recent compilers.
 
+:::quiz single
+Which call prints `[  3.14]`?
+- [ ] `std::println("[{:6.3f}]", 3.14159)`
+- [x] `std::println("[{:6.2f}]", 3.14159)`
+- [ ] `std::println("[{:<6.2f}]", 3.14159)`
+- [ ] `std::println("[{:06.2f}]", 3.14159)`
+> Width 6 with 2 decimals gives `3.14` right-aligned (the default for numbers) in 6 columns: two spaces then `3.14`. `.3f` would print `3.142`; `<` would left-align (`3.14  `); `0` pads with zeros (`003.14`).
+:::
+
 :::exercise Formatting a report table
 Write `std::string format_table(const std::vector<std::string>& names, const std::vector<double>& values, int precision)` returning a text table:
 

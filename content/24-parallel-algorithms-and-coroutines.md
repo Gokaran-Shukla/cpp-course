@@ -246,6 +246,15 @@ Which statements about coroutines are true? (Select all that apply.)
 > Coroutines are a control-flow mechanism; they run on whatever thread resumes them (often the same one). Their state is stored in a frame (usually heap-allocated, sometimes optimised away). Awaitables define suspension. Generators are lazy: each element is computed when requested.
 :::
 
+:::quiz single
+Why does `std::reduce(std::execution::par, v.begin(), v.end(), 0.0)` sometimes give a slightly different floating-point result than `std::accumulate(v.begin(), v.end(), 0.0)`?
+- [ ] Because parallel execution introduces data races
+- [x] Because `reduce` may group and reorder the additions, and floating-point addition isn't associative
+- [ ] Because `reduce` uses `float` internally
+- [ ] It never does; any difference is a bug in the library
+> `accumulate` adds strictly left to right; `reduce` is allowed to combine partial sums in any grouping, which is what makes it parallelisable and vectorisable. Rounding then differs in the last bits. Use it when that's acceptable, or a deterministic scheme when bit-for-bit reproducibility matters.
+:::
+
 :::exercise Generators
 Using `std::generator` (C++23), write:
 

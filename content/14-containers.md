@@ -357,6 +357,15 @@ Until your compiler ships it, the reference implementation (github.com/kokkos/md
 | insert/erase in the middle | O(n) | O(n) | O(1) with iterator | O(log n) | O(1) average |
 | iterators valid after insert | no (if reallocating) | no | yes | yes | no (if rehashing) |
 
+:::quiz single
+You need a container of a few hundred items that is mostly iterated, occasionally searched by key, and rarely modified. Which choice is usually fastest?
+- [ ] `std::list` of pairs
+- [ ] `std::map`
+- [x] A sorted `std::vector` of pairs searched with `std::lower_bound`
+- [ ] `std::deque` searched linearly
+> For small, rarely modified data, a sorted vector is contiguous (fast to iterate, cache-friendly) and binary search is O(log n) with excellent constants. A `std::map` has the same complexity but chases pointers between scattered nodes. This is exactly the design of C++23's `std::flat_map`.
+:::
+
 :::exercise Word frequencies
 Write `std::vector<std::pair<std::string, int>> top_words(std::string_view text, std::size_t k)`:
 

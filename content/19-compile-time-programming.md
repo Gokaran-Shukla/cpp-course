@@ -280,6 +280,15 @@ int main() {
 
 **C++26 static reflection** (`^^T`, `std::meta::members_of`, `template for`) goes much further: a program can iterate over a struct's members, get their names, and generate code such as serialisers and formatters, which until now required macros or external code generators. It is the biggest change to compile-time programming since templates.
 
+:::quiz single
+`constexpr int f(int n) { return n * n; }` and `int x = read_int();`. Which statement is true?
+- [ ] `f(x)` doesn't compile, because `f` is `constexpr`
+- [x] `f(x)` is an ordinary run-time call; `constexpr int y = f(x);` doesn't compile
+- [ ] `f(x)` is evaluated at compile time with a default value of `x`
+- [ ] `f` must be marked `consteval` to be usable at compile time
+> A `constexpr` function can be called with run-time arguments, as a normal function. It is evaluated at compile time only when the result is required in a constant expression, and then all its inputs must be constants, which `x` isn't. `consteval` would forbid the run-time call altogether.
+:::
+
 :::exercise A compile-time table of binomial coefficients
 Write `constexpr` code that builds **Pascal's triangle** up to row `N` at compile time:
 

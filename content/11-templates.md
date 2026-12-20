@@ -372,6 +372,15 @@ int main() {
 
 GCC 14 (and Clang) report concept failures from the standard library much more readably than older compilers, especially with the `std::ranges` algorithms, whose requirements are stated as concepts: `std::ranges::sort(l)` fails with "the required expression … random_access_range". Module 12 explains concepts.
 
+:::quiz single
+Given `template <typename T> void f(T x);`, what is `T` deduced as for the call `f("hello")`?
+- [ ] `std::string`
+- [ ] `const char[6]`
+- [x] `const char*`
+- [ ] `char`
+> A parameter taken *by value* decays arrays to pointers (and drops top-level `const`), so the string literal of type `const char[6]` deduces `T = const char*`. With `template <typename T> void f(const T& x)`, no decay happens and `T` would be `char[6]`. To get a `std::string`, pass one or call `f<std::string>("hello")`.
+:::
+
 :::exercise A generic bounded queue
 Write a class template `BoundedQueue<T, N>`: a FIFO queue holding at most `N` elements, stored in a `std::array<T, N>` (no heap), as a circular buffer.
 

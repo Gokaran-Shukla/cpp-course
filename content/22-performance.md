@@ -372,6 +372,15 @@ Which of these usually make a numerical loop faster? (Select all that apply.)
 > Sequential access and contiguous storage are cache-friendly; multiple accumulators break the floating-point dependency chain. Profiling unoptimised builds misleads: hot spots move once the optimiser inlines and vectorises. Virtual calls prevent inlining and vectorisation; use them where you need run-time polymorphism, not as a speed-up.
 :::
 
+:::quiz single
+A profile shows that 60 % of a program's run time is in one function. You make that function 3× faster. What is the best possible overall speedup?
+- [ ] 3×
+- [ ] 2×
+- [x] About 1.67×
+- [ ] 1.2×
+> Amdahl's law: the new run time is 0.4 + 0.6/3 = 0.6 of the original, a speedup of 1/0.6 ≈ 1.67×. The untouched 40 % limits the gain; even an infinitely fast function would give at most 2.5×.
+:::
+
 :::exercise A cache-friendly matrix transpose
 Transposing a large row-major matrix reads one matrix by rows and writes the other by columns (or vice versa), so one side always has a large stride. **Blocking** (tiling) fixes this: transpose small `B × B` tiles that fit in the cache, so that both the reads and the writes of each tile stay in cache.
 

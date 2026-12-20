@@ -298,6 +298,15 @@ int main(int argc, char**) {
 
 Portable code can instead test the flags after a computation with `std::fetestexcept(FE_INVALID)` and clear them with `std::feclearexcept`.
 
+:::quiz single
+Which tool would report a data race between two threads incrementing a shared `int`?
+- [ ] AddressSanitizer
+- [ ] UndefinedBehaviorSanitizer
+- [x] ThreadSanitizer
+- [ ] `-Wall -Wextra`
+> Data races are found by ThreadSanitizer (`-fsanitize=thread`), which tracks the happens-before relation between memory accesses at run time. ASan finds memory errors (bounds, use-after-free), UBSan finds arithmetic and type-related UB, and compiler warnings can't see interleavings of threads. TSan can't be combined with ASan in the same build.
+:::
+
 :::exercise Removing undefined behaviour
 Each starter function has undefined behaviour for some inputs. Write UB-free versions with the same intended results:
 

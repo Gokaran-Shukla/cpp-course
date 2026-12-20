@@ -402,6 +402,15 @@ int main() {
 
 A **latch** counts down once (start everything together, or wait for N tasks); a **barrier** is reusable and can run a completion function at each phase, the structure of iterative parallel simulations; a **semaphore** limits concurrent access to a resource. `std::call_once` runs an initialisation exactly once even if many threads race to it (function-local statics already have this guarantee). `thread_local` gives each thread its own copy of a variable.
 
+:::quiz single
+A thread sets `data = 42;` and then `ready.store(true, std::memory_order_relaxed);`; another thread loops until `ready.load(std::memory_order_relaxed)` is true and then reads `data`. Is the reader guaranteed to see 42?
+- [ ] Yes, because `ready` is atomic
+- [x] No: relaxed operations don't order the surrounding memory accesses; use release on the store and acquire on the load
+- [ ] Yes, on every platform C++ supports
+- [ ] No, because `bool` can't be atomic
+> Relaxed atomics guarantee only atomicity of `ready` itself. To make the write to `data` visible after the flag is seen, the store must be a release and the load an acquire (or both `seq_cst`, the default). On x86 it often "works" anyway, but the compiler may still reorder, and on ARM the hardware reorders too.
+:::
+
 :::exercise A parallel sum without races
 Write `double parallel_sum(const std::vector<double>& v, int threads)` that splits `v` into `threads` contiguous chunks (as equal as possible; the last ones may be one element shorter), sums each chunk on its own `std::jthread` into its **own slot** of a results vector, and adds the partial sums at the end. It must be correct for any `threads >= 1`, including more threads than elements. Then write `std::vector<int> parallel_histogram(const std::vector<int>& data, int bins, int threads)` counting values in `[0, bins)` (ignore others), where each thread fills a private histogram and the results are merged.
 

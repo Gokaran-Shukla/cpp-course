@@ -282,6 +282,15 @@ But a view over an **lvalue** only refers to it, so storing such a view longer t
 
 Use views to express **pipelines** of element-wise steps (filter, transform, take, zip, windows) without temporaries, especially when only part of the data is needed. Use algorithms for operations that need the whole range at once (sorting, `nth_element`, `unique`) and for performance-critical inner loops on plain arrays, where a simple loop or algorithm sometimes optimises better than a deep view stack (compilers are good at flattening views, but not perfect, and debug builds are slow). As always, measure.
 
+:::quiz single
+What is printed by `for (int x : std::views::iota(1, 10) | std::views::filter([](int n) { return n % 3 == 0; }) | std::views::transform([](int n) { return n * n; })) std::print("{} ", x);`?
+- [ ] `1 4 9 16 25 36 49 64 81`
+- [x] `9 36 81`
+- [ ] `3 6 9`
+- [ ] Nothing: views must be materialised with `ranges::to` first
+> `iota(1, 10)` yields 1 to 9; the filter keeps 3, 6 and 9; the transform squares them. Views can be iterated directly with range-`for`; `ranges::to` is only needed to store the results in a container.
+:::
+
 :::exercise Pipelines
 Write each function with views (and at most a final `std::ranges::to`, `fold_left` or algorithm call); no explicit loops:
 

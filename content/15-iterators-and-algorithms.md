@@ -364,6 +364,15 @@ int main() {
 
 The `static_assert` is the best test: if the iterator lacks something (a default constructor, postfix `++`, `==`), the concept check fails at compile time with the missing requirement named. For bidirectional or random-access iterators, add `--`, `+=`, `-`, `[]` and `<=>`.
 
+:::quiz single
+What does `std::unique(v.begin(), v.end())` do to `std::vector<int> v{1, 1, 2, 1, 1, 3}`?
+- [ ] Removes all duplicates, leaving `{1, 2, 3}` and shrinking the vector
+- [x] Collapses *adjacent* duplicates, moving `1 2 1 3` to the front and returning an iterator to the new logical end; the size stays 6
+- [ ] Sorts the vector and removes duplicates
+- [ ] Returns `true` if all elements are distinct
+> `unique` only removes consecutive equal elements and, like every algorithm, can't change the container's size: it returns the new logical end, and the tail must be erased (`v.erase(it, v.end())`). To remove all duplicates, sort first.
+:::
+
 :::exercise Algorithms instead of loops
 Implement these functions **without writing any loop** (`for`, `while`), using only standard algorithms:
 

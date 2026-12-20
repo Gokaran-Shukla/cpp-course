@@ -251,6 +251,15 @@ Which statements are true? (Select all that apply.)
 > PUBLIC usage requirements propagate to dependents. A using-directive in a header affects every file that includes it, causing ambiguities. `inline` variables (C++17) have one definition shared program-wide. Anonymous namespaces give internal linkage. Modules export only what is marked `export`; everything else stays private to the module.
 :::
 
+:::quiz single
+Two `.cpp` files each contain `int helper(int x) { return x * 2; }` at namespace scope (not `inline`, not `static`, not in an anonymous namespace). What happens when they are linked together?
+- [ ] It works: identical definitions are merged
+- [x] A "multiple definition of `helper(int)`" link error
+- [ ] Each file silently uses its own copy
+- [ ] A compile error in the second file
+> Each translation unit compiles fine, but both produce an external-linkage definition of the same function, violating the one-definition rule, which the linker reports. Fixes: define it once and declare it in a header, mark it `inline` (one definition allowed per translation unit, merged by the linker), or give it internal linkage with an anonymous namespace.
+:::
+
 :::exercise Namespaces and argument-dependent lookup
 Inside a namespace `stats`, define:
 

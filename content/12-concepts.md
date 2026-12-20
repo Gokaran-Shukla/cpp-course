@@ -282,6 +282,15 @@ Both express an interface. The difference is when the choice is made:
 
 Numerical libraries use concepts and templates (zero overhead in inner loops); plug-in systems and GUIs use virtual functions. **Type erasure** (`std::function`, `std::any`, `std::move_only_function`) combines them: a template constructor accepts any type that models a concept and stores it behind an internal virtual interface.
 
+:::quiz single
+`template <std::integral T> void g(T);` and `template <typename T> void g(T);` are both declared. Which one does `g(3.5)` call, and which does `g(7)` call?
+- [ ] The unconstrained one for both
+- [x] `g(3.5)` calls the unconstrained one; `g(7)` calls the `std::integral` one
+- [ ] `g(7)` is ambiguous
+- [ ] `g(3.5)` doesn't compile
+> For `3.5`, only the unconstrained template is viable. For `7`, both are viable with identical conversions, and the constrained one is more specialised (its constraint subsumes the absence of a constraint), so it wins. This is how concepts replace `enable_if` tricks for selecting overloads.
+:::
+
 :::exercise Writing concepts
 Define three concepts and two constrained functions:
 

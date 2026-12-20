@@ -358,6 +358,15 @@ If you add a type to the variant and forget to handle it, `std::visit` fails to 
 | Storage | heap, through pointers | in place, by value, contiguous |
 | Open to types defined elsewhere (plug-ins) | yes | no |
 
+:::quiz single
+A base class `Sensor` has a virtual function `read()` and a non-virtual destructor. `std::unique_ptr<Sensor> p = std::make_unique<Thermometer>();` goes out of scope. What happens?
+- [ ] `~Thermometer` and then `~Sensor` run, because `read()` is virtual
+- [x] Undefined behaviour: only `~Sensor` is called through the base pointer
+- [ ] A compile error, because `unique_ptr` requires a virtual destructor
+- [ ] Nothing is destroyed until the program ends
+> Deleting a derived object through a base pointer requires a virtual destructor; having other virtual functions doesn't make the destructor virtual. `unique_ptr<Sensor>`'s default deleter calls `delete` on a `Sensor*`, which is undefined behaviour here (in practice the derived members are never destroyed). Declare `virtual ~Sensor() = default;`.
+:::
+
 :::exercise A polymorphic shape hierarchy
 Complete the hierarchy. `Shape` is an abstract base with a virtual destructor and pure virtual `area()`, `perimeter()` and `clone()` (returning `std::unique_ptr<Shape>`). Implement `Circle(r)`, `Rect(w, h)` and `Triangle(a, b, c)` (area by Heron's formula; throw `std::invalid_argument` if the sides violate the triangle inequality). Then write:
 

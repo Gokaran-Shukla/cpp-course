@@ -316,6 +316,15 @@ int main() {
 
 Functional style in C++ means: prefer **pure functions** (output depends only on input, no side effects), **immutable** values (`const` by default), and composition of small functions, while still using mutation where it is clearer or faster. Pure functions are easy to test, safe to call from several threads, and easy to memoise.
 
+:::quiz single
+`auto make() { int n = 5; return [n]() mutable { return ++n; }; }` and then `auto f = make(); f(); auto g = f; g(); std::println("{}", f());`. What is printed?
+- [ ] `6`
+- [x] `7`
+- [ ] `8`
+- [ ] Undefined behaviour, because `n` died when `make` returned
+> `n` is captured by value, so the closure owns its own copy (no dangling). The first `f()` makes it 6. `g` is a copy of `f` taken at that point, so `g()` increments *g's* copy to 7, leaving `f`'s at 6. The final `f()` returns 7.
+:::
+
 :::exercise Function combinators
 Write these higher-order functions (as function templates or functions with `auto` parameters):
 

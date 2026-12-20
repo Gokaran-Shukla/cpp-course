@@ -306,6 +306,15 @@ Which statements are true? (Select all that apply.)
 > `extern "C"` gives C linkage. Exceptions crossing C frames are undefined behaviour; catch them at the boundary and return an error code. Opaque handles keep the implementation private and the ABI stable. Array buffers can be shared without copying. The layout of `std::string` is implementation-specific (and has changed between versions), so it's only safe when both sides use the same compiler and standard library.
 :::
 
+:::quiz single
+A C library's header declares `int lib_init(void);` without `extern "C"` guards, and your C++ program fails to link with "undefined reference to `lib_init()`". What is the likely fix?
+- [ ] Recompile the library with `g++`
+- [x] Wrap the `#include` in `extern "C" { … }` so the C++ compiler looks for the unmangled C symbol
+- [ ] Declare the function `static` in your code
+- [ ] Add `-lstdc++` to the link line
+> Without `extern "C"`, the C++ compiler mangles the name to something like `_Z8lib_initv`, while the C library exports plain `lib_init`. Declaring it with C linkage (wrapping the include, or fixing the header with `#ifdef __cplusplus` guards) makes the names match.
+:::
+
 :::exercise A C API around a C++ class
 Write a C-compatible API for a C++ class `RingLog` that stores the last `capacity` messages (a `std::deque<std::string>`):
 
