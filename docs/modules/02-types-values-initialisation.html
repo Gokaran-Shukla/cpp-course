@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types, Values and Initialisation · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li><li class="active"><a href="../modules/02-types-values-initialisation.html" data-mod="02-types-values-initialisation"><span class="mnum">2</span><span class="mtitle">Types, Values and Initialisation</span><span class="mprog" data-mod="02-types-values-initialisation"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="02-types-values-initialisation">
+  <div class="module-hero">
+    <div class="kicker">Module 02 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 9 h</span><span class="pill">3 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>Types, Values and Initialisation</h1>
+    <p class="lede">The fundamental types and what they really are in memory; integer sizes and the fixed-width types of &lt;cstdint&gt;; two&#x27;s complement, overflow and the unsigned trap; IEEE 754 floating point, rounding, epsilon, NaN and infinity; char and bool; brace initialisation and why it forbids narrowing; implicit conversions and the usual arithmetic conversions; static_cast; auto; const, constexpr and consteval; scoped enumerations; std::numeric_limits. Project: a numeric-type explorer that prints the limits and bit patterns of every type and demonstrates where precision runs out.</p>
+    <div class="mod-score" data-mod="02-types-values-initialisation"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#2-1-the-fundamental-types">2.1 The fundamental types</a></li><li><a href="#2-2-integers-in-memory-twos-complement">2.2 Integers in memory: two&#x27;s complement</a></li><li><a href="#2-3-floating-point">2.3 Floating point</a></li><li><a href="#2-4-characters-and-booleans">2.4 Characters and booleans</a></li><li><a href="#2-5-initialisation">2.5 Initialisation</a></li><li><a href="#2-6-conversions">2.6 Conversions</a></li><li><a href="#2-7-auto-const-and-constexpr">2.7 auto, const and constexpr</a></li><li><a href="#2-8-scoped-enumerations">2.8 Scoped enumerations</a></li><li><a href="#2-9-numeric_limits">2.9 numeric_limits</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-numeric-type-explorer">Module project: a numeric-type explorer</a></li></ol></details>
+  <p>Every value in a C++ program has a <strong>type</strong>, fixed at compile time. The type decides how many bytes the value occupies, which bit patterns are valid, which operations are allowed, and what those operations mean. <code>7 / 2</code> is <code>3</code> but <code>7.0 / 2</code> is <code>3.5</code>, because the types differ. Getting types right is the first step to writing programs whose numbers you can trust.</p>
+<h2 id="2-1-the-fundamental-types"><a class="anchor" href="#2-1-the-fundamental-types">#</a>2.1 The fundamental types</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Typical size</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bool</code></td>
+<td>1 byte</td>
+<td><code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>1 byte</td>
+<td>a character code (or a small integer)</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>2 bytes</td>
+<td>integer, at least 16 bits</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>4 bytes</td>
+<td>integer, at least 16 bits (32 on every modern desktop)</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td>8 bytes (Linux/macOS), 4 (Windows)</td>
+<td>integer, at least 32 bits</td>
+</tr>
+<tr>
+<td><code>long long</code></td>
+<td>8 bytes</td>
+<td>integer, at least 64 bits</td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>4 bytes</td>
+<td>IEEE 754 single precision, about 7 significant digits</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>8 bytes</td>
+<td>IEEE 754 double precision, about 16 significant digits</td>
+</tr>
+<tr>
+<td><code>long double</code></td>
+<td>16 bytes (x86 Linux)</td>
+<td>extended precision; size and precision vary by platform</td>
+</tr>
+</tbody>
+</table>
+<p>Each integer type has an <code>unsigned</code> partner (<code>unsigned int</code>, <code>unsigned long long</code>, …) that holds only non-negative values but twice as large a maximum. <code>sizeof(T)</code> gives the size of a type in bytes:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"bool        {} byte"</span><span class="p">,</span><span class="w">  </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">bool</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"char        {} byte"</span><span class="p">,</span><span class="w">  </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">char</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"short       {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">short</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"int         {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"long        {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">long</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"long long   {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"float       {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">float</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"double      {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"long double {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="kt">double</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"a pointer   {} bytes"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="o">*</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    std::println(&quot;bool        {} byte&quot;,  sizeof(bool));
+    std::println(&quot;char        {} byte&quot;,  sizeof(char));
+    std::println(&quot;short       {} bytes&quot;, sizeof(short));
+    std::println(&quot;int         {} bytes&quot;, sizeof(int));
+    std::println(&quot;long        {} bytes&quot;, sizeof(long));
+    std::println(&quot;long long   {} bytes&quot;, sizeof(long long));
+    std::println(&quot;float       {} bytes&quot;, sizeof(float));
+    std::println(&quot;double      {} bytes&quot;, sizeof(double));
+    std::println(&quot;long double {} bytes&quot;, sizeof(long double));
+    std::println(&quot;a pointer   {} bytes&quot;, sizeof(int*));
+}</textarea></div>
+<p>The standard only fixes <em>minimum</em> sizes, and <code>long</code> really is different on Windows. When the exact width matters (file formats, network protocols, bit manipulation, hashing), use the <strong>fixed-width types</strong> from <code>&lt;cstdint&gt;</code>: <code>std::int8_t</code>, <code>std::int16_t</code>, <code>std::int32_t</code>, <code>std::int64_t</code> and the unsigned <code>std::uint8_t</code> … <code>std::uint64_t</code>. For sizes and indices the standard library uses <code>std::size_t</code>, an unsigned type big enough to hold the size of any object (64 bits on 64-bit systems).</p>
+<h2 id="2-2-integers-in-memory-twos-complement"><a class="anchor" href="#2-2-integers-in-memory-twos-complement">#</a>2.2 Integers in memory: two's complement</h2>
+<p>Integers are stored in binary. An unsigned 8-bit value with bits b₇…b₀ means Σ bᵢ·2ⁱ, from 0 to 255. Signed integers use <strong>two's complement</strong> (required by the standard since C++20): the top bit has weight −2⁷ instead of +2⁷, so an 8-bit signed value runs from −128 to 127. Explore it: click bits, and watch what happens at 127 + 1.</p>
+<div class="widget" data-widget="intbits" data-args="bits=8 value=127"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<p>Two's complement has a convenient property: addition and subtraction are the <em>same</em> circuit for signed and unsigned numbers. Negating a number means "invert every bit and add one". <code>-1</code> is all ones.</p>
+<h3 id="overflow"><a class="anchor" href="#overflow">#</a>Overflow</h3>
+<p>What happens when a result doesn't fit?</p>
+<ul>
+<li><strong>Unsigned</strong> arithmetic is defined to wrap around modulo 2ⁿ. <code>std::uint8_t(255) + 1</code> stored back in a <code>uint8_t</code> is <code>0</code>. Hash functions and random-number generators rely on this.</li>
+<li><strong>Signed</strong> overflow is <strong>undefined behaviour</strong>. The compiler assumes it never happens and optimises accordingly. A loop <code>for (int i = 0; i &gt;= 0; ++i)</code> might run forever, stop, or be deleted.</li>
+</ul>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                                   </span><span class="c1">// defined: wraps to 0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"uint32 max + 1 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">200</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">small</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">small</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w">                         </span><span class="c1">// 300 mod 256 = 44</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"uint8 200 + 100 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">small</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int32_t</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">                               </span><span class="c1">// fine: computed in 64 bits</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"int32 max + 1 in int64 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">big</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+#include &lt;print&gt;
+
+int main() {
+    std::uint32_t u = std::numeric_limits&lt;std::uint32_t&gt;::max();
+    u = u + 1;                                   // defined: wraps to 0
+    std::println(&quot;uint32 max + 1 = {}&quot;, u);
+
+    std::uint8_t small = 200;
+    small = small + 100;                         // 300 mod 256 = 44
+    std::println(&quot;uint8 200 + 100 = {}&quot;, small);
+
+    std::int64_t big = std::numeric_limits&lt;std::int32_t&gt;::max();
+    big = big + 1;                               // fine: computed in 64 bits
+    std::println(&quot;int32 max + 1 in int64 = {}&quot;, big);
+}</textarea></div>
+<h3 id="the-unsigned-trap"><a class="anchor" href="#the-unsigned-trap">#</a>The unsigned trap</h3>
+<p>Unsigned types are tempting for "things that can't be negative", but mixing them with signed values is a classic source of bugs, because in a comparison or arithmetic with an <code>unsigned int</code>, an <code>int</code> is converted to unsigned first:</p>
+<div class="code runnable" data-lang="cpp" data-mode="warn" data-flags=""><div class="code-head"><span class="code-label">C++ · triggers a warning on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w">                          </span><span class="c1">// -1 becomes 18446744073709551615!</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"-1 is less than 3"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"surprise: -1 is NOT less than v.size()"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"0u - 1 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">          </span><span class="c1">// wraps to 4294967295</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    int i = -1;
+    if (i &lt; v.size()) {                          // -1 becomes 18446744073709551615!
+        std::println(&quot;-1 is less than 3&quot;);
+    } else {
+        std::println(&quot;surprise: -1 is NOT less than v.size()&quot;);
+    }
+    unsigned int n = 0;
+    std::println(&quot;0u - 1 = {}&quot;, n - 1);          // wraps to 4294967295
+}</textarea></div>
+<p>The compiler warns (<code>-Wsign-compare</code>); never ignore that warning. Good habits: use signed <code>int</code>/<code>std::int64_t</code> (or <code>std::ptrdiff_t</code>) for arithmetic, counts and differences; compare against sizes with <strong><code>std::ssize(v)</code></strong> (C++20), which returns a <em>signed</em> size; and use range-<code>for</code> loops, which have no index at all. C++20 also offers <code>std::cmp_less(a, b)</code> and friends in <code>&lt;utility&gt;</code>, which compare mixed signed and unsigned values correctly.</p>
+<div class="quiz" data-qid="02-types-values-initialisation-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>With 8-bit two's complement, what is <code>std::int8_t(-128)</code> in binary, and what is <code>-(-128)</code> mathematically representable as?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-types-values-initialisation-q1"><span class="opt-text"><code>11111111</code>; it is representable as 128</span></label><label class="opt" data-correct="1"><input type="radio" name="02-types-values-initialisation-q1"><span class="opt-text"><code>10000000</code>; +128 is not representable in 8 bits (the range is −128…127)</span></label><label class="opt" data-correct="0"><input type="radio" name="02-types-values-initialisation-q1"><span class="opt-text"><code>00000000</code>; −128 and 0 share a pattern</span></label><label class="opt" data-correct="0"><input type="radio" name="02-types-values-initialisation-q1"><span class="opt-text"><code>10000001</code>; it is representable as 128</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>In two's complement the top bit weighs −128, so <code>10000000</code> is −128. The range is asymmetric, −128…127, so negating the most negative value has no representable result. With <code>int</code>, <code>-INT_MIN</code> is signed overflow and therefore undefined behaviour; <code>std::abs(INT_MIN)</code> has the same problem.</p></div></div>
+<h2 id="2-3-floating-point"><a class="anchor" href="#2-3-floating-point">#</a>2.3 Floating point</h2>
+<p><code>float</code> and <code>double</code> follow <strong>IEEE 754</strong>: a sign bit, an exponent and a fraction (mantissa), representing ±1.f × 2ᵉ. A <code>double</code> has 52 fraction bits (about 16 decimal digits) and exponents from about 10⁻³⁰⁸ to 10³⁰⁸. Type a value into the widget and look at its bits. Try <code>0.1</code>, <code>1</code>, <code>-2</code>, <code>0.5</code>, <code>1e308</code> and <code>1e-320</code>.</p>
+<div class="widget" data-widget="floatbits" data-args="value=0.1"><div class="widget-loading muted">Loading interactive widget…</div></div>
+<p>Most decimal fractions, including <code>0.1</code>, have no exact binary representation, so they are rounded to the nearest representable number. Consequences you must know:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"0.1 + 0.2 = {:.17f}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"0.1 + 0.2 == 0.3 ? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// compare with a tolerance instead</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">tol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"close to 0.3 ? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">tol</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// machine epsilon: the gap between 1 and the next double</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;::</span><span class="n">epsilon</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"epsilon = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">eps</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"1 + eps/2 == 1 ? {}"</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">1.0</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// float has far less precision</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">16'777'216.0f</span><span class="p">;</span><span class="w">                     </span><span class="c1">// 2^24</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"2^24 + 1 in float = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cmath&gt;
+#include &lt;limits&gt;
+#include &lt;print&gt;
+
+int main() {
+    double a = 0.1 + 0.2;
+    std::println(&quot;0.1 + 0.2 = {:.17f}&quot;, a);
+    std::println(&quot;0.1 + 0.2 == 0.3 ? {}&quot;, a == 0.3);
+
+    // compare with a tolerance instead
+    double tol = 1e-12;
+    std::println(&quot;close to 0.3 ? {}&quot;, std::abs(a - 0.3) &lt; tol);
+
+    // machine epsilon: the gap between 1 and the next double
+    double eps = std::numeric_limits&lt;double&gt;::epsilon();
+    std::println(&quot;epsilon = {}&quot;, eps);
+    std::println(&quot;1 + eps/2 == 1 ? {}&quot;, 1.0 + eps / 2 == 1.0);
+
+    // float has far less precision
+    float f = 16&#x27;777&#x27;216.0f;                     // 2^24
+    std::println(&quot;2^24 + 1 in float = {}&quot;, f + 1.0f);
+}</textarea></div>
+<ul>
+<li><strong>Never compare floating-point results with <code>==</code></strong> unless you know both are exact. Compare with a tolerance, relative when values can be large: <code>std::abs(a - b) &lt;= rtol * std::max(std::abs(a), std::abs(b))</code>.</li>
+<li><strong>Machine epsilon</strong> ε ≈ 2.2 × 10⁻¹⁶ for <code>double</code> is the relative precision: each operation is correctly rounded to within ε/2 relative error.</li>
+<li><code>float</code> runs out of integers at 2²⁴ = 16 777 216; <code>double</code> at 2⁵³. Use <code>double</code> by default; use <code>float</code> only when memory or bandwidth matters (graphics, GPUs, ML) and you have checked the precision is enough.</li>
+<li>The digit separator <code>'</code> (C++14) makes long literals readable: <code>16'777'216</code>.</li>
+</ul>
+<h3 id="special-values-infinity-and-nan"><a class="anchor" href="#special-values-infinity-and-nan">#</a>Special values: infinity and NaN</h3>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">inf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">zero</span><span class="p">;</span><span class="w">                     </span><span class="c1">// +inf: defined for floating point</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">nan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">zero</span><span class="p">;</span><span class="w">                    </span><span class="c1">// NaN: "not a number"</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"1/0 = {}, 0/0 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">inf</span><span class="p">,</span><span class="w"> </span><span class="n">nan</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"isinf: {}, isnan: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">isinf</span><span class="p">(</span><span class="n">inf</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">isnan</span><span class="p">(</span><span class="n">nan</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"nan == nan ? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">nan</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">nan</span><span class="p">);</span><span class="w"> </span><span class="c1">// NaN is unequal to everything, even itself</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"sqrt(-1) = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">-1.0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"max double = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"max * 10   = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cmath&gt;
+#include &lt;limits&gt;
+#include &lt;print&gt;
+
+int main() {
+    double zero = 0.0;
+    double inf = 1.0 / zero;                     // +inf: defined for floating point
+    double nan = zero / zero;                    // NaN: &quot;not a number&quot;
+    std::println(&quot;1/0 = {}, 0/0 = {}&quot;, inf, nan);
+    std::println(&quot;isinf: {}, isnan: {}&quot;, std::isinf(inf), std::isnan(nan));
+    std::println(&quot;nan == nan ? {}&quot;, nan == nan); // NaN is unequal to everything, even itself
+    std::println(&quot;sqrt(-1) = {}&quot;, std::sqrt(-1.0));
+    std::println(&quot;max double = {}&quot;, std::numeric_limits&lt;double&gt;::max());
+    std::println(&quot;max * 10   = {}&quot;, std::numeric_limits&lt;double&gt;::max() * 10);
+}</textarea></div>
+<p>Floating-point division by zero gives ±∞ or NaN (with IEEE semantics, which GCC follows), while <strong>integer</strong> division by zero is undefined behaviour. NaN propagates through every calculation, so one bad value can silently poison a whole simulation; check results with <code>std::isfinite</code>. The tick-box <strong>🛡 Sanitizers</strong> doesn't flag NaN, since it is a legitimate IEEE value; Module 20 shows how to trap floating-point exceptions.</p>
+<h2 id="2-4-characters-and-booleans"><a class="anchor" href="#2-4-characters-and-booleans">#</a>2.4 Characters and booleans</h2>
+<p>A <code>char</code> holds a small integer that is interpreted as a character code. In ASCII, <code>'A'</code> is 65, <code>'a'</code> is 97 and <code>'0'</code> is 48, so arithmetic on characters works:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'A'</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"'{}' has code {}"</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">c</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"two letters later: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">digit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'7'</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">digit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'0'</span><span class="p">;</span><span class="w">                     </span><span class="c1">// the standard way to convert a digit character</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"'7' - '0' = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"is upper case? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">ok</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"true + true = {}"</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span><span class="w"> </span><span class="c1">// bool converts to int: true is 1</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    char c = &#x27;A&#x27;;
+    std::println(&quot;&#x27;{}&#x27; has code {}&quot;, c, static_cast&lt;int&gt;(c));
+    char next = c + 2;
+    std::println(&quot;two letters later: {}&quot;, next);
+    char digit = &#x27;7&#x27;;
+    int value = digit - &#x27;0&#x27;;                     // the standard way to convert a digit character
+    std::println(&quot;&#x27;7&#x27; - &#x27;0&#x27; = {}&quot;, value);
+    bool ok = (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;);
+    std::println(&quot;is upper case? {}&quot;, ok);
+    std::println(&quot;true + true = {}&quot;, true + true); // bool converts to int: true is 1
+}</textarea></div>
+<p>Whether plain <code>char</code> is signed or unsigned depends on the platform, so for raw bytes use <code>unsigned char</code>, <code>std::uint8_t</code> or <code>std::byte</code>. Text in C++ is a large subject (encodings, UTF-8, <code>char8_t</code>); Module 18 covers it. <code>std::string</code> (Module 4) is what you use for text.</p>
+<h2 id="2-5-initialisation"><a class="anchor" href="#2-5-initialisation">#</a>2.5 Initialisation</h2>
+<p>C++ has several ways to initialise a variable, a result of its long history:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w">          </span><span class="c1">// copy initialisation</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w">           </span><span class="c1">// direct initialisation</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">c</span><span class="p">{</span><span class="mi">5</span><span class="p">};</span><span class="w">           </span><span class="c1">// brace ("uniform", "list") initialisation  &lt;- prefer</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5</span><span class="p">};</span><span class="w">        </span><span class="c1">// copy-list initialisation</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">e</span><span class="p">{};</span><span class="w">            </span><span class="c1">// value initialisation: zero</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} {} {} {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    int a = 5;          // copy initialisation
+    int b(5);           // direct initialisation
+    int c{5};           // brace (&quot;uniform&quot;, &quot;list&quot;) initialisation  &lt;- prefer
+    int d = {5};        // copy-list initialisation
+    int e{};            // value initialisation: zero
+    std::println(&quot;{} {} {} {} {}&quot;, a, b, c, d, e);
+}</textarea></div>
+<p><strong>Prefer braces.</strong> Brace initialisation is the only form that <strong>forbids narrowing</strong>: a conversion that could lose information is a compile-time error instead of a silent truncation.</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">pi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.14159</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pi</span><span class="p">;</span><span class="w">          </span><span class="c1">// compiles: a == 3, the fraction is silently lost</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">{</span><span class="n">pi</span><span class="p">};</span><span class="w">           </span><span class="c1">// error: narrowing conversion from double to int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    constexpr double pi = 3.14159;
+    int a = pi;          // compiles: a == 3, the fraction is silently lost
+    int b{pi};           // error: narrowing conversion from double to int
+    std::println(&quot;{} {}&quot;, a, b);
+}</textarea></div>
+<p>(For a narrowing conversion from a value known only at run time, GCC reports a warning rather than an error; add <code>-Werror=narrowing</code> to make it a hard error, as Clang and MSVC already do.)</p>
+<p><code>T x{};</code> zero-initialises fundamental types, which makes "always initialise" easy. One caution: for containers, braces mean "these are the elements": <code>std::vector&lt;int&gt; v{10, 1}</code> holds two elements, 10 and 1, while <code>std::vector&lt;int&gt; v(10, 1)</code> holds ten 1s.</p>
+<div class="quiz" data-qid="02-types-values-initialisation-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these are compile-time errors? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="02-types-values-initialisation-q2"><span class="opt-text"><code>int n{2.5};</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-types-values-initialisation-q2"><span class="opt-text"><code>int n = 2.5;</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-types-values-initialisation-q2"><span class="opt-text"><code>std::uint8_t b{300};</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="02-types-values-initialisation-q2"><span class="opt-text"><code>double x{2};</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="02-types-values-initialisation-q2"><span class="opt-text"><code>char c{1000};</code> (with an 8-bit <code>char</code>)</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Brace initialisation rejects narrowing: <code>double → int</code>, and integer constants that don't fit the target (300 in a <code>uint8_t</code>, 1000 in an 8-bit <code>char</code>). <code>int n = 2.5;</code> is legal and silently stores 2. <code>double x{2};</code> is not narrowing: the integer constant 2 is exactly representable as a <code>double</code>.</p></div></div>
+<h2 id="2-6-conversions"><a class="anchor" href="#2-6-conversions">#</a>2.6 Conversions</h2>
+<p>When operands of an arithmetic operator have different types, C++ applies the <strong>usual arithmetic conversions</strong>:</p>
+<ol>
+<li>Types smaller than <code>int</code> (<code>bool</code>, <code>char</code>, <code>short</code>, <code>uint8_t</code>, …) are first <strong>promoted</strong> to <code>int</code>.</li>
+<li>If one operand is floating point, the other is converted to that floating type (the wider of the two if both are).</li>
+<li>Otherwise the integer with lower rank is converted to the higher one, and if the signed and unsigned operands have the same rank, the signed one becomes <strong>unsigned</strong> (the trap of section 2.2).</li>
+</ol>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"7 / 2     = {}"</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w">        </span><span class="c1">// int / int: truncates toward zero</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"-7 / 2    = {}"</span><span class="p">,</span><span class="w"> </span><span class="mi">-7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w">       </span><span class="c1">// -3, not -4</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"-7 % 2    = {}"</span><span class="p">,</span><span class="w"> </span><span class="mi">-7</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w">       </span><span class="c1">// the remainder takes the sign of the dividend</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"7.0 / 2   = {}"</span><span class="p">,</span><span class="w"> </span><span class="mf">7.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w">      </span><span class="c1">// double / int -&gt; double</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">mean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">total</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w">  </span><span class="c1">// convert explicitly</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"mean      = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"char + char = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w">      </span><span class="c1">// promoted to int: 200, no overflow</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+int main() {
+    std::println(&quot;7 / 2     = {}&quot;, 7 / 2);        // int / int: truncates toward zero
+    std::println(&quot;-7 / 2    = {}&quot;, -7 / 2);       // -3, not -4
+    std::println(&quot;-7 % 2    = {}&quot;, -7 % 2);       // the remainder takes the sign of the dividend
+    std::println(&quot;7.0 / 2   = {}&quot;, 7.0 / 2);      // double / int -&gt; double
+    int total = 7, count = 2;
+    double mean = static_cast&lt;double&gt;(total) / count;  // convert explicitly
+    std::println(&quot;mean      = {}&quot;, mean);
+    char a = 100, b = 100;
+    std::println(&quot;char + char = {}&quot;, a + b);      // promoted to int: 200, no overflow
+}</textarea></div>
+<p>To convert on purpose, use <strong><code>static_cast&lt;T&gt;(x)</code></strong>. It is explicit, easy to search for, and refuses dangerous conversions (between unrelated pointer types, or casting away <code>const</code>). Avoid C-style casts <code>(double)x</code> in C++: they silently do whichever of the dangerous casts is needed to compile. Module 20 covers the other casts.</p>
+<p>Converting a floating-point value to an integer <strong>truncates toward zero</strong>; use <code>std::round</code>, <code>std::floor</code> or <code>std::lround</code> when you want rounding. If the value doesn't fit in the integer type, the conversion is undefined behaviour.</p>
+<div class="exercise" data-eid="02-types-values-initialisation-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Safe averages and rounding</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write three functions:</p>
+<ul>
+<li><code>double mean(int total, int count)</code>: the exact mean as a <code>double</code> (avoid integer division); return <code>0.0</code> when <code>count</code> is zero.</li>
+<li><code>long long round_half_away(double x)</code>: round to the nearest integer, halves away from zero (2.5 → 3, −2.5 → −3).</li>
+<li><code>int percent(int part, int whole)</code>: <code>part</code> as a percentage of <code>whole</code>, rounded to the nearest integer (use the previous function); return <code>0</code> when <code>whole</code> is zero.</li>
+</ul></div><textarea class="ex-starter" hidden>double mean(int total, int count) {
+    return total / count;
+}
+
+long long round_half_away(double x) {
+    return static_cast&lt;long long&gt;(x);
+}
+
+int percent(int part, int whole) {
+    return part * 100 / whole;
+}</textarea><textarea class="ex-tests" hidden>int main() {
+    check_close(&quot;mean(7, 2)&quot;, mean(7, 2), 3.5, 1e-12);
+    check_close(&quot;mean(-7, 2)&quot;, mean(-7, 2), -3.5, 1e-12);
+    check_close(&quot;mean with zero count&quot;, mean(5, 0), 0.0, 0.0);
+    check_eq(&quot;round 2.5&quot;, round_half_away(2.5), 3LL);
+    check_eq(&quot;round -2.5&quot;, round_half_away(-2.5), -3LL);
+    check_eq(&quot;round 2.4999&quot;, round_half_away(2.4999), 2LL);
+    check_eq(&quot;round -0.4&quot;, round_half_away(-0.4), 0LL);
+    check_eq(&quot;round 1e15 + 0.5&quot;, round_half_away(1e15 + 0.5), 1000000000000001LL);
+    check_eq(&quot;percent 1/3&quot;, percent(1, 3), 33);
+    check_eq(&quot;percent 2/3&quot;, percent(2, 3), 67);
+    check_eq(&quot;percent 1/8 = 12.5 -&gt; 13&quot;, percent(1, 8), 13);
+    check_eq(&quot;percent with zero whole&quot;, percent(3, 0), 0);
+    check_eq(&quot;percent of large values&quot;, percent(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;000), 100);
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 13 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_close(&quot;mean(7, 2)&quot;, mean(7, 2), 3.5, 1e-12);</code></li><li><code>check_close(&quot;mean(-7, 2)&quot;, mean(-7, 2), -3.5, 1e-12);</code></li><li><code>check_close(&quot;mean with zero count&quot;, mean(5, 0), 0.0, 0.0);</code></li><li><code>check_eq(&quot;round 2.5&quot;, round_half_away(2.5), 3LL);</code></li><li><code>check_eq(&quot;round -2.5&quot;, round_half_away(-2.5), -3LL);</code></li><li><code>check_eq(&quot;round 2.4999&quot;, round_half_away(2.4999), 2LL);</code></li><li><code>check_eq(&quot;round -0.4&quot;, round_half_away(-0.4), 0LL);</code></li><li><code>check_eq(&quot;round 1e15 + 0.5&quot;, round_half_away(1e15 + 0.5), 1000000000000001LL);</code></li><li><code>check_eq(&quot;percent 1/3&quot;, percent(1, 3), 33);</code></li><li><code>check_eq(&quot;percent 2/3&quot;, percent(2, 3), 67);</code></li><li><code>check_eq(&quot;percent 1/8 = 12.5 -&gt; 13&quot;, percent(1, 8), 13);</code></li><li><code>check_eq(&quot;percent with zero whole&quot;, percent(3, 0), 0);</code></li><li><code>check_eq(&quot;percent of large values&quot;, percent(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;000), 100);</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"mean(7, 2)"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mf">3.5</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"mean(-7, 2)"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">(</span><span class="mi">-7</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mf">-3.5</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"mean with zero count"</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"round 2.5"</span><span class="p">,</span><span class="w"> </span><span class="n">round_half_away</span><span class="p">(</span><span class="mf">2.5</span><span class="p">),</span><span class="w"> </span><span class="mf">3L</span><span class="n">L</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"round -2.5"</span><span class="p">,</span><span class="w"> </span><span class="n">round_half_away</span><span class="p">(</span><span class="mf">-2.5</span><span class="p">),</span><span class="w"> </span><span class="mi">-3LL</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"round 2.4999"</span><span class="p">,</span><span class="w"> </span><span class="n">round_half_away</span><span class="p">(</span><span class="mf">2.4999</span><span class="p">),</span><span class="w"> </span><span class="mf">2L</span><span class="n">L</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"round -0.4"</span><span class="p">,</span><span class="w"> </span><span class="n">round_half_away</span><span class="p">(</span><span class="mf">-0.4</span><span class="p">),</span><span class="w"> </span><span class="mf">0L</span><span class="n">L</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"round 1e15 + 0.5"</span><span class="p">,</span><span class="w"> </span><span class="n">round_half_away</span><span class="p">(</span><span class="mf">1e15</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.5</span><span class="p">),</span><span class="w"> </span><span class="mf">1000000000000001L</span><span class="n">L</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"percent 1/3"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="mi">33</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"percent 2/3"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="mi">67</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"percent 1/8 = 12.5 -&gt; 13"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">),</span><span class="w"> </span><span class="mi">13</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"percent with zero whole"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"percent of large values"</span><span class="p">,</span><span class="w"> </span><span class="n">percent</span><span class="p">(</span><span class="mi">2'000'000'000</span><span class="p">,</span><span class="w"> </span><span class="mi">2'000'000'000</span><span class="p">),</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    check_close(&quot;mean(7, 2)&quot;, mean(7, 2), 3.5, 1e-12);
+    check_close(&quot;mean(-7, 2)&quot;, mean(-7, 2), -3.5, 1e-12);
+    check_close(&quot;mean with zero count&quot;, mean(5, 0), 0.0, 0.0);
+    check_eq(&quot;round 2.5&quot;, round_half_away(2.5), 3LL);
+    check_eq(&quot;round -2.5&quot;, round_half_away(-2.5), -3LL);
+    check_eq(&quot;round 2.4999&quot;, round_half_away(2.4999), 2LL);
+    check_eq(&quot;round -0.4&quot;, round_half_away(-0.4), 0LL);
+    check_eq(&quot;round 1e15 + 0.5&quot;, round_half_away(1e15 + 0.5), 1000000000000001LL);
+    check_eq(&quot;percent 1/3&quot;, percent(1, 3), 33);
+    check_eq(&quot;percent 2/3&quot;, percent(2, 3), 67);
+    check_eq(&quot;percent 1/8 = 12.5 -&gt; 13&quot;, percent(1, 8), 13);
+    check_eq(&quot;percent with zero whole&quot;, percent(3, 0), 0);
+    check_eq(&quot;percent of large values&quot;, percent(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;000), 100);
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">total</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">round_half_away</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">llround</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">percent</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">part</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">whole</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">whole</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">round_half_away</span><span class="p">(</span><span class="mf">100.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">whole</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cmath&gt;
+
+double mean(int total, int count) {
+    if (count == 0) return 0.0;
+    return static_cast&lt;double&gt;(total) / count;
+}
+
+long long round_half_away(double x) {
+    return std::llround(x);
+}
+
+int percent(int part, int whole) {
+    if (whole == 0) return 0;
+    return static_cast&lt;int&gt;(round_half_away(100.0 * part / whole));
+}</textarea></div><p><strong>Line by line.</strong> <code>static_cast&lt;double&gt;(total) / count</code> converts <em>before</em> dividing, so the division is done in floating point; <code>static_cast&lt;double&gt;(total / count)</code> would convert the already-truncated integer result. <code>std::llround</code> (from <code>&lt;cmath&gt;</code>) rounds halves away from zero and returns a <code>long long</code>; the plain cast in the starter truncates, so 2.5 became 2 and −2.5 became −2. In <code>percent</code>, <code>100.0 * part / whole</code> starts with a <code>double</code>, so the whole expression is floating point; the starter's <code>part * 100</code> is computed in <code>int</code> and overflows (undefined behaviour) for the last test, which the sanitizer reports.</p></div></details></div>
+<h2 id="2-7-auto-const-and-constexpr"><a class="anchor" href="#2-7-auto-const-and-constexpr">#</a>2.7 auto, const and constexpr</h2>
+<p><code>auto</code> deduces a variable's type from its initialiser. It removes repetition and can't be left uninitialised:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span><span class="w">            </span><span class="c1">// int</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">42.0</span><span class="p">;</span><span class="w">          </span><span class="c1">// double</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">42.0f</span><span class="p">;</span><span class="w">         </span><span class="c1">// float</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">big</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">42L</span><span class="n">L</span><span class="p">;</span><span class="w">        </span><span class="c1">// long long</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42u</span><span class="p">;</span><span class="w">           </span><span class="c1">// unsigned int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span><span class="w">      </span><span class="c1">// double (a copy)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span><span class="w">    </span><span class="c1">// std::vector&lt;double&gt;::iterator: auto saves typing</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} {} {} {} {} {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">big</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">it</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    auto n = 42;            // int
+    auto x = 42.0;          // double
+    auto f = 42.0f;         // float
+    auto big = 42LL;        // long long
+    auto u = 42u;           // unsigned int
+    std::vector&lt;double&gt; v{1.5, 2.5};
+    auto first = v[0];      // double (a copy)
+    auto it = v.begin();    // std::vector&lt;double&gt;::iterator: auto saves typing
+    std::println(&quot;{} {} {} {} {} {} {}&quot;, n, x, f, big, u, first, *it);
+}</textarea></div>
+<p>Literal suffixes choose the type: <code>u</code> unsigned, <code>L</code> long, <code>LL</code> long long, <code>f</code> float, and prefixes <code>0x</code> hexadecimal, <code>0b</code> binary, <code>0</code> octal (<code>010</code> is eight, a classic surprise).</p>
+<p>C++ has three levels of "constant":</p>
+<ul>
+<li><strong><code>const</code></strong>: the variable can't be modified after initialisation. The value may be known only at run time (<code>const int n = read_input();</code>).</li>
+<li><strong><code>constexpr</code></strong>: the value must be computable <strong>at compile time</strong>, so it can be used for array sizes, template arguments and other constant expressions. A <code>constexpr</code> function <em>may</em> be evaluated at compile time when its arguments are constants.</li>
+<li><strong><code>consteval</code></strong> (C++20): a function that <em>must</em> be evaluated at compile time.</li>
+</ul>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">constexpr</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">factorial</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">consteval</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">square</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">f20</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">factorial</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span><span class="w">         </span><span class="c1">// computed by the compiler</span>
+</span><span class="ln"><span class="w">    </span><span class="k">static_assert</span><span class="p">(</span><span class="n">factorial</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">120</span><span class="p">);</span><span class="w">              </span><span class="c1">// checked at compile time</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">square</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">table</span><span class="p">{};</span><span class="w">               </span><span class="c1">// size 16, known at compile time</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"20! = {}, table size = {}, 10! = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">f20</span><span class="p">,</span><span class="w"> </span><span class="n">table</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">));</span><span class="w"> </span><span class="c1">// last one at run time</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;array&gt;
+#include &lt;print&gt;
+
+constexpr long long factorial(int n) {
+    long long result = 1;
+    for (int i = 2; i &lt;= n; ++i) result *= i;
+    return result;
+}
+
+consteval int square(int x) { return x * x; }
+
+int main() {
+    constexpr long long f20 = factorial(20);         // computed by the compiler
+    static_assert(factorial(5) == 120);              // checked at compile time
+    std::array&lt;int, square(4)&gt; table{};               // size 16, known at compile time
+    int n = 10;
+    std::println(&quot;20! = {}, table size = {}, 10! = {}&quot;, f20, table.size(), factorial(n)); // last one at run time
+}</textarea></div>
+<p><code>static_assert(condition)</code> checks a condition <strong>at compile time</strong>: if it is false, the program doesn't compile. It is a free test. Module 19 is devoted to compile-time programming.</p>
+<h2 id="2-8-scoped-enumerations"><a class="anchor" href="#2-8-scoped-enumerations">#</a>2.8 Scoped enumerations</h2>
+<p>An enumeration defines a type with a fixed set of named values. Use <strong><code>enum class</code></strong> (scoped): its names don't leak into the surrounding scope and it doesn't silently convert to an integer.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Spin</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">up</span><span class="p">,</span><span class="w"> </span><span class="n">down</span><span class="w"> </span><span class="p">};</span>
+</span><span class="ln"><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Colour</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">red</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">green</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">blue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span><span class="w">  </span><span class="c1">// explicit underlying type</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">sz</span><span class="p">(</span><span class="n">Spin</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Spin</span><span class="o">::</span><span class="n">up</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">0.5</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mf">-0.5</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Spin</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Spin</span><span class="o">::</span><span class="n">down</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"Sz = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sz</span><span class="p">(</span><span class="n">s</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="c1">// int bad = s;                                  // error: no implicit conversion</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">Colour</span><span class="o">::</span><span class="n">blue</span><span class="p">);</span><span class="w">       </span><span class="c1">// explicit is fine</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"blue has code {}"</span><span class="p">,</span><span class="w"> </span><span class="n">code</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"sizeof(Colour) = {}"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">Colour</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+
+enum class Spin { up, down };
+enum class Colour : unsigned char { red = 1, green = 2, blue = 4 };  // explicit underlying type
+
+double sz(Spin s) {
+    return s == Spin::up ? 0.5 : -0.5;
+}
+
+int main() {
+    Spin s = Spin::down;
+    std::println(&quot;Sz = {}&quot;, sz(s));
+    // int bad = s;                                  // error: no implicit conversion
+    auto code = static_cast&lt;int&gt;(Colour::blue);       // explicit is fine
+    std::println(&quot;blue has code {}&quot;, code);
+    std::println(&quot;sizeof(Colour) = {}&quot;, sizeof(Colour));
+}</textarea></div>
+<p>The old unscoped <code>enum Spin { up, down };</code> puts <code>up</code> and <code>down</code> directly into the enclosing scope (so two enums can't both have <code>up</code>) and converts to <code>int</code> without being asked. You'll meet it in older code and C libraries.</p>
+<div class="quiz" data-qid="02-types-values-initialisation-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>Which statement about <code>const</code> and <code>constexpr</code> is correct?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="02-types-values-initialisation-q3"><span class="opt-text"><code>constexpr</code> variables can be modified at run time, <code>const</code> ones can't</span></label><label class="opt" data-correct="1"><input type="radio" name="02-types-values-initialisation-q3"><span class="opt-text">A <code>constexpr</code> variable must have a value known at compile time; a <code>const</code> variable may be initialised from a run-time value</span></label><label class="opt" data-correct="0"><input type="radio" name="02-types-values-initialisation-q3"><span class="opt-text"><code>const</code> and <code>constexpr</code> are synonyms since C++20</span></label><label class="opt" data-correct="0"><input type="radio" name="02-types-values-initialisation-q3"><span class="opt-text">A <code>constexpr</code> function is always evaluated at compile time</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Both are unmodifiable after initialisation. <code>constexpr</code> adds the requirement that the initialiser is a constant expression, so the value can be used where the language needs a compile-time constant. A <code>constexpr</code> <em>function</em> is evaluated at compile time only when it is used in a constant expression; otherwise it is a normal run-time call. <code>consteval</code> functions are the ones that must always run at compile time.</p></div></div>
+<h2 id="2-9-numeric_limits"><a class="anchor" href="#2-9-numeric_limits">#</a>2.9 numeric_limits</h2>
+<p><code>&lt;limits&gt;</code> describes every arithmetic type through <code>std::numeric_limits&lt;T&gt;</code>:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int32_t</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"int32: {} .. {}"</span><span class="p">,</span><span class="w"> </span><span class="n">L</span><span class="o">::</span><span class="n">min</span><span class="p">(),</span><span class="w"> </span><span class="n">L</span><span class="o">::</span><span class="n">max</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">D</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"double: max {}, smallest normal {}, denorm_min {}"</span><span class="p">,</span><span class="w"> </span><span class="n">D</span><span class="o">::</span><span class="n">max</span><span class="p">(),</span><span class="w"> </span><span class="n">D</span><span class="o">::</span><span class="n">min</span><span class="p">(),</span><span class="w"> </span><span class="n">D</span><span class="o">::</span><span class="n">denorm_min</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"double: digits10 = {}, epsilon = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">D</span><span class="o">::</span><span class="n">digits10</span><span class="p">,</span><span class="w"> </span><span class="n">D</span><span class="o">::</span><span class="n">epsilon</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"lowest double = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">D</span><span class="o">::</span><span class="n">lowest</span><span class="p">());</span><span class="w">   </span><span class="c1">// the most negative value (min() is the smallest positive!)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"float digits10 = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;::</span><span class="n">digits10</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+#include &lt;print&gt;
+
+int main() {
+    using L = std::numeric_limits&lt;std::int32_t&gt;;
+    std::println(&quot;int32: {} .. {}&quot;, L::min(), L::max());
+    using D = std::numeric_limits&lt;double&gt;;
+    std::println(&quot;double: max {}, smallest normal {}, denorm_min {}&quot;, D::max(), D::min(), D::denorm_min());
+    std::println(&quot;double: digits10 = {}, epsilon = {}&quot;, D::digits10, D::epsilon());
+    std::println(&quot;lowest double = {}&quot;, D::lowest());   // the most negative value (min() is the smallest positive!)
+    std::println(&quot;float digits10 = {}&quot;, std::numeric_limits&lt;float&gt;::digits10);
+}</textarea></div>
+<p>Beware the naming: for integers <code>min()</code> is the most negative value, but for floating-point types <code>min()</code> is the smallest <em>positive normalised</em> value; the most negative is <code>lowest()</code>.</p>
+<div class="exercise" data-eid="02-types-values-initialisation-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Checked arithmetic</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Signed overflow is undefined behaviour, so you must detect it <strong>before</strong> it happens. Write <code>bool add_would_overflow(int a, int b)</code> that returns <code>true</code> exactly when <code>a + b</code> is outside the range of <code>int</code>, <strong>without</strong> computing <code>a + b</code> in <code>int</code>. Then write <code>std::int64_t sum_squares(int n)</code> returning 1² + 2² + … + n² computed in 64-bit arithmetic (the starter has a hidden overflow for large <code>n</code>).</p>
+<p>Hint: if <code>b &gt; 0</code>, overflow happens exactly when <code>a &gt; INT_MAX − b</code>.</p></div><textarea class="ex-starter" hidden>#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+
+bool add_would_overflow(int a, int b) {
+    return false;
+}
+
+std::int64_t sum_squares(int n) {
+    int total = 0;
+    for (int i = 1; i &lt;= n; ++i) total += i * i;
+    return total;
+}</textarea><textarea class="ex-tests" hidden>#include &lt;climits&gt;
+int main() {
+    check(&quot;1 + 2 is fine&quot;, !add_would_overflow(1, 2));
+    check(&quot;INT_MAX + 1 overflows&quot;, add_would_overflow(INT_MAX, 1));
+    check(&quot;INT_MAX + 0 is fine&quot;, !add_would_overflow(INT_MAX, 0));
+    check(&quot;INT_MIN + -1 overflows&quot;, add_would_overflow(INT_MIN, -1));
+    check(&quot;INT_MIN + INT_MAX is fine&quot;, !add_would_overflow(INT_MIN, INT_MAX));
+    check(&quot;big + big overflows&quot;, add_would_overflow(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;000));
+    check(&quot;-big + -big overflows&quot;, add_would_overflow(-2&#x27;000&#x27;000&#x27;000, -2&#x27;000&#x27;000&#x27;000));
+    check(&quot;INT_MAX + INT_MIN is fine&quot;, !add_would_overflow(INT_MAX, INT_MIN));
+    check_eq(&quot;sum of squares to 10&quot;, sum_squares(10), std::int64_t{385});
+    check_eq(&quot;sum of squares to 0&quot;, sum_squares(0), std::int64_t{0});
+    check_eq(&quot;sum of squares to 100000&quot;, sum_squares(100&#x27;000), std::int64_t{333&#x27;338&#x27;333&#x27;350&#x27;000});
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 11 checks your code must pass</summary><div class="answer-body"><ul><li><code>check(&quot;1 + 2 is fine&quot;, !add_would_overflow(1, 2));</code></li><li><code>check(&quot;INT_MAX + 1 overflows&quot;, add_would_overflow(INT_MAX, 1));</code></li><li><code>check(&quot;INT_MAX + 0 is fine&quot;, !add_would_overflow(INT_MAX, 0));</code></li><li><code>check(&quot;INT_MIN + -1 overflows&quot;, add_would_overflow(INT_MIN, -1));</code></li><li><code>check(&quot;INT_MIN + INT_MAX is fine&quot;, !add_would_overflow(INT_MIN, INT_MAX));</code></li><li><code>check(&quot;big + big overflows&quot;, add_would_overflow(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;000));</code></li><li><code>check(&quot;-big + -big overflows&quot;, add_would_overflow(-2&#x27;000&#x27;000&#x27;000, -2&#x27;000&#x27;000&#x27;000));</code></li><li><code>check(&quot;INT_MAX + INT_MIN is fine&quot;, !add_would_overflow(INT_MAX, INT_MIN));</code></li><li><code>check_eq(&quot;sum of squares to 10&quot;, sum_squares(10), std::int64_t{385});</code></li><li><code>check_eq(&quot;sum of squares to 0&quot;, sum_squares(0), std::int64_t{0});</code></li><li><code>check_eq(&quot;sum of squares to 100000&quot;, sum_squares(100&#x27;000), std::int64_t{333&#x27;338&#x27;333&#x27;350&#x27;000});</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;climits&gt;</span>
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"1 + 2 is fine"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">add_would_overflow</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"INT_MAX + 1 overflows"</span><span class="p">,</span><span class="w"> </span><span class="n">add_would_overflow</span><span class="p">(</span><span class="n">INT_MAX</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"INT_MAX + 0 is fine"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">add_would_overflow</span><span class="p">(</span><span class="n">INT_MAX</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"INT_MIN + -1 overflows"</span><span class="p">,</span><span class="w"> </span><span class="n">add_would_overflow</span><span class="p">(</span><span class="n">INT_MIN</span><span class="p">,</span><span class="w"> </span><span class="mi">-1</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"INT_MIN + INT_MAX is fine"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">add_would_overflow</span><span class="p">(</span><span class="n">INT_MIN</span><span class="p">,</span><span class="w"> </span><span class="n">INT_MAX</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"big + big overflows"</span><span class="p">,</span><span class="w"> </span><span class="n">add_would_overflow</span><span class="p">(</span><span class="mi">2'000'000'000</span><span class="p">,</span><span class="w"> </span><span class="mi">2'000'000'000</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"-big + -big overflows"</span><span class="p">,</span><span class="w"> </span><span class="n">add_would_overflow</span><span class="p">(</span><span class="mi">-2'000'000'000</span><span class="p">,</span><span class="w"> </span><span class="mi">-2'000'000'000</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"INT_MAX + INT_MIN is fine"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">add_would_overflow</span><span class="p">(</span><span class="n">INT_MAX</span><span class="p">,</span><span class="w"> </span><span class="n">INT_MIN</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"sum of squares to 10"</span><span class="p">,</span><span class="w"> </span><span class="n">sum_squares</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="p">{</span><span class="mi">385</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"sum of squares to 0"</span><span class="p">,</span><span class="w"> </span><span class="n">sum_squares</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="p">{</span><span class="mi">0</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"sum of squares to 100000"</span><span class="p">,</span><span class="w"> </span><span class="n">sum_squares</span><span class="p">(</span><span class="mi">100'000</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="p">{</span><span class="mi">333'338'333'350'000</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;climits&gt;
+int main() {
+    check(&quot;1 + 2 is fine&quot;, !add_would_overflow(1, 2));
+    check(&quot;INT_MAX + 1 overflows&quot;, add_would_overflow(INT_MAX, 1));
+    check(&quot;INT_MAX + 0 is fine&quot;, !add_would_overflow(INT_MAX, 0));
+    check(&quot;INT_MIN + -1 overflows&quot;, add_would_overflow(INT_MIN, -1));
+    check(&quot;INT_MIN + INT_MAX is fine&quot;, !add_would_overflow(INT_MIN, INT_MAX));
+    check(&quot;big + big overflows&quot;, add_would_overflow(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;000));
+    check(&quot;-big + -big overflows&quot;, add_would_overflow(-2&#x27;000&#x27;000&#x27;000, -2&#x27;000&#x27;000&#x27;000));
+    check(&quot;INT_MAX + INT_MIN is fine&quot;, !add_would_overflow(INT_MAX, INT_MIN));
+    check_eq(&quot;sum of squares to 10&quot;, sum_squares(10), std::int64_t{385});
+    check_eq(&quot;sum of squares to 0&quot;, sum_squares(0), std::int64_t{0});
+    check_eq(&quot;sum of squares to 100000&quot;, sum_squares(100&#x27;000), std::int64_t{333&#x27;338&#x27;333&#x27;350&#x27;000});
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">add_would_overflow</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;::</span><span class="n">max</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;::</span><span class="n">min</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">min</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="w"> </span><span class="nf">sum_squares</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+
+bool add_would_overflow(int a, int b) {
+    constexpr int max = std::numeric_limits&lt;int&gt;::max();
+    constexpr int min = std::numeric_limits&lt;int&gt;::min();
+    if (b &gt; 0) return a &gt; max - b;
+    if (b &lt; 0) return a &lt; min - b;
+    return false;
+}
+
+std::int64_t sum_squares(int n) {
+    std::int64_t total = 0;
+    for (std::int64_t i = 1; i &lt;= n; ++i) total += i * i;
+    return total;
+}</textarea></div><p><strong>Line by line.</strong> <code>max - b</code> with <code>b &gt; 0</code> can't overflow (it only gets smaller), and <code>a + b &gt; max</code> is equivalent to <code>a &gt; max - b</code>, so the test is exact and safe. Symmetrically for negative <code>b</code>. GCC and Clang also provide <code>__builtin_add_overflow(a, b, &amp;result)</code>, and C++26 adds <code>std::add_sat</code> (saturating arithmetic); writing it yourself once shows why they exist. In <code>sum_squares</code>, the starter's <code>i * i</code> and <code>total</code> are <code>int</code>: with n = 100 000, <code>i * i</code> reaches 10¹⁰ and the total 3.3 × 10¹⁴, far beyond 2³¹ ≈ 2.1 × 10⁹. Making both the loop variable and the accumulator <code>std::int64_t</code> makes every operation 64-bit. The exact answer n(n+1)(2n+1)/6 checks the loop.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does <code>for (std::size_t i = v.size() - 1; i &gt;= 0; --i)</code> never terminate (and with an empty <code>v</code>, start from a huge index)? Write two correct ways to loop over a vector backwards.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p><code>std::size_t</code> is unsigned, so <code>i &gt;= 0</code> is always true: after <code>i == 0</code>, <code>--i</code> wraps to the largest <code>size_t</code> value, and the loop continues reading far out of bounds. With an empty vector, <code>v.size() - 1</code> already wraps. Correct versions: (1) a signed index, <code>for (auto i = std::ssize(v) - 1; i &gt;= 0; --i)</code>; (2) a reverse range, <code>for (int x : std::views::reverse(v))</code> (C++20) or reverse iterators <code>for (auto it = v.rbegin(); it != v.rend(); ++it)</code>. A third idiom is <code>for (std::size_t i = v.size(); i-- &gt; 0; )</code>, which tests before decrementing.</p></div></details>
+<p><strong>2.</strong> Summing 10⁸ copies of <code>0.1</code> in a <code>double</code> doesn't give exactly 10⁷, and in a <code>float</code> the result is wildly wrong (about 2 × 10⁶). Explain both effects, and name a technique that greatly reduces the error.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Each addition is rounded to the nearest representable number, with relative error up to ε/2. <code>0.1</code> itself is not exact, and as the running sum grows, each small addend is rounded relative to the <em>large</em> sum, so errors accumulate (up to roughly n·ε in the worst case). In <code>float</code> (ε ≈ 6 × 10⁻⁸) it is worse still: once the sum reaches 2²¹ = 2 097 152, the spacing of floats there is 0.25, so adding 0.1 rounds back to the same value and the sum <strong>stops growing</strong>. Remedies: accumulate in <code>double</code> (or wider); <strong>pairwise summation</strong> (sum halves recursively; error grows like log n); or <strong>Kahan compensated summation</strong>, which carries the lost low-order bits in a correction variable and gives an error almost independent of n.</p></div></details>
+<p><strong>3.</strong> Why is it useful that signed overflow is undefined, from a compiler's point of view? Give an example of an optimisation it enables.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Because the compiler may assume it never happens, it can reason about integers as mathematical integers. For example, <code>x + 1 &gt; x</code> can be folded to <code>true</code>; <code>for (int i = 0; i &lt; n; ++i)</code> is known to run exactly <code>n</code> times without wrapping, so the loop can be vectorised, unrolled, or its index widened to a 64-bit register for addressing without re-checking for wrap-around. <code>(a * 2) / 2</code> can be simplified to <code>a</code>. With wrapping semantics (as for unsigned types) these transformations would be invalid. The cost is that overflow bugs become silent and unpredictable, hence UBSan and checked-arithmetic helpers.</p></div></details>
+<h2 id="module-project-a-numeric-type-explorer"><a class="anchor" href="#module-project-a-numeric-type-explorer">#</a>Module project: a numeric-type explorer</h2>
+<p><strong>Goal.</strong> Write a program that teaches you your platform's numbers:</p>
+<ol>
+<li>A table of every fundamental and fixed-width type: size in bytes, whether signed, minimum, maximum and (for floating point) epsilon and decimal digits. Use a function template so that each row is one line of code (templates are introduced properly in Module 11; here you just use the pattern).</li>
+<li>The bit pattern of a few <code>int</code>s and <code>double</code>s, printed as binary.</li>
+<li>Precision experiments: the first integer that <code>float</code> and <code>double</code> can't represent, the smallest <code>x</code> with <code>1 + x != 1</code>, and the sum of 10⁶ copies of 0.1 in <code>float</code>, in <code>double</code> and with Kahan summation in <code>float</code>.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;bit&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;limits&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ---- 1. one table row per type ---------------------------------------------------</span>
+</span><span class="ln"><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="n">row</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">using</span><span class="w"> </span><span class="n">L</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">L</span><span class="o">::</span><span class="n">is_integer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{:&lt;14} {:&gt;2} B  {:&lt;8} {:&gt;22} {:&gt;22}"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">T</span><span class="p">),</span>
+</span><span class="ln"><span class="w">                     </span><span class="n">L</span><span class="o">::</span><span class="n">is_signed</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"signed"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"unsigned"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                     </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="n">L</span><span class="o">::</span><span class="n">min</span><span class="p">()),</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="n">L</span><span class="o">::</span><span class="n">max</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{:&lt;14} {:&gt;2} B  {:&lt;8} {:&gt;22.6g} {:&gt;22.6g}  eps {:.3g}  digits {}"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">T</span><span class="p">),</span>
+</span><span class="ln"><span class="w">                     </span><span class="s">"float"</span><span class="p">,</span><span class="w"> </span><span class="n">L</span><span class="o">::</span><span class="n">lowest</span><span class="p">(),</span><span class="w"> </span><span class="n">L</span><span class="o">::</span><span class="n">max</span><span class="p">(),</span><span class="w"> </span><span class="n">L</span><span class="o">::</span><span class="n">epsilon</span><span class="p">(),</span><span class="w"> </span><span class="n">L</span><span class="o">::</span><span class="n">digits10</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ---- 2. bit patterns ----------------------------------------------------------------</span>
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="n">show_int</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">bit_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{:&gt;12}  {:032b}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">bits</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="n">show_double</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">bit_cast</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">sign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">63</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">exponent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">52</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x7FF</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">fraction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">((</span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="p">{</span><span class="mi">1</span><span class="p">}</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">52</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{:&gt;12g}  sign {}  exponent {:011b} ({:&gt;5})  fraction {:013x}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">sign</span><span class="p">,</span><span class="w"> </span><span class="n">exponent</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">exponent</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1023</span><span class="p">,</span><span class="w"> </span><span class="n">fraction</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// ---- 3. precision experiments -------------------------------------------------------</span>
+</span><span class="ln"><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+</span><span class="ln"><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">first_unrepresentable_integer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w">   </span><span class="c1">// find the power of two where the spacing becomes 2</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+</span><span class="ln"><span class="n">T</span><span class="w"> </span><span class="n">machine_epsilon</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">T</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="n">eps</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">eps</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">float</span><span class="w"> </span><span class="n">kahan_sum</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span><span class="w">           </span><span class="c1">// c holds the lost low-order part</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">sum</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w">                </span><span class="c1">// what was lost in sum + y</span>
+</span><span class="ln"><span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{:&lt;14} {:&gt;4}  {:&lt;8} {:&gt;22} {:&gt;22}"</span><span class="p">,</span><span class="w"> </span><span class="s">"type"</span><span class="p">,</span><span class="w"> </span><span class="s">"size"</span><span class="p">,</span><span class="w"> </span><span class="s">"kind"</span><span class="p">,</span><span class="w"> </span><span class="s">"min/lowest"</span><span class="p">,</span><span class="w"> </span><span class="s">"max"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"bool"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"char"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">signed</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"signed char"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"unsigned char"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">short</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"short"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"int"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"unsigned"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"long"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">long</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"long long"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int8_t</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"int8_t"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"uint16_t"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int64_t</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"int64_t"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"size_t"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"float"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"double"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">row</span><span class="o">&lt;</span><span class="kt">long</span><span class="w"> </span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"long double"</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Integer bit patterns (two's complement):"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"> </span><span class="mi">127</span><span class="p">,</span><span class="w"> </span><span class="mi">-128</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">numeric_limits</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">int32_t</span><span class="o">&gt;::</span><span class="n">min</span><span class="p">()})</span><span class="w"> </span><span class="n">show_int</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Double bit patterns (exponent bias 1023):"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">-2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">1e308</span><span class="p">,</span><span class="w"> </span><span class="mf">5e-324</span><span class="p">})</span><span class="w"> </span><span class="n">show_double</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">First integer not representable: float {}, double {}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">first_unrepresentable_integer</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">first_unrepresentable_integer</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"Machine epsilon: float {:g}, double {:g}"</span><span class="p">,</span><span class="w"> </span><span class="n">machine_epsilon</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(),</span><span class="w"> </span><span class="n">machine_epsilon</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1'000'000</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">sf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">sd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">sf</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">0.1f</span><span class="p">;</span><span class="w"> </span><span class="n">sd</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">0.1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Sum of 10^6 x 0.1 (exact 100000):"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"  float          {:.6f}"</span><span class="p">,</span><span class="w"> </span><span class="n">sf</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"  double         {:.6f}"</span><span class="p">,</span><span class="w"> </span><span class="n">sd</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"  float + Kahan  {:.6f}"</span><span class="p">,</span><span class="w"> </span><span class="n">kahan_sum</span><span class="p">(</span><span class="mf">0.1f</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;bit&gt;
+#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+#include &lt;print&gt;
+#include &lt;string_view&gt;
+
+// ---- 1. one table row per type ---------------------------------------------------
+template &lt;typename T&gt;
+void row(std::string_view name) {
+    using L = std::numeric_limits&lt;T&gt;;
+    if constexpr (L::is_integer) {
+        std::println(&quot;{:&lt;14} {:&gt;2} B  {:&lt;8} {:&gt;22} {:&gt;22}&quot;, name, sizeof(T),
+                     L::is_signed ? &quot;signed&quot; : &quot;unsigned&quot;,
+                     static_cast&lt;long long&gt;(L::min()), static_cast&lt;unsigned long long&gt;(L::max()));
+    } else {
+        std::println(&quot;{:&lt;14} {:&gt;2} B  {:&lt;8} {:&gt;22.6g} {:&gt;22.6g}  eps {:.3g}  digits {}&quot;, name, sizeof(T),
+                     &quot;float&quot;, L::lowest(), L::max(), L::epsilon(), L::digits10);
+    }
+}
+
+// ---- 2. bit patterns ----------------------------------------------------------------
+void show_int(std::int32_t x) {
+    auto bits = std::bit_cast&lt;std::uint32_t&gt;(x);
+    std::println(&quot;{:&gt;12}  {:032b}&quot;, x, bits);
+}
+
+void show_double(double x) {
+    auto bits = std::bit_cast&lt;std::uint64_t&gt;(x);
+    std::uint64_t sign = bits &gt;&gt; 63;
+    std::uint64_t exponent = (bits &gt;&gt; 52) &amp; 0x7FF;
+    std::uint64_t fraction = bits &amp; ((std::uint64_t{1} &lt;&lt; 52) - 1);
+    std::println(&quot;{:&gt;12g}  sign {}  exponent {:011b} ({:&gt;5})  fraction {:013x}&quot;,
+                 x, sign, exponent, static_cast&lt;int&gt;(exponent) - 1023, fraction);
+}
+
+// ---- 3. precision experiments -------------------------------------------------------
+template &lt;typename T&gt;
+long long first_unrepresentable_integer() {
+    T x = 1;
+    while (x + 1 - x == 1) x *= 2;   // find the power of two where the spacing becomes 2
+    return static_cast&lt;long long&gt;(x) + 1;
+}
+
+template &lt;typename T&gt;
+T machine_epsilon() {
+    T eps = 1;
+    while (T(1) + eps / 2 != T(1)) eps /= 2;
+    return eps;
+}
+
+float kahan_sum(float value, int n) {
+    float sum = 0.0f, c = 0.0f;           // c holds the lost low-order part
+    for (int i = 0; i &lt; n; ++i) {
+        float y = value - c;
+        float t = sum + y;
+        c = (t - sum) - y;                // what was lost in sum + y
+        sum = t;
+    }
+    return sum;
+}
+
+int main() {
+    std::println(&quot;{:&lt;14} {:&gt;4}  {:&lt;8} {:&gt;22} {:&gt;22}&quot;, &quot;type&quot;, &quot;size&quot;, &quot;kind&quot;, &quot;min/lowest&quot;, &quot;max&quot;);
+    row&lt;bool&gt;(&quot;bool&quot;);
+    row&lt;char&gt;(&quot;char&quot;);
+    row&lt;signed char&gt;(&quot;signed char&quot;);
+    row&lt;unsigned char&gt;(&quot;unsigned char&quot;);
+    row&lt;short&gt;(&quot;short&quot;);
+    row&lt;int&gt;(&quot;int&quot;);
+    row&lt;unsigned&gt;(&quot;unsigned&quot;);
+    row&lt;long&gt;(&quot;long&quot;);
+    row&lt;long long&gt;(&quot;long long&quot;);
+    row&lt;std::int8_t&gt;(&quot;int8_t&quot;);
+    row&lt;std::uint16_t&gt;(&quot;uint16_t&quot;);
+    row&lt;std::int64_t&gt;(&quot;int64_t&quot;);
+    row&lt;std::size_t&gt;(&quot;size_t&quot;);
+    row&lt;float&gt;(&quot;float&quot;);
+    row&lt;double&gt;(&quot;double&quot;);
+    row&lt;long double&gt;(&quot;long double&quot;);
+
+    std::println(&quot;\nInteger bit patterns (two&#x27;s complement):&quot;);
+    for (std::int32_t x : {0, 1, -1, 127, -128, std::numeric_limits&lt;std::int32_t&gt;::min()}) show_int(x);
+
+    std::println(&quot;\nDouble bit patterns (exponent bias 1023):&quot;);
+    for (double x : {1.0, -2.0, 0.1, 0.5, 1e308, 5e-324}) show_double(x);
+
+    std::println(&quot;\nFirst integer not representable: float {}, double {}&quot;,
+                 first_unrepresentable_integer&lt;float&gt;(), first_unrepresentable_integer&lt;double&gt;());
+    std::println(&quot;Machine epsilon: float {:g}, double {:g}&quot;, machine_epsilon&lt;float&gt;(), machine_epsilon&lt;double&gt;());
+
+    constexpr int n = 1&#x27;000&#x27;000;
+    float sf = 0.0f;
+    double sd = 0.0;
+    for (int i = 0; i &lt; n; ++i) { sf += 0.1f; sd += 0.1; }
+    std::println(&quot;\nSum of 10^6 x 0.1 (exact 100000):&quot;);
+    std::println(&quot;  float          {:.6f}&quot;, sf);
+    std::println(&quot;  double         {:.6f}&quot;, sd);
+    std::println(&quot;  float + Kahan  {:.6f}&quot;, kahan_sum(0.1f, n));
+}</textarea></div>
+<p><strong>The table.</strong> <code>row&lt;T&gt;</code> is a <strong>function template</strong>: the compiler generates one version per type you use it with. <code>if constexpr</code> (C++17) chooses a branch at compile time, so the integer branch is never compiled for <code>double</code> (where it would print limits as integers) and vice versa. Converting <code>min()</code> to <code>long long</code> and <code>max()</code> to <code>unsigned long long</code> gives one printable type for every integer, including <code>bool</code> and <code>char</code>, which would otherwise print as text. Floating-point limits are printed in their own type: converting the <code>long double</code> maximum (about 1.19 × 10⁴⁹³²) to <code>double</code> would overflow to infinity. Note that <code>char</code> is signed on x86 Linux but unsigned on ARM Linux.</p>
+<p><strong>Bit patterns.</strong> <code>std::bit_cast&lt;To&gt;(from)</code> (C++20, <code>&lt;bit&gt;</code>) reinterprets the bytes of a value as another type of the same size, safely. (The old trick of casting pointers or using a <code>union</code> is undefined behaviour in C++.) <code>{:032b}</code> formats an integer in binary, padded to 32 digits. For a <code>double</code>, shifts and masks extract the sign (1 bit), the biased exponent (11 bits, bias 1023) and the fraction (52 bits, printed in hex). <code>5e-324</code> is the smallest subnormal: exponent field 0, fraction 1.</p>
+<p><strong>Precision experiments.</strong> <code>first_unrepresentable_integer</code> doubles <code>x</code> until <code>x + 1 - x</code> is no longer 1, which happens at 2²⁴ for <code>float</code> and 2⁵³ for <code>double</code>; that power plus one is the first integer that can't be stored. <code>machine_epsilon</code> halves <code>eps</code> while <code>1 + eps/2</code> still differs from 1, reproducing <code>numeric_limits::epsilon()</code>. The sums show accumulated rounding: the plain <code>float</code> sum is off by about 1 % (it prints about 100958.3), the <code>double</code> sum agrees to about 10 significant digits, and Kahan summation in <code>float</code> gets as close as <code>float</code> can represent (100000.000).</p>
+<p><strong>Extensions.</strong> Print the bit pattern of <code>float</code> too; list the gap between consecutive doubles (<code>std::nextafter</code>) at 1, 10⁶ and 10¹⁵; add <code>std::int128</code> support via GCC's <code>__int128</code>; time the plain and Kahan sums (Module 22).</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="02-types-values-initialisation">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="01-how-cpp-works.html">← 01. How C++ Works</a><a class="next" href="03-control-flow-and-functions.html">03. Control Flow and Functions →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

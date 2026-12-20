@@ -135,7 +135,7 @@ def check_block(where: str, words: list[str], code: str, stdin: str):
             return f"{where}: expected a non-zero exit status", shown
         return "", shown
     if kind == "warn":
-        if not r["compiled"] or "Warning" not in r["cerr"]:
+        if not r["compiled"] or "warning:" not in r["cerr"]:
             return f"{where}: expected a compiler warning\n{r.get('cerr', '')}", shown
         if r["code"] != 0:
             return f"{where}: warn block should still run cleanly (exit {r['code']})\n{r['err'][-800:]}", shown
