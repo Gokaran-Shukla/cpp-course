@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings, Vectors and the Standard Library Basics · C++ Mastery</title>
+<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">C++</span> <span>C++ Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-cpp-works.html" data-mod="01-how-cpp-works"><span class="mnum">1</span><span class="mtitle">How C++ Works</span><span class="mprog" data-mod="01-how-cpp-works"></span></a></li><li class=""><a href="../modules/02-types-values-initialisation.html" data-mod="02-types-values-initialisation"><span class="mnum">2</span><span class="mtitle">Types, Values and Initialisation</span><span class="mprog" data-mod="02-types-values-initialisation"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class="active"><a href="../modules/04-strings-vectors-standard-library.html" data-mod="04-strings-vectors-standard-library"><span class="mnum">4</span><span class="mtitle">Strings, Vectors and the Standard Library Basics</span><span class="mprog" data-mod="04-strings-vectors-standard-library"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="04-strings-vectors-standard-library">
+  <div class="module-hero">
+    <div class="kicker">Module 04 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 8 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span><span class="pill">2 memory diagrams</span></div>
+    <h1>Strings, Vectors and the Standard Library Basics</h1>
+    <p class="lede">The two types you will use more than any other. std::string: creating, joining, searching, slicing, comparing and converting text; the small-string optimisation; std::string_view for read-only access. std::vector: the dynamic array, size versus capacity, geometric growth (with a memory diagram), reserve, at versus operator[], inserting and erasing, invalidation, 2-D data. std::array for fixed sizes. A first look at the standard algorithms (sort, find, count, accumulate, min/max) and lambdas as arguments. Project: a text-statistics tool (word counts, word lengths, letter histogram).</p>
+    <div class="mod-score" data-mod="04-strings-vectors-standard-library"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#4-1-stdstring">4.1 std::string</a></li><li><a href="#4-2-stdstring_view">4.2 std::string_view</a></li><li><a href="#4-3-stdvector">4.3 std::vector</a></li><li><a href="#4-4-stdarray">4.4 std::array</a></li><li><a href="#4-5-a-first-look-at-algorithms">4.5 A first look at algorithms</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-text-statistics-tool">Module project: a text-statistics tool</a></li></ol></details>
+  <p>The standard library is not an optional extra: it is how C++ is meant to be written. Two of its types appear in almost every program: <strong><code>std::string</code></strong> for text and <strong><code>std::vector</code></strong> for a sequence of values. Both manage their own memory: they grow when needed and free everything when they go out of scope, so you never write <code>new</code> or <code>delete</code> for them. This module teaches them thoroughly, and gives a first taste of the <strong>algorithms</strong> that work on them.</p>
+<h2 id="4-1-stdstring"><a class="anchor" href="#4-1-stdstring">#</a>4.1 std::string</h2>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ada"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">last</span><span class="p">{</span><span class="s">"Lovelace"</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">last</span><span class="p">;</span><span class="w">          </span><span class="c1">// concatenation</span>
+</span><span class="ln"><span class="w">    </span><span class="n">full</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s">" (1815-1852)"</span><span class="p">;</span><span class="w">                          </span><span class="c1">// append</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">full</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"length {}, first char '{}', last char '{}'"</span><span class="p">,</span><span class="w"> </span><span class="n">full</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">full</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">full</span><span class="p">.</span><span class="n">back</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">line</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="sc">'-'</span><span class="p">);</span><span class="w">                       </span><span class="c1">// 20 copies of '-'</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">first</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"[{}]"</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">);</span><span class="w">      </span><span class="c1">// iterate over characters</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"empty? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{}.</span><span class="n">empty</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"compare: {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Ada"</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">last</span><span class="p">);</span><span class="w">   </span><span class="c1">// lexicographic comparison</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string first = &quot;Ada&quot;;
+    std::string last{&quot;Lovelace&quot;};
+    std::string full = first + &quot; &quot; + last;          // concatenation
+    full += &quot; (1815-1852)&quot;;                          // append
+
+    std::println(&quot;{}&quot;, full);
+    std::println(&quot;length {}, first char &#x27;{}&#x27;, last char &#x27;{}&#x27;&quot;, full.size(), full[0], full.back());
+
+    std::string line(20, &#x27;-&#x27;);                       // 20 copies of &#x27;-&#x27;
+    std::println(&quot;{}&quot;, line);
+
+    for (char c : first) std::print(&quot;[{}]&quot;, c);      // iterate over characters
+    std::println(&quot;&quot;);
+
+    std::println(&quot;empty? {}&quot;, std::string{}.empty());
+    std::println(&quot;compare: {} {}&quot;, first == &quot;Ada&quot;, first &lt; last);   // lexicographic comparison
+}</textarea></div>
+<p>A <code>std::string</code> is a sequence of <code>char</code>s that knows its own length and owns its storage. Compare this with C strings (<code>const char*</code>), which are arrays terminated by a <code>'\0'</code> byte: their length must be found by scanning, and their storage is managed by hand. String <strong>literals</strong> like <code>"Ada"</code> are still C strings; they convert to <code>std::string</code> automatically. With <code>using namespace std::literals;</code> you can write <code>"Ada"s</code> to get a <code>std::string</code> directly.</p>
+<h3 id="searching-and-slicing"><a class="anchor" href="#searching-and-slicing">#</a>Searching and slicing</h3>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"/home/ada/data/run_042.csv"</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">slash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">rfind</span><span class="p">(</span><span class="sc">'/'</span><span class="p">);</span><span class="w">                   </span><span class="c1">// last '/': position, or npos if absent</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">slash</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">       </span><span class="c1">// from position to the end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">slash</span><span class="p">);</span><span class="w">         </span><span class="c1">// (position, length)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"dir '{}', file '{}'"</span><span class="p">,</span><span class="w"> </span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="n">file</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">dot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="sc">'.'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">stem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">dot</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"stem '{}', extension '{}'"</span><span class="p">,</span><span class="w"> </span><span class="n">stem</span><span class="p">,</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">dot</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"starts with /home? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">starts_with</span><span class="p">(</span><span class="s">"/home"</span><span class="p">));</span><span class="w">   </span><span class="c1">// C++20</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"ends with .csv?    {}"</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">ends_with</span><span class="p">(</span><span class="s">".csv"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"contains 'ada'?    {}"</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">"ada"</span><span class="p">));</span><span class="w">        </span><span class="c1">// C++23</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">path</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">"xyz"</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"'xyz' not found"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hello world"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">replace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s">"HELLO"</span><span class="p">);</span><span class="w">                         </span><span class="c1">// replace 5 chars at position 0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">                            </span><span class="c1">// erase from position to the end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string path = &quot;/home/ada/data/run_042.csv&quot;;
+
+    auto slash = path.rfind(&#x27;/&#x27;);                   // last &#x27;/&#x27;: position, or npos if absent
+    std::string file = path.substr(slash + 1);       // from position to the end
+    std::string dir = path.substr(0, slash);         // (position, length)
+    std::println(&quot;dir &#x27;{}&#x27;, file &#x27;{}&#x27;&quot;, dir, file);
+
+    auto dot = file.find(&#x27;.&#x27;);
+    std::string stem = file.substr(0, dot);
+    std::println(&quot;stem &#x27;{}&#x27;, extension &#x27;{}&#x27;&quot;, stem, file.substr(dot + 1));
+
+    std::println(&quot;starts with /home? {}&quot;, path.starts_with(&quot;/home&quot;));   // C++20
+    std::println(&quot;ends with .csv?    {}&quot;, path.ends_with(&quot;.csv&quot;));
+    std::println(&quot;contains &#x27;ada&#x27;?    {}&quot;, path.contains(&quot;ada&quot;));        // C++23
+
+    if (path.find(&quot;xyz&quot;) == std::string::npos) {
+        std::println(&quot;&#x27;xyz&#x27; not found&quot;);
+    }
+
+    std::string s = &quot;hello world&quot;;
+    s.replace(0, 5, &quot;HELLO&quot;);                         // replace 5 chars at position 0
+    s.insert(5, &quot;,&quot;);
+    s.erase(s.size() - 1);                            // erase from position to the end
+    std::println(&quot;{}&quot;, s);
+}</textarea></div>
+<p><code>find</code> returns the position of the first match, or the special value <code>std::string::npos</code> (the largest <code>size_t</code>) if there is none. <strong>Always test for <code>npos</code></strong> before using the result: <code>substr(npos + 1)</code> happens to give the whole string, but <code>substr(npos)</code> throws.</p>
+<h3 id="converting-between-numbers-and-text"><a class="anchor" href="#converting-between-numbers-and-text">#</a>Converting between numbers and text</h3>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;charconv&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">to_string</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" and "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">to_string</span><span class="p">(</span><span class="mf">2.5</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span><span class="w">                           </span><span class="c1">// to_string uses 6 decimals for doubles</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">formatted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">"{:.3f} | {:&gt;6} | {:#x}"</span><span class="p">,</span><span class="w"> </span><span class="mf">3.14159</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">formatted</span><span class="p">);</span><span class="w">                   </span><span class="c1">// std::format builds a string (C++20)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">stoi</span><span class="p">(</span><span class="s">"123"</span><span class="p">);</span><span class="w">                        </span><span class="c1">// throws std::invalid_argument on bad input</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">stod</span><span class="p">(</span><span class="s">"6.02e23"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="c1">// std::from_chars: no exceptions, no allocation, reports exactly how much was parsed</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"2048 bytes"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="p">[</span><span class="n">ptr</span><span class="p">,</span><span class="w"> </span><span class="n">ec</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">from_chars</span><span class="p">(</span><span class="n">text</span><span class="p">.</span><span class="n">data</span><span class="p">(),</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ec</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">errc</span><span class="p">{})</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"parsed {}, rest '{}'"</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="p">(</span><span class="n">ptr</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">data</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">size</span><span class="p">()));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;charconv&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string s = std::to_string(42) + &quot; and &quot; + std::to_string(2.5);
+    std::println(&quot;{}&quot;, s);                           // to_string uses 6 decimals for doubles
+
+    std::string formatted = std::format(&quot;{:.3f} | {:&gt;6} | {:#x}&quot;, 3.14159, 42, 255);
+    std::println(&quot;{}&quot;, formatted);                   // std::format builds a string (C++20)
+
+    int n = std::stoi(&quot;123&quot;);                        // throws std::invalid_argument on bad input
+    double x = std::stod(&quot;6.02e23&quot;);
+    std::println(&quot;{} {}&quot;, n + 1, x);
+
+    // std::from_chars: no exceptions, no allocation, reports exactly how much was parsed
+    std::string text = &quot;2048 bytes&quot;;
+    int value = 0;
+    auto [ptr, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
+    if (ec == std::errc{}) {
+        std::println(&quot;parsed {}, rest &#x27;{}&#x27;&quot;, value, std::string_view(ptr, text.data() + text.size()));
+    }
+}</textarea></div>
+<p>Use <code>std::format</code> (or <code>std::println</code> directly) for output, <code>std::stoi</code>/<code>std::stod</code> for quick parsing with exceptions, and <code>std::from_chars</code> for fast, careful parsing (it is the fastest and the only one that is locale-independent).</p>
+<h3 id="inside-a-string-the-small-string-optimisation"><a class="anchor" href="#inside-a-string-the-small-string-optimisation">#</a>Inside a string: the small-string optimisation</h3>
+<p>A <code>std::string</code> object is typically 32 bytes. Long strings keep their characters in a heap buffer; short strings (up to 15 characters in GCC's library) are stored <strong>inside</strong> the object itself, so creating them needs no allocation at all. This <em>small-string optimisation</em> is why short strings are cheap.</p>
+<div class="memviz" data-title="A short string lives inside the object; a long one points to the heap"><script type="application/json">{"code": ["std::string a = \"hi\";", "std::string b = \"a string longer than fifteen chars\";"], "steps": [{"line": 1, "caption": "a fits in the object's internal buffer: no heap allocation", "stack": [{"name": "main", "vars": [{"name": "a", "type": "std::string", "changed": true, "items": [{"label": "size", "v": "2"}, {"label": "cap", "v": "15"}, {"label": "data", "v": "'hi'"}]}]}], "heap": [], "static": []}, {"line": 2, "caption": "b is too long: its characters are on the heap, and b holds a pointer, the size and the capacity", "stack": [{"name": "main", "vars": [{"name": "a", "type": "std::string", "items": [{"label": "size", "v": "2"}, {"label": "cap", "v": "15"}, {"label": "data", "v": "'hi'"}]}, {"name": "b", "type": "std::string", "changed": true, "items": [{"label": "size", "v": "34"}, {"label": "cap", "v": "34"}, {"to": "#h1", "dangling": false, "label": "ptr", "ptr": true}]}]}], "heap": [{"name": "#h1", "type": "char[35]", "changed": true, "items": [{"v": "'a string longer than fifteen chars\\0'"}]}], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<h2 id="4-2-stdstring_view"><a class="anchor" href="#4-2-stdstring_view">#</a>4.2 std::string_view</h2>
+<p>A <strong><code>std::string_view</code></strong> (C++17) is a lightweight, read-only <em>view</em> of characters stored somewhere else: just a pointer and a length. It is the best parameter type for functions that only read text, because it accepts a <code>std::string</code>, a string literal or part of a string, without copying anything:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">count_vowels</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="p">{</span><span class="s">"aeiouAEIOU"</span><span class="p">}.</span><span class="n">contains</span><span class="p">(</span><span class="n">c</span><span class="p">))</span><span class="w"> </span><span class="o">++</span><span class="n">n</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Programming in C++"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">count_vowels</span><span class="p">(</span><span class="n">s</span><span class="p">));</span><span class="w">            </span><span class="c1">// from a std::string: no copy</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">count_vowels</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">));</span><span class="w">      </span><span class="c1">// from a literal: no std::string created</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">word</span><span class="p">{</span><span class="n">s</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">word</span><span class="p">.</span><span class="n">remove_prefix</span><span class="p">(</span><span class="mi">12</span><span class="p">);</span><span class="w">                          </span><span class="c1">// just moves the view's start</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"'{}' has {} vowels"</span><span class="p">,</span><span class="w"> </span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="n">count_vowels</span><span class="p">(</span><span class="n">word</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int count_vowels(std::string_view text) {
+    int n = 0;
+    for (char c : text) {
+        if (std::string_view{&quot;aeiouAEIOU&quot;}.contains(c)) ++n;
+    }
+    return n;
+}
+
+int main() {
+    std::string s = &quot;Programming in C++&quot;;
+    std::println(&quot;{}&quot;, count_vowels(s));            // from a std::string: no copy
+    std::println(&quot;{}&quot;, count_vowels(&quot;Hello&quot;));      // from a literal: no std::string created
+    std::string_view word{s};
+    word.remove_prefix(12);                          // just moves the view&#x27;s start
+    std::println(&quot;&#x27;{}&#x27; has {} vowels&quot;, word, count_vowels(word));
+}</textarea></div>
+<aside class="callout warn"><div class="callout-title">Watch out</div><p><strong>A view doesn't own its characters.</strong> If the string it looks at is destroyed or modified, the view dangles. Never return a <code>string_view</code> to a local string, and never store one longer than the string it refers to. Use <code>std::string_view</code> for parameters; use <code>std::string</code> for anything you keep.</p></aside>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="nf">make_greeting</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Hello, "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"!"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span><span class="w">                    </span><span class="c1">// BUG: the view points into a string destroyed on return</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">make_greeting</span><span class="p">(</span><span class="s">"a reader with a long name"</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string_view make_greeting(std::string_view name) {
+    std::string result = &quot;Hello, &quot; + std::string(name) + &quot;!&quot;;
+    return result;                    // BUG: the view points into a string destroyed on return
+}
+
+int main() {
+    std::println(&quot;{}&quot;, make_greeting(&quot;a reader with a long name&quot;));
+}</textarea></div>
+<p>AddressSanitizer reports a <em>stack-use-after-return</em> or <em>heap-use-after-free</em>: the characters were freed when <code>result</code> was destroyed. The fix is to return <code>std::string</code>.</p>
+<div class="quiz" data-qid="04-strings-vectors-standard-library-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these are safe? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="04-strings-vectors-standard-library-q1"><span class="opt-text"><code>void log(std::string_view msg)</code> called as <code>log("starting")</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="04-strings-vectors-standard-library-q1"><span class="opt-text"><code>std::string_view v = std::string("temp");</code> then printing <code>v</code> on the next line</span></label><label class="opt" data-correct="1"><input type="checkbox" name="04-strings-vectors-standard-library-q1"><span class="opt-text"><code>std::string s = "abc"; std::string_view v = s; std::println("{}", v);</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="04-strings-vectors-standard-library-q1"><span class="opt-text">Storing a <code>std::string_view</code> member in an object that outlives the string it was made from</span></label><label class="opt" data-correct="1"><input type="checkbox" name="04-strings-vectors-standard-library-q1"><span class="opt-text">Returning <code>std::string</code> by value from a function that builds text</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A literal lives for the whole program, so a view of it is always valid. <code>std::string("temp")</code> is a temporary destroyed at the end of the full statement, leaving <code>v</code> dangling on the next line. Viewing a live named string is fine as long as the string outlives the view and isn't modified in a way that reallocates. Returning a <code>std::string</code> by value is cheap (move or copy elision) and always safe.</p></div></div>
+<h2 id="4-3-stdvector"><a class="anchor" href="#4-3-stdvector">#</a>4.3 std::vector</h2>
+<p><code>std::vector&lt;T&gt;</code> is a <strong>dynamic array</strong>: elements of type <code>T</code> stored contiguously in memory, with a size that can change.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// print a label and the elements (overloaded for int and double vectors)</span>
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"{}:"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">" {}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"{}:"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">" {}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">;</span><span class="w">                      </span><span class="c1">// empty</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">);</span><span class="w">    </span><span class="c1">// append at the end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span><span class="w">            </span><span class="c1">// 4 elements, value-initialised to 0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">);</span><span class="w">        </span><span class="c1">// 3 copies of 1.0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">primes</span><span class="p">{</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">11</span><span class="p">};</span><span class="w"> </span><span class="c1">// these elements</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"v"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"size {}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"zeros"</span><span class="p">,</span><span class="w"> </span><span class="n">zeros</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"ones"</span><span class="p">,</span><span class="w"> </span><span class="n">ones</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"primes"</span><span class="p">,</span><span class="w"> </span><span class="n">primes</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"front {}, back {}, v[2] = {}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">front</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">back</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">pop_back</span><span class="p">();</span><span class="w">                            </span><span class="c1">// remove the last element</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">                  </span><span class="c1">// insert at the front (shifts everything)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w">                  </span><span class="c1">// erase the element at index 2</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"v"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"after clear: size {}, empty {}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">empty</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+// print a label and the elements (overloaded for int and double vectors)
+void show(const char* label, const std::vector&lt;int&gt;&amp; v) {
+    std::print(&quot;{}:&quot;, label);
+    for (int x : v) std::print(&quot; {}&quot;, x);
+    std::println(&quot;&quot;);
+}
+
+void show(const char* label, const std::vector&lt;double&gt;&amp; v) {
+    std::print(&quot;{}:&quot;, label);
+    for (double x : v) std::print(&quot; {}&quot;, x);
+    std::println(&quot;&quot;);
+}
+
+int main() {
+    std::vector&lt;int&gt; v;                      // empty
+    for (int i = 1; i &lt;= 5; ++i) v.push_back(i * i);    // append at the end
+
+    std::vector&lt;double&gt; zeros(4);            // 4 elements, value-initialised to 0.0
+    std::vector&lt;double&gt; ones(3, 1.0);        // 3 copies of 1.0
+    std::vector&lt;int&gt; primes{2, 3, 5, 7, 11}; // these elements
+
+    show(&quot;v&quot;, v);
+    std::println(&quot;size {}&quot;, v.size());
+    show(&quot;zeros&quot;, zeros);
+    show(&quot;ones&quot;, ones);
+    show(&quot;primes&quot;, primes);
+    std::println(&quot;front {}, back {}, v[2] = {}&quot;, v.front(), v.back(), v[2]);
+
+    v.pop_back();                            // remove the last element
+    v.insert(v.begin(), 0);                  // insert at the front (shifts everything)
+    v.erase(v.begin() + 2);                  // erase the element at index 2
+    show(&quot;v&quot;, v);
+
+    v.clear();
+    std::println(&quot;after clear: size {}, empty {}&quot;, v.size(), v.empty());
+}</textarea></div>
+<p>C++23 also lets <code>std::println("{}", v)</code> format a whole vector as <code>[1, 4, 9]</code> (<em>range formatting</em>). GCC supports it from version 15; this course compiles with GCC 14, so examples print elements with a loop.</p>
+<h3 id="size-and-capacity"><a class="anchor" href="#size-and-capacity">#</a>Size and capacity</h3>
+<p>A vector keeps a heap buffer that is usually larger than needed: <strong><code>size()</code></strong> is the number of elements, <strong><code>capacity()</code></strong> the number that fit before a new buffer is needed. When <code>push_back</code> finds the buffer full, the vector allocates a bigger one (GCC doubles it), <strong>moves</strong> every element across and frees the old buffer. Because the capacity grows geometrically, n <code>push_back</code>s cost O(n) in total: <strong>amortised constant time</strong> each.</p>
+<div class="memviz" data-title="push_back on a full vector: allocate, move, free"><script type="application/json">{"code": ["std::vector<int> v{10, 20};   // capacity 2", "v.push_back(30);"], "steps": [{"line": 1, "caption": "v owns a heap buffer with size 2 and capacity 2", "stack": [{"name": "main", "vars": [{"name": "v", "type": "std::vector<int>", "changed": true, "items": [{"label": "size", "v": "2"}, {"label": "cap", "v": "2"}, {"to": "#b1", "dangling": false, "label": "data", "ptr": true}]}]}], "heap": [{"name": "#b1", "type": "int[2]", "changed": true, "items": [{"v": "10"}, {"v": "20"}]}], "static": []}, {"line": 2, "caption": "push_back(30): no room. A new buffer of capacity 4 is allocated and the elements are moved", "stack": [{"name": "main", "vars": [{"name": "v", "type": "std::vector<int>", "items": [{"label": "size", "v": "2"}, {"label": "cap", "v": "2"}, {"to": "#b1", "dangling": false, "label": "data", "ptr": true}]}]}], "heap": [{"name": "#b1", "type": "int[2]", "items": [{"v": "10"}, {"v": "20"}]}, {"name": "#b2", "type": "int[4]", "changed": true, "items": [{"v": "10"}, {"v": "20"}, {"v": "?"}, {"v": "?"}]}], "static": []}, {"line": 2, "caption": "30 is constructed in place, the old buffer is freed, v points at the new one", "stack": [{"name": "main", "vars": [{"name": "v", "type": "std::vector<int>", "changed": true, "items": [{"label": "size", "v": "3"}, {"label": "cap", "v": "4"}, {"to": "#b2", "dangling": false, "label": "data", "ptr": true}]}]}], "heap": [{"name": "#b1", "type": "int[2]", "freed": true, "items": [{"v": "10"}, {"v": "20"}]}, {"name": "#b2", "type": "int[4]", "changed": true, "items": [{"v": "10"}, {"v": "20"}, {"v": "30"}, {"v": "?"}]}], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">last_cap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">capacity</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">last_cap</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"size {:3} -&gt; capacity {:3}"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">capacity</span><span class="p">());</span>
+</span><span class="ln"><span class="w">            </span><span class="n">last_cap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">capacity</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">w</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">w</span><span class="p">.</span><span class="n">reserve</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span><span class="w">                      </span><span class="c1">// allocate once, up front</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"after reserve(100): size {}, capacity {}"</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">w</span><span class="p">.</span><span class="n">capacity</span><span class="p">());</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v;
+    std::size_t last_cap = 0;
+    for (int i = 0; i &lt; 100; ++i) {
+        v.push_back(i);
+        if (v.capacity() != last_cap) {
+            std::println(&quot;size {:3} -&gt; capacity {:3}&quot;, v.size(), v.capacity());
+            last_cap = v.capacity();
+        }
+    }
+    std::vector&lt;int&gt; w;
+    w.reserve(100);                      // allocate once, up front
+    std::println(&quot;after reserve(100): size {}, capacity {}&quot;, w.size(), w.capacity());
+}</textarea></div>
+<p>If you know (roughly) how many elements are coming, call <strong><code>reserve(n)</code></strong> first: one allocation instead of about log₂ n, and no element moves. <code>resize(n)</code> is different: it changes the <em>size</em>, creating or destroying elements.</p>
+<h3 id="iterator-and-reference-invalidation"><a class="anchor" href="#iterator-and-reference-invalidation">#</a>Iterator and reference invalidation</h3>
+<p>Reallocation has a serious consequence: <strong>pointers, references and iterators to elements become invalid</strong> when the vector reallocates, because the elements have moved. Using one afterwards is undefined behaviour:</p>
+<div class="code runnable" data-lang="cpp" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">C++ · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">int</span><span class="o">&amp;</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span><span class="w">        </span><span class="c1">// a reference into v's buffer</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span><span class="w">           </span><span class="c1">// capacity was 3: reallocation, first now dangles</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3};
+    int&amp; first = v[0];        // a reference into v&#x27;s buffer
+    v.push_back(4);           // capacity was 3: reallocation, first now dangles
+    std::println(&quot;{}&quot;, first);
+}</textarea></div>
+<p>Rules to remember: <code>push_back</code>, <code>insert</code>, <code>emplace_back</code>, <code>resize</code> and <code>reserve</code> may invalidate everything if they reallocate; <code>erase</code> and <code>insert</code> invalidate everything at or after the position. Don't hold references into a vector across operations that change its size; hold <strong>indices</strong> instead.</p>
+<h3 id="checked-and-unchecked-access"><a class="anchor" href="#checked-and-unchecked-access">#</a>Checked and unchecked access</h3>
+<p><code>v[i]</code> doesn't check <code>i</code> (undefined behaviour when out of range; caught by AddressSanitizer). <code>v.at(i)</code> checks and throws <code>std::out_of_range</code>. Prefer loops and algorithms that can't go out of range; use <code>at</code> when an index comes from outside (input, a file) and might be wrong.</p>
+<div class="quiz" data-qid="04-strings-vectors-standard-library-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A vector has size 5 and capacity 8. You call <code>push_back</code> three times, then once more. How many reallocations happen (with GCC's doubling)?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="04-strings-vectors-standard-library-q2"><span class="opt-text">0</span></label><label class="opt" data-correct="1"><input type="radio" name="04-strings-vectors-standard-library-q2"><span class="opt-text">1, on the fourth <code>push_back</code></span></label><label class="opt" data-correct="0"><input type="radio" name="04-strings-vectors-standard-library-q2"><span class="opt-text">1, on the first <code>push_back</code></span></label><label class="opt" data-correct="0"><input type="radio" name="04-strings-vectors-standard-library-q2"><span class="opt-text">4, one per <code>push_back</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The first three fill the free capacity (size 8, capacity 8) without reallocating. The fourth finds the buffer full, allocates capacity 16 and moves the 8 elements. After that, the next 7 <code>push_back</code>s are again free.</p></div></div>
+<h3 id="two-dimensional-data"><a class="anchor" href="#two-dimensional-data">#</a>Two-dimensional data</h3>
+<p>A <code>std::vector&lt;std::vector&lt;double&gt;&gt;</code> works for a matrix, but each row is a separate heap allocation, scattered in memory. For numerical work, store the matrix in <strong>one</strong> vector and compute the index yourself (row-major: element (i, j) is at <code>i * cols + j</code>). That layout is contiguous, cache-friendly and what libraries expect:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">cols</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">(</span><span class="n">rows</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cols</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">rows</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">cols</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">j</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cols</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">j</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">rows</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">cols</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"{:5}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cols</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">j</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;print&gt;
+#include &lt;vector&gt;
+
+int main() {
+    const int rows = 3, cols = 4;
+    std::vector&lt;double&gt; a(rows * cols);
+    for (int i = 0; i &lt; rows; ++i)
+        for (int j = 0; j &lt; cols; ++j)
+            a[i * cols + j] = 10 * i + j;
+
+    for (int i = 0; i &lt; rows; ++i) {
+        for (int j = 0; j &lt; cols; ++j) std::print(&quot;{:5}&quot;, a[i * cols + j]);
+        std::println(&quot;&quot;);
+    }
+}</textarea></div>
+<p>Module 9 wraps this in a <code>Matrix</code> class with <code>operator()</code>, and Module 14 introduces <code>std::mdspan</code> (C++23), the standard multi-dimensional view.</p>
+<h2 id="4-4-stdarray"><a class="anchor" href="#4-4-stdarray">#</a>4.4 std::array</h2>
+<p>When the size is fixed at compile time, use <strong><code>std::array&lt;T, N&gt;</code></strong>: the elements live directly inside the object (on the stack for a local), with no heap allocation at all. It knows its size, can be copied and compared, and works with all algorithms, unlike a built-in C array <code>T a[N]</code>, which decays to a pointer when passed to a function.</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="w"> </span><span class="n">position</span><span class="p">{</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">&gt;</span><span class="w"> </span><span class="n">velocity</span><span class="p">{</span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">-1.0</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">dt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">position</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="n">position</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">velocity</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"position {} {} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">position</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">position</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"sizeof = {} bytes (3 doubles, no heap)"</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">position</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="mi">26</span><span class="o">&gt;</span><span class="w"> </span><span class="n">letter_count</span><span class="p">{};</span><span class="w">    </span><span class="c1">// 26 zeros</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="p">{</span><span class="s">"hello world"</span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span><span class="p">)</span><span class="w"> </span><span class="o">++</span><span class="n">letter_count</span><span class="p">[</span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"l appears {} times"</span><span class="p">,</span><span class="w"> </span><span class="n">letter_count</span><span class="p">[</span><span class="sc">'l'</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="p">]);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;array&gt;
+#include &lt;print&gt;
+
+int main() {
+    std::array&lt;double, 3&gt; position{1.0, 2.0, 3.0};
+    std::array&lt;double, 3&gt; velocity{0.5, 0.0, -1.0};
+    const double dt = 0.1;
+    for (std::size_t k = 0; k &lt; position.size(); ++k) position[k] += velocity[k] * dt;
+    std::println(&quot;position {} {} {}&quot;, position[0], position[1], position[2]);
+    std::println(&quot;sizeof = {} bytes (3 doubles, no heap)&quot;, sizeof(position));
+
+    std::array&lt;int, 26&gt; letter_count{};    // 26 zeros
+    for (char c : std::string_view{&quot;hello world&quot;}) {
+        if (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) ++letter_count[c - &#x27;a&#x27;];
+    }
+    std::println(&quot;l appears {} times&quot;, letter_count[&#x27;l&#x27; - &#x27;a&#x27;]);
+}</textarea></div>
+<h2 id="4-5-a-first-look-at-algorithms"><a class="anchor" href="#4-5-a-first-look-at-algorithms">#</a>4.5 A first look at algorithms</h2>
+<p><code>&lt;algorithm&gt;</code> and <code>&lt;numeric&gt;</code> provide over a hundred tested, optimised algorithms. The C++20 <strong>ranges</strong> versions in <code>std::ranges</code> take a whole container:</p>
+<div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;numeric&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">void</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"{:&lt;11}"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">" {}"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">};</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"sorted:"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">find</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">it</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">end</span><span class="p">())</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"found 7 at index {}"</span><span class="p">,</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">());</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"count of 3: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">count</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"sum:        {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">accumulate</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"max:        {}"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">max</span><span class="p">(</span><span class="n">v</span><span class="p">));</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">sorted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">is_sorted</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">has_even</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">any_of</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"is sorted: {}, any even: {}"</span><span class="p">,</span><span class="w"> </span><span class="n">sorted</span><span class="p">,</span><span class="w"> </span><span class="n">has_even</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">greater</span><span class="p">{});</span><span class="w">           </span><span class="c1">// descending</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"descending:"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">{</span><span class="s">"pear"</span><span class="p">,</span><span class="w"> </span><span class="s">"fig"</span><span class="p">,</span><span class="w"> </span><span class="s">"banana"</span><span class="p">,</span><span class="w"> </span><span class="s">"kiwi"</span><span class="p">};</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">words</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w">                   </span><span class="c1">// by length</span>
+</span><span class="ln"><span class="w">    </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"by length:  "</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">words</span><span class="p">)</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">" {}"</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">erase_if</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// C++20: remove all matching elements</span>
+</span><span class="ln"><span class="w">    </span><span class="n">show</span><span class="p">(</span><span class="s">"only &gt;= 5:"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+void show(const char* label, const std::vector&lt;int&gt;&amp; v) {
+    std::print(&quot;{:&lt;11}&quot;, label);
+    for (int x : v) std::print(&quot; {}&quot;, x);
+    std::println(&quot;&quot;);
+}
+
+int main() {
+    std::vector&lt;int&gt; v{5, 3, 9, 1, 7, 3, 8};
+
+    std::ranges::sort(v);
+    show(&quot;sorted:&quot;, v);
+
+    auto it = std::ranges::find(v, 7);
+    if (it != v.end()) std::println(&quot;found 7 at index {}&quot;, it - v.begin());
+
+    std::println(&quot;count of 3: {}&quot;, std::ranges::count(v, 3));
+    std::println(&quot;sum:        {}&quot;, std::accumulate(v.begin(), v.end(), 0));
+    std::println(&quot;max:        {}&quot;, std::ranges::max(v));
+
+    bool sorted = std::ranges::is_sorted(v);
+    bool has_even = std::ranges::any_of(v, [](int x) { return x % 2 == 0; });
+    std::println(&quot;is sorted: {}, any even: {}&quot;, sorted, has_even);
+
+    std::ranges::sort(v, std::greater{});           // descending
+    show(&quot;descending:&quot;, v);
+
+    std::vector&lt;std::string&gt; words{&quot;pear&quot;, &quot;fig&quot;, &quot;banana&quot;, &quot;kiwi&quot;};
+    std::ranges::sort(words, [](const std::string&amp; a, const std::string&amp; b) {
+        return a.size() &lt; b.size();                   // by length
+    });
+    std::print(&quot;by length:  &quot;);
+    for (const auto&amp; w : words) std::print(&quot; {}&quot;, w);
+    std::println(&quot;&quot;);
+
+    std::erase_if(v, [](int x) { return x &lt; 5; });   // C++20: remove all matching elements
+    show(&quot;only &gt;= 5:&quot;, v);
+}</textarea></div>
+<p>The expressions <code>[](int x) { return x % 2 == 0; }</code> are <strong>lambdas</strong>: small unnamed functions written right where they're needed. <code>[]</code> starts a lambda, <code>(int x)</code> is its parameter list, <code>{ … }</code> its body. Module 17 covers them fully; for now, use them to tell an algorithm <em>what</em> to test or <em>how</em> to compare.</p>
+<p><strong>Iterators</strong>: <code>v.begin()</code> refers to the first element and <code>v.end()</code> to <em>one past the last</em>. Algorithms report "not found" by returning <code>end()</code>. Module 15 explains iterators and the algorithm library in depth.</p>
+<div class="exercise" data-eid="04-strings-vectors-standard-library-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">String utilities</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write four functions on text:</p>
+<ul>
+<li><code>std::string to_upper(std::string_view s)</code>: a copy with <code>a</code>–<code>z</code> replaced by <code>A</code>–<code>Z</code> (other characters unchanged).</li>
+<li><code>std::string trim(std::string_view s)</code>: the text without leading and trailing spaces, tabs and newlines.</li>
+<li><code>bool is_palindrome(std::string_view s)</code>: true if <code>s</code> reads the same backwards, <strong>ignoring case and every non-letter</strong> ("A man, a plan, a canal: Panama!" is a palindrome).</li>
+<li><code>std::vector&lt;std::string&gt; split(std::string_view s, char sep)</code>: the pieces between separators, keeping empty pieces (<code>"a,,b"</code> → <code>{"a", "", "b"}</code>).</li>
+</ul></div><textarea class="ex-starter" hidden>#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+std::string to_upper(std::string_view s) {
+    return std::string(s);
+}
+
+std::string trim(std::string_view s) {
+    return std::string(s);
+}
+
+bool is_palindrome(std::string_view s) {
+    return false;
+}
+
+std::vector&lt;std::string&gt; split(std::string_view s, char sep) {
+    return {std::string(s)};
+}</textarea><textarea class="ex-tests" hidden>int main() {
+    check_eq(&quot;to_upper&quot;, to_upper(&quot;Hello, World 42!&quot;), std::string(&quot;HELLO, WORLD 42!&quot;));
+    check_eq(&quot;trim both ends&quot;, trim(&quot;  \t hi there \n&quot;), std::string(&quot;hi there&quot;));
+    check_eq(&quot;trim nothing to do&quot;, trim(&quot;x&quot;), std::string(&quot;x&quot;));
+    check_eq(&quot;trim all spaces&quot;, trim(&quot;   &quot;), std::string(&quot;&quot;));
+    check_eq(&quot;trim empty&quot;, trim(&quot;&quot;), std::string(&quot;&quot;));
+    check(&quot;palindrome: racecar&quot;, is_palindrome(&quot;racecar&quot;));
+    check(&quot;palindrome: Panama&quot;, is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;));
+    check(&quot;not a palindrome&quot;, !is_palindrome(&quot;palindrome&quot;));
+    check(&quot;empty is a palindrome&quot;, is_palindrome(&quot;&quot;));
+    check(&quot;punctuation only&quot;, is_palindrome(&quot;?!&quot;));
+    check_eq(&quot;split csv&quot;, split(&quot;a,b,c&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;a&quot;, &quot;b&quot;, &quot;c&quot;});
+    check_eq(&quot;split keeps empties&quot;, split(&quot;a,,b,&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;a&quot;, &quot;&quot;, &quot;b&quot;, &quot;&quot;});
+    check_eq(&quot;split without separator&quot;, split(&quot;abc&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;abc&quot;});
+    check_eq(&quot;split empty&quot;, split(&quot;&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;&quot;});
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 14 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_eq(&quot;to_upper&quot;, to_upper(&quot;Hello, World 42!&quot;), std::string(&quot;HELLO, WORLD 42!&quot;));</code></li><li><code>check_eq(&quot;trim both ends&quot;, trim(&quot;  \t hi there \n&quot;), std::string(&quot;hi there&quot;));</code></li><li><code>check_eq(&quot;trim nothing to do&quot;, trim(&quot;x&quot;), std::string(&quot;x&quot;));</code></li><li><code>check_eq(&quot;trim all spaces&quot;, trim(&quot;   &quot;), std::string(&quot;&quot;));</code></li><li><code>check_eq(&quot;trim empty&quot;, trim(&quot;&quot;), std::string(&quot;&quot;));</code></li><li><code>check(&quot;palindrome: racecar&quot;, is_palindrome(&quot;racecar&quot;));</code></li><li><code>check(&quot;palindrome: Panama&quot;, is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;));</code></li><li><code>check(&quot;not a palindrome&quot;, !is_palindrome(&quot;palindrome&quot;));</code></li><li><code>check(&quot;empty is a palindrome&quot;, is_palindrome(&quot;&quot;));</code></li><li><code>check(&quot;punctuation only&quot;, is_palindrome(&quot;?!&quot;));</code></li><li><code>check_eq(&quot;split csv&quot;, split(&quot;a,b,c&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;a&quot;, &quot;b&quot;, &quot;c&quot;});</code></li><li><code>check_eq(&quot;split keeps empties&quot;, split(&quot;a,,b,&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;a&quot;, &quot;&quot;, &quot;b&quot;, &quot;&quot;});</code></li><li><code>check_eq(&quot;split without separator&quot;, split(&quot;abc&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;abc&quot;});</code></li><li><code>check_eq(&quot;split empty&quot;, split(&quot;&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;&quot;});</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"to_upper"</span><span class="p">,</span><span class="w"> </span><span class="n">to_upper</span><span class="p">(</span><span class="s">"Hello, World 42!"</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">"HELLO, WORLD 42!"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"trim both ends"</span><span class="p">,</span><span class="w"> </span><span class="n">trim</span><span class="p">(</span><span class="s">"  </span><span class="se">\t</span><span class="s"> hi there </span><span class="se">\n</span><span class="s">"</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">"hi there"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"trim nothing to do"</span><span class="p">,</span><span class="w"> </span><span class="n">trim</span><span class="p">(</span><span class="s">"x"</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">"x"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"trim all spaces"</span><span class="p">,</span><span class="w"> </span><span class="n">trim</span><span class="p">(</span><span class="s">"   "</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">""</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"trim empty"</span><span class="p">,</span><span class="w"> </span><span class="n">trim</span><span class="p">(</span><span class="s">""</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="s">""</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"palindrome: racecar"</span><span class="p">,</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"racecar"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"palindrome: Panama"</span><span class="p">,</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"A man, a plan, a canal: Panama!"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"not a palindrome"</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"palindrome"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"empty is a palindrome"</span><span class="p">,</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">""</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check</span><span class="p">(</span><span class="s">"punctuation only"</span><span class="p">,</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"?!"</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"split csv"</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="s">"a,b,c"</span><span class="p">,</span><span class="w"> </span><span class="sc">','</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">{</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"split keeps empties"</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="s">"a,,b,"</span><span class="p">,</span><span class="w"> </span><span class="sc">','</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">{</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"split without separator"</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="sc">','</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">{</span><span class="s">"abc"</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"split empty"</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="sc">','</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">{</span><span class="s">""</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    check_eq(&quot;to_upper&quot;, to_upper(&quot;Hello, World 42!&quot;), std::string(&quot;HELLO, WORLD 42!&quot;));
+    check_eq(&quot;trim both ends&quot;, trim(&quot;  \t hi there \n&quot;), std::string(&quot;hi there&quot;));
+    check_eq(&quot;trim nothing to do&quot;, trim(&quot;x&quot;), std::string(&quot;x&quot;));
+    check_eq(&quot;trim all spaces&quot;, trim(&quot;   &quot;), std::string(&quot;&quot;));
+    check_eq(&quot;trim empty&quot;, trim(&quot;&quot;), std::string(&quot;&quot;));
+    check(&quot;palindrome: racecar&quot;, is_palindrome(&quot;racecar&quot;));
+    check(&quot;palindrome: Panama&quot;, is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;));
+    check(&quot;not a palindrome&quot;, !is_palindrome(&quot;palindrome&quot;));
+    check(&quot;empty is a palindrome&quot;, is_palindrome(&quot;&quot;));
+    check(&quot;punctuation only&quot;, is_palindrome(&quot;?!&quot;));
+    check_eq(&quot;split csv&quot;, split(&quot;a,b,c&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;a&quot;, &quot;b&quot;, &quot;c&quot;});
+    check_eq(&quot;split keeps empties&quot;, split(&quot;a,,b,&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;a&quot;, &quot;&quot;, &quot;b&quot;, &quot;&quot;});
+    check_eq(&quot;split without separator&quot;, split(&quot;abc&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;abc&quot;});
+    check_eq(&quot;split empty&quot;, split(&quot;&quot;, &#x27;,&#x27;), std::vector&lt;std::string&gt;{&quot;&quot;});
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">to_upper</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">out</span><span class="p">(</span><span class="n">s</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span><span class="p">)</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="sc">'A'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">trim</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">space</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">" </span><span class="se">\t\n\r</span><span class="s">"</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">find_first_not_of</span><span class="p">(</span><span class="n">space</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="o">::</span><span class="n">npos</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">""</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">find_last_not_of</span><span class="p">(</span><span class="n">space</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">is_palindrome</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">letters</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span><span class="p">)</span><span class="w"> </span><span class="n">letters</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">)</span><span class="w"> </span><span class="n">letters</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="sc">'a'</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">letters</span><span class="p">.</span><span class="n">size</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">letters</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">letters</span><span class="p">[</span><span class="n">j</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">])</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">i</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="o">--</span><span class="n">j</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">sep</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">parts</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">auto</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="n">sep</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pos</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="o">::</span><span class="n">npos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">parts</span><span class="p">.</span><span class="n">emplace_back</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">start</span><span class="p">));</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">parts</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">parts</span><span class="p">.</span><span class="n">emplace_back</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">substr</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">));</span>
+</span><span class="ln"><span class="w">        </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+std::string to_upper(std::string_view s) {
+    std::string out(s);
+    for (char&amp; c : out) {
+        if (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) c = static_cast&lt;char&gt;(c - &#x27;a&#x27; + &#x27;A&#x27;);
+    }
+    return out;
+}
+
+std::string trim(std::string_view s) {
+    constexpr std::string_view space = &quot; \t\n\r&quot;;
+    auto first = s.find_first_not_of(space);
+    if (first == std::string_view::npos) return &quot;&quot;;
+    auto last = s.find_last_not_of(space);
+    return std::string(s.substr(first, last - first + 1));
+}
+
+bool is_palindrome(std::string_view s) {
+    std::string letters;
+    for (char c : s) {
+        if (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) letters += c;
+        else if (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) letters += static_cast&lt;char&gt;(c - &#x27;A&#x27; + &#x27;a&#x27;);
+    }
+    std::size_t i = 0, j = letters.size();
+    while (i + 1 &lt; j) {
+        if (letters[i] != letters[j - 1]) return false;
+        ++i;
+        --j;
+    }
+    return true;
+}
+
+std::vector&lt;std::string&gt; split(std::string_view s, char sep) {
+    std::vector&lt;std::string&gt; parts;
+    std::size_t start = 0;
+    while (true) {
+        auto pos = s.find(sep, start);
+        if (pos == std::string_view::npos) {
+            parts.emplace_back(s.substr(start));
+            return parts;
+        }
+        parts.emplace_back(s.substr(start, pos - start));
+        start = pos + 1;
+    }
+}</textarea></div><p><strong>Line by line.</strong> <code>to_upper</code> copies the view into a <code>std::string</code> and modifies the copy through <code>char&amp; c</code>. ASCII letters are contiguous, so <code>c - 'a' + 'A'</code> maps lower to upper case (<code>std::toupper</code> from <code>&lt;cctype&gt;</code> does the same but needs its argument cast to <code>unsigned char</code> to be safe). <code>trim</code> uses <code>find_first_not_of</code> / <code>find_last_not_of</code>, which search for any character <em>not</em> in a set; an all-space string returns <code>npos</code> and must be handled first. <code>is_palindrome</code> first builds a normalised string of lower-case letters, then compares from both ends towards the middle; <code>i + 1 &lt; j</code> avoids an unsigned underflow when the string is empty. <code>split</code> finds each separator from <code>start</code>, adds the piece before it, and continues after it; the last piece (after the final separator, possibly empty) is added when no more separators are found. <code>emplace_back</code> constructs the <code>std::string</code> directly inside the vector.</p></div></details></div>
+<div class="exercise" data-eid="04-strings-vectors-standard-library-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Vector statistics</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write:</p>
+<ul>
+<li><code>double median(std::vector&lt;double&gt; v)</code>: the median (the middle value after sorting, or the mean of the two middle values for an even size). Take the vector <strong>by value</strong>, since you need to sort a copy. Return <code>0.0</code> for an empty vector.</li>
+<li><code>std::vector&lt;int&gt; unique_sorted(const std::vector&lt;int&gt;&amp; v)</code>: the distinct values of <code>v</code> in increasing order.</li>
+<li><code>std::vector&lt;double&gt; moving_average(const std::vector&lt;double&gt;&amp; v, int window)</code>: element k is the mean of <code>v[k] … v[k + window − 1]</code>; the result has <code>v.size() − window + 1</code> elements (empty if <code>window</code> is larger than the size or less than 1).</li>
+</ul></div><textarea class="ex-starter" hidden>#include &lt;vector&gt;
+
+double median(std::vector&lt;double&gt; v) {
+    return v.empty() ? 0.0 : v[v.size() / 2];
+}
+
+std::vector&lt;int&gt; unique_sorted(const std::vector&lt;int&gt;&amp; v) {
+    return v;
+}
+
+std::vector&lt;double&gt; moving_average(const std::vector&lt;double&gt;&amp; v, int window) {
+    return {};
+}</textarea><textarea class="ex-tests" hidden>int main() {
+    check_close(&quot;median odd&quot;, median({3.0, 1.0, 2.0}), 2.0, 0.0);
+    check_close(&quot;median even&quot;, median({4.0, 1.0, 3.0, 2.0}), 2.5, 0.0);
+    check_close(&quot;median single&quot;, median({7.0}), 7.0, 0.0);
+    check_close(&quot;median empty&quot;, median({}), 0.0, 0.0);
+    check_eq(&quot;unique_sorted&quot;, unique_sorted({3, 1, 3, 2, 1, 3}), std::vector&lt;int&gt;{1, 2, 3});
+    check_eq(&quot;unique_sorted empty&quot;, unique_sorted({}), std::vector&lt;int&gt;{});
+    check_eq(&quot;unique_sorted negatives&quot;, unique_sorted({0, -5, 0, -5}), std::vector&lt;int&gt;{-5, 0});
+    check_close(&quot;moving average&quot;, moving_average({1, 2, 3, 4, 5}, 2), std::vector&lt;double&gt;{1.5, 2.5, 3.5, 4.5}, 1e-12);
+    check_close(&quot;window = size&quot;, moving_average({2, 4, 6}, 3), std::vector&lt;double&gt;{4.0}, 1e-12);
+    check_eq(&quot;window too large&quot;, moving_average({1, 2}, 3).size(), std::size_t{0});
+    check_eq(&quot;window zero&quot;, moving_average({1, 2}, 0).size(), std::size_t{0});
+    return check_done();
+}</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 11 checks your code must pass</summary><div class="answer-body"><ul><li><code>check_close(&quot;median odd&quot;, median({3.0, 1.0, 2.0}), 2.0, 0.0);</code></li><li><code>check_close(&quot;median even&quot;, median({4.0, 1.0, 3.0, 2.0}), 2.5, 0.0);</code></li><li><code>check_close(&quot;median single&quot;, median({7.0}), 7.0, 0.0);</code></li><li><code>check_close(&quot;median empty&quot;, median({}), 0.0, 0.0);</code></li><li><code>check_eq(&quot;unique_sorted&quot;, unique_sorted({3, 1, 3, 2, 1, 3}), std::vector&lt;int&gt;{1, 2, 3});</code></li><li><code>check_eq(&quot;unique_sorted empty&quot;, unique_sorted({}), std::vector&lt;int&gt;{});</code></li><li><code>check_eq(&quot;unique_sorted negatives&quot;, unique_sorted({0, -5, 0, -5}), std::vector&lt;int&gt;{-5, 0});</code></li><li><code>check_close(&quot;moving average&quot;, moving_average({1, 2, 3, 4, 5}, 2), std::vector&lt;double&gt;{1.5, 2.5, 3.5, 4.5}, 1e-12);</code></li><li><code>check_close(&quot;window = size&quot;, moving_average({2, 4, 6}, 3), std::vector&lt;double&gt;{4.0}, 1e-12);</code></li><li><code>check_eq(&quot;window too large&quot;, moving_average({1, 2}, 3).size(), std::size_t{0});</code></li><li><code>check_eq(&quot;window zero&quot;, moving_average({1, 2}, 0).size(), std::size_t{0});</code></li></ul><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"median odd"</span><span class="p">,</span><span class="w"> </span><span class="n">median</span><span class="p">({</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">}),</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"median even"</span><span class="p">,</span><span class="w"> </span><span class="n">median</span><span class="p">({</span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">}),</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"median single"</span><span class="p">,</span><span class="w"> </span><span class="n">median</span><span class="p">({</span><span class="mf">7.0</span><span class="p">}),</span><span class="w"> </span><span class="mf">7.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"median empty"</span><span class="p">,</span><span class="w"> </span><span class="n">median</span><span class="p">({}),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"unique_sorted"</span><span class="p">,</span><span class="w"> </span><span class="n">unique_sorted</span><span class="p">({</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">}),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"unique_sorted empty"</span><span class="p">,</span><span class="w"> </span><span class="n">unique_sorted</span><span class="p">({}),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">{});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"unique_sorted negatives"</span><span class="p">,</span><span class="w"> </span><span class="n">unique_sorted</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">-5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">-5</span><span class="p">}),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">{</span><span class="mi">-5</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"moving average"</span><span class="p">,</span><span class="w"> </span><span class="n">moving_average</span><span class="p">({</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">},</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">{</span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">3.5</span><span class="p">,</span><span class="w"> </span><span class="mf">4.5</span><span class="p">},</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_close</span><span class="p">(</span><span class="s">"window = size"</span><span class="p">,</span><span class="w"> </span><span class="n">moving_average</span><span class="p">({</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">},</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">{</span><span class="mf">4.0</span><span class="p">},</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"window too large"</span><span class="p">,</span><span class="w"> </span><span class="n">moving_average</span><span class="p">({</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">},</span><span class="w"> </span><span class="mi">3</span><span class="p">).</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">0</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">check_eq</span><span class="p">(</span><span class="s">"window zero"</span><span class="p">,</span><span class="w"> </span><span class="n">moving_average</span><span class="p">({</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">},</span><span class="w"> </span><span class="mi">0</span><span class="p">).</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="p">{</span><span class="mi">0</span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">check_done</span><span class="p">();</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>int main() {
+    check_close(&quot;median odd&quot;, median({3.0, 1.0, 2.0}), 2.0, 0.0);
+    check_close(&quot;median even&quot;, median({4.0, 1.0, 3.0, 2.0}), 2.5, 0.0);
+    check_close(&quot;median single&quot;, median({7.0}), 7.0, 0.0);
+    check_close(&quot;median empty&quot;, median({}), 0.0, 0.0);
+    check_eq(&quot;unique_sorted&quot;, unique_sorted({3, 1, 3, 2, 1, 3}), std::vector&lt;int&gt;{1, 2, 3});
+    check_eq(&quot;unique_sorted empty&quot;, unique_sorted({}), std::vector&lt;int&gt;{});
+    check_eq(&quot;unique_sorted negatives&quot;, unique_sorted({0, -5, 0, -5}), std::vector&lt;int&gt;{-5, 0});
+    check_close(&quot;moving average&quot;, moving_average({1, 2, 3, 4, 5}, 2), std::vector&lt;double&gt;{1.5, 2.5, 3.5, 4.5}, 1e-12);
+    check_close(&quot;window = size&quot;, moving_average({2, 4, 6}, 3), std::vector&lt;double&gt;{4.0}, 1e-12);
+    check_eq(&quot;window too large&quot;, moving_average({1, 2}, 3).size(), std::size_t{0});
+    check_eq(&quot;window zero&quot;, moving_average({1, 2}, 0).size(), std::size_t{0});
+    return check_done();
+}</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="cpp" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">C++ · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">double</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">();</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mf">0.5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">]);</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">unique_sorted</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">out</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">dup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">unique</span><span class="p">(</span><span class="n">out</span><span class="p">);</span><span class="w">      </span><span class="c1">// moves duplicates to the end, returns that tail</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="n">dup</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">dup</span><span class="p">.</span><span class="n">end</span><span class="p">());</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">moving_average</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">window</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">window</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">()))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="n">reserve</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">window</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">window</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">k</span><span class="p">];</span>
+</span><span class="ln"><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">window</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">window</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="n">k</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">window</span><span class="p">];</span><span class="w">             </span><span class="c1">// slide: add the new element, drop the old one</span>
+</span><span class="ln"><span class="w">        </span><span class="n">out</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">window</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">out</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+double median(std::vector&lt;double&gt; v) {
+    if (v.empty()) return 0.0;
+    std::ranges::sort(v);
+    std::size_t n = v.size();
+    return n % 2 == 1 ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
+}
+
+std::vector&lt;int&gt; unique_sorted(const std::vector&lt;int&gt;&amp; v) {
+    std::vector&lt;int&gt; out = v;
+    std::ranges::sort(out);
+    auto dup = std::ranges::unique(out);      // moves duplicates to the end, returns that tail
+    out.erase(dup.begin(), dup.end());
+    return out;
+}
+
+std::vector&lt;double&gt; moving_average(const std::vector&lt;double&gt;&amp; v, int window) {
+    std::vector&lt;double&gt; out;
+    if (window &lt; 1 || window &gt; static_cast&lt;int&gt;(v.size())) return out;
+    out.reserve(v.size() - window + 1);
+    double sum = 0.0;
+    for (int k = 0; k &lt; window; ++k) sum += v[k];
+    out.push_back(sum / window);
+    for (std::size_t k = window; k &lt; v.size(); ++k) {
+        sum += v[k] - v[k - window];             // slide: add the new element, drop the old one
+        out.push_back(sum / window);
+    }
+    return out;
+}</textarea></div><p><strong>Line by line.</strong> <code>median</code> receives its own copy, so sorting it doesn't disturb the caller's data; with an odd size the middle element is at <code>n / 2</code>. <code>std::ranges::unique</code> doesn't shrink the vector (an algorithm can't change a container's size); it moves the unique values to the front and returns the leftover tail, which <code>erase</code> then removes. This <em>erase-unique</em> idiom is very common. The moving average keeps a <strong>running sum</strong>: instead of re-adding <code>window</code> elements for every output (O(n·w) work), it adds the entering element and subtracts the leaving one (O(n)). <code>reserve</code> allocates the result once. The window checks come first, so the loops never read out of bounds.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does <code>std::vector::push_back</code> grow the capacity by a <em>factor</em> (×2 in GCC, ×1.5 in MSVC) rather than by a fixed amount such as 16 elements? What would the total cost of n appends be with the fixed increment?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>With a fixed increment k, a reallocation happens every k appends and copies all current elements, so the total work is k + 2k + 3k + … ≈ n²/(2k): <strong>quadratic</strong>. With geometric growth by a factor g, the copies form a geometric series n + n/g + n/g² + … ≤ n·g/(g−1), so the total is O(n) and each append is amortised O(1). Factors below 2 (such as 1.5) waste less memory and let a later allocation reuse the space freed by earlier, smaller buffers.</p></div></details>
+<p><strong>2.</strong> A function returns <code>const std::string&amp;</code> to one of its local variables, and the caller prints it. Sometimes this prints correctly. Why is it still wrong, and why might it "work"?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>The local <code>std::string</code> is destroyed when the function returns, so the reference dangles, and using it is undefined behaviour. It may appear to work because the memory hasn't been reused yet (especially for a short string stored in the stack frame by the small-string optimisation), but any later call can overwrite it, and the optimiser may assume it never happens. GCC warns (<code>-Wreturn-local-addr</code>), and AddressSanitizer reports <code>stack-use-after-return</code> (with the corresponding option) or <code>heap-use-after-free</code>. Return <code>std::string</code> by value: it is moved or constructed directly in the caller.</p></div></details>
+<p><strong>3.</strong> When would you choose <code>std::array</code> over <code>std::vector</code>, and when not?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p><code>std::array&lt;T, N&gt;</code> when N is a small compile-time constant: 3-D vectors, fixed lookup tables, a 26-letter histogram, the four corners of a cell. It needs no allocation, its size is part of the type (so the compiler can unroll loops and check sizes), and it can be <code>constexpr</code>. Use <code>std::vector</code> when the size is known only at run time or changes, or when the data is large: a big <code>std::array</code> local variable can overflow the stack (typically 8 MB), and moving a <code>std::array</code> copies every element, whereas moving a vector just transfers a pointer.</p></div></details>
+<h2 id="module-project-a-text-statistics-tool"><a class="anchor" href="#module-project-a-text-statistics-tool">#</a>Module project: a text-statistics tool</h2>
+<p><strong>Goal.</strong> Read text from standard input until the end and report:</p>
+<ul>
+<li>the number of lines, words and characters (like the Unix <code>wc</code>);</li>
+<li>the longest word and the average word length, where a <em>word</em> is a maximal run of letters (so "don't" is two words: "don" and "t"; keep it simple);</li>
+<li>a histogram of word lengths 1–12+, drawn with <code>#</code> characters scaled so the longest bar has 40 marks;</li>
+<li>the five most frequent letters (case-insensitive) with their percentages.</li>
+</ul>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="cpp" data-mode="" data-flags=""><div class="code-head"><span class="code-label">C++</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;array&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;print&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string_view&gt;</span>
+</span><span class="ln"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">bool</span><span class="w"> </span><span class="nf">is_letter</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln"><span class="kt">char</span><span class="w"> </span><span class="nf">lower</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="sc">'a'</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">c</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c1">// Split one line into words made of letters only.</span>
+</span><span class="ln"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words_in</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">words</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">is_letter</span><span class="p">(</span><span class="n">c</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">current</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">current</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="n">words</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">current</span><span class="p">);</span>
+</span><span class="ln"><span class="w">            </span><span class="n">current</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">current</span><span class="p">.</span><span class="n">empty</span><span class="p">())</span><span class="w"> </span><span class="n">words</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">current</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">words</span><span class="p">;</span>
+</span><span class="ln"><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">    </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">max_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">;</span><span class="w">                          </span><span class="c1">// lengths &gt;= 12 share the last bin</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">max_len</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="w"> </span><span class="n">length_hist</span><span class="p">{};</span><span class="w">         </span><span class="c1">// index = word length (0 unused)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="mi">26</span><span class="o">&gt;</span><span class="w"> </span><span class="n">letters</span><span class="p">{};</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">chars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">word_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">letter_total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">total_len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">longest</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="o">++</span><span class="n">lines</span><span class="p">;</span>
+</span><span class="ln"><span class="w">        </span><span class="n">chars</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="n">size</span><span class="p">())</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">    </span><span class="c1">// +1 for the newline getline removed</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">words_in</span><span class="p">(</span><span class="n">line</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">            </span><span class="o">++</span><span class="n">word_count</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="n">total_len</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+</span><span class="ln"><span class="w">            </span><span class="o">++</span><span class="n">length_hist</span><span class="p">[</span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="n">max_len</span><span class="p">)];</span>
+</span><span class="ln"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">longest</span><span class="p">.</span><span class="n">size</span><span class="p">())</span><span class="w"> </span><span class="n">longest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">w</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">w</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">                </span><span class="o">++</span><span class="n">letters</span><span class="p">[</span><span class="n">lower</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="sc">'a'</span><span class="p">];</span>
+</span><span class="ln"><span class="w">                </span><span class="o">++</span><span class="n">letter_total</span><span class="p">;</span>
+</span><span class="ln"><span class="w">            </span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{} lines, {} words, {} characters"</span><span class="p">,</span><span class="w"> </span><span class="n">lines</span><span class="p">,</span><span class="w"> </span><span class="n">word_count</span><span class="p">,</span><span class="w"> </span><span class="n">chars</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">word_count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"longest word: '{}' ({} letters), average length {:.2f}"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                 </span><span class="n">longest</span><span class="p">,</span><span class="w"> </span><span class="n">longest</span><span class="p">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">total_len</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">word_count</span><span class="p">);</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">word lengths:"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="n">biggest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">max</span><span class="p">(</span><span class="n">length_hist</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">max_len</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">long</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length_hist</span><span class="p">[</span><span class="n">len</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">bar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">40</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">biggest</span><span class="p">);</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"{:&gt;3}{} {:&gt;5} {}"</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">max_len</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"+"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">(</span><span class="n">bar</span><span class="p">,</span><span class="w"> </span><span class="sc">'#'</span><span class="p">));</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">order</span><span class="p">(</span><span class="mi">26</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">26</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="n">order</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">stable_sort</span><span class="p">(</span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">](</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">letters</span><span class="p">[</span><span class="n">a</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">letters</span><span class="p">[</span><span class="n">b</span><span class="p">];</span><span class="w"> </span><span class="p">});</span>
+</span><span class="ln"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">most frequent letters:"</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="ln"><span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">order</span><span class="p">[</span><span class="n">k</span><span class="p">];</span>
+</span><span class="ln"><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">println</span><span class="p">(</span><span class="s">"  {}  {:5.2f} %"</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="sc">'a'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">idx</span><span class="p">),</span><span class="w"> </span><span class="mf">100.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">letters</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">letter_total</span><span class="p">);</span>
+</span><span class="ln"><span class="w">    </span><span class="p">}</span>
+</span><span class="ln"><span class="p">}</span>
+</span></code></pre><textarea class="raw" hidden>#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;print&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+bool is_letter(char c) { return (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) || (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;); }
+char lower(char c) { return (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) ? static_cast&lt;char&gt;(c - &#x27;A&#x27; + &#x27;a&#x27;) : c; }
+
+// Split one line into words made of letters only.
+std::vector&lt;std::string&gt; words_in(std::string_view line) {
+    std::vector&lt;std::string&gt; words;
+    std::string current;
+    for (char c : line) {
+        if (is_letter(c)) {
+            current += c;
+        } else if (!current.empty()) {
+            words.push_back(current);
+            current.clear();
+        }
+    }
+    if (!current.empty()) words.push_back(current);
+    return words;
+}
+
+int main() {
+    constexpr int max_len = 12;                          // lengths &gt;= 12 share the last bin
+    std::array&lt;long, max_len + 1&gt; length_hist{};         // index = word length (0 unused)
+    std::array&lt;long, 26&gt; letters{};
+    long lines = 0, chars = 0, word_count = 0, letter_total = 0, total_len = 0;
+    std::string longest, line;
+
+    while (std::getline(std::cin, line)) {
+        ++lines;
+        chars += static_cast&lt;long&gt;(line.size()) + 1;    // +1 for the newline getline removed
+        for (const auto&amp; w : words_in(line)) {
+            ++word_count;
+            total_len += static_cast&lt;long&gt;(w.size());
+            ++length_hist[std::min&lt;std::size_t&gt;(w.size(), max_len)];
+            if (w.size() &gt; longest.size()) longest = w;
+            for (char c : w) {
+                ++letters[lower(c) - &#x27;a&#x27;];
+                ++letter_total;
+            }
+        }
+    }
+
+    std::println(&quot;{} lines, {} words, {} characters&quot;, lines, word_count, chars);
+    if (word_count == 0) return 0;
+    std::println(&quot;longest word: &#x27;{}&#x27; ({} letters), average length {:.2f}&quot;,
+                 longest, longest.size(), static_cast&lt;double&gt;(total_len) / word_count);
+
+    std::println(&quot;\nword lengths:&quot;);
+    long biggest = std::ranges::max(length_hist);
+    for (int len = 1; len &lt;= max_len; ++len) {
+        long n = length_hist[len];
+        int bar = static_cast&lt;int&gt;(40 * n / biggest);
+        std::println(&quot;{:&gt;3}{} {:&gt;5} {}&quot;, len, len == max_len ? &quot;+&quot; : &quot; &quot;, n, std::string(bar, &#x27;#&#x27;));
+    }
+
+    std::vector&lt;int&gt; order(26);
+    for (int k = 0; k &lt; 26; ++k) order[k] = k;
+    std::ranges::stable_sort(order, [&amp;](int a, int b) { return letters[a] &gt; letters[b]; });
+    std::println(&quot;\nmost frequent letters:&quot;);
+    for (int k = 0; k &lt; 5; ++k) {
+        int idx = order[k];
+        std::println(&quot;  {}  {:5.2f} %&quot;, static_cast&lt;char&gt;(&#x27;a&#x27; + idx), 100.0 * letters[idx] / letter_total);
+    }
+}</textarea><textarea class="stdin-default" hidden>It was the best of times, it was the worst of times, it was the age of wisdom,
+it was the age of foolishness, it was the epoch of belief, it was the epoch of
+incredulity, it was the season of Light, it was the season of Darkness, it was
+the spring of hope, it was the winter of despair, we had everything before us,
+we had nothing before us, we were all going direct to Heaven, we were all going
+direct the other way - in short, the period was so far like the present period,
+that some of its noisiest authorities insisted on its being received, for good
+or for evil, in the superlative degree of comparison only.
+</textarea></div>
+<p><strong>Reading.</strong> <code>std::getline</code> reads one line at a time (without its newline) until the input ends, so the counts work for any amount of text. <code>words_in</code> scans characters, collecting letters into <code>current</code> and finishing a word at each non-letter. The words are returned in a vector and iterated with <code>const auto&amp;</code>, which avoids copying each string.</p>
+<p><strong>Fixed-size tables.</strong> Both histograms have sizes known at compile time, so they are <code>std::array</code>s initialised to zero with <code>{}</code>. Letters map to indices with <code>lower(c) - 'a'</code>. Long words go into the last bin with <code>std::min&lt;std::size_t&gt;(w.size(), max_len)</code>; the explicit template argument makes both operands <code>size_t</code>.</p>
+<p><strong>Scaling the bars.</strong> Integer arithmetic <code>40 * n / biggest</code> multiplies first, so small counts are not truncated to zero before scaling; the result is between 0 and 40. <code>std::string(bar, '#')</code> builds the bar.</p>
+<p><strong>Ranking letters.</strong> Rather than sorting the counts (which would lose which letter each belongs to), the program sorts a vector of indices 0–25 with a lambda that compares the counts they refer to. <code>[&amp;]</code> lets the lambda read the <code>letters</code> array by reference. <code>stable_sort</code> keeps alphabetical order among equal counts, so the output is deterministic. With this passage (the opening of <em>A Tale of Two Cities</em>, 119 words), the top letters are e, t, o, i and s.</p>
+<p><strong>Extensions.</strong> Count each distinct word with <code>std::map&lt;std::string, int&gt;</code> (Module 14) and list the ten most common; ignore a list of stop words ("the", "of", "a"); support UTF-8 text properly (Module 18); compare English, French and German texts by their letter frequencies.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="04-strings-vectors-standard-library">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="03-control-flow-and-functions.html">← 03. Control Flow and Functions</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
