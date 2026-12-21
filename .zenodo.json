@@ -1,0 +1,24 @@
+{
+  "title": "C++ Mastery: modern C++ from first principles to expert practice",
+  "upload_type": "lesson",
+  "description": "An interactive course in modern C++ (C++23, with C++26 previews), from a first program to concurrency, performance engineering and large capstone projects. Every example compiles and runs in the browser with GCC 14, every concept has a quiz and an auto-graded coding exercise, and every module ends with a substantial project with a line-by-line solution.",
+  "creators": [
+    {
+      "name": "Shukla, Gokaran",
+      "orcid": "0000-0001-9332-3332",
+    }
+  ],
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Gokaran-Shukla/cpp-course",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://gokaran-shukla.github.io/cpp-course/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "C++ Mastery: modern C++ from first principles to expert practice"
+abstract: "An interactive course in modern C++ (C++23, with C++26 previews), from a first program to concurrency, performance engineering and large capstone projects. Every example compiles and runs in the browser with GCC 14, every concept has a quiz and an auto-graded coding exercise, and every module ends with a substantial project with a line-by-line solution."
+authors:
+  - family-names: Shukla
+    given-names: Gokaran
+    orcid: "https://orcid.org/0000-0001-9332-3332"
+repository-code: "https://github.com/Gokaran-Shukla/cpp-course"
+url: "https://gokaran-shukla.github.io/cpp-course/"
+license:
+  - CC-BY-4.0
+  - MIT
