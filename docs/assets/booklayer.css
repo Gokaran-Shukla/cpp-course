@@ -37,3 +37,5 @@
 .bl-second-note { font-size: 13px; color: var(--muted); margin: -.4em 0 1em; }
 body.bl-first .bl-second > *:not(h2):not(.bl-second-note) { display: none; }
 body.bl-first .bl-second.open > * { display: revert; }
+.content { overflow-x: clip; }
+.content :not(pre) > code { overflow-wrap: anywhere; }
