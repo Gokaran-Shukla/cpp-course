@@ -1,0 +1,456 @@
+@ 01
+plain: A C++ program is text that a compiler turns into machine code. This module takes you from the first program to several files, shows what the compiler and the linker do, and teaches you to read their complaints.
+can: write, compile and run a program
+can: tell a compile error, a link error and a run-time error apart
+can: read input and check that it was valid
+words: declaration, definition, header, linker, undefined behaviour, sanitizer
+second: 1.8
+all: Run something small first. Types are checked before the program runs, and that is a help, not a burden.
+ppp | teaches programming itself: naming, testing and finding errors, with patience.
+primer | starts with a bookstore problem and grows it through the book.
+tour | explains the same in ten pages for people who know another language.
+tcpl | tells why C++ looks as it does.
+differ: *Primer* and *Programming* are for beginners, the *Tour* isn't. The older books print with `<<`; this course uses `std::println` from C++23 and shows both.
+@ 02
+plain: Every value has a type, and the type decides its size, its range and its precision. C++ gives you many ways to start a variable. One habit, braces, avoids most of the traps.
+can: choose a fitting number type
+can: initialise variables safely
+can: predict what a conversion does to a value
+words: const, constexpr, auto, enumeration, undefined behaviour
+second: 2.3, 2.9
+all: Always initialise. Prefer braces, because they refuse to lose information. Make everything `const` that doesn't change.
+primer | is thorough on conversions, with a table for each case.
+emc | explains where braces and `auto` surprise you together.
+effcpp | gives the reasons for `const` in one famous item.
+tcpl | lists every type with its guaranteed limits.
+nr | shows what rounding does to a real calculation.
+differ: *Meyers* discusses braces against parentheses at length and takes no side. The *Core Guidelines* choose braces. So does this course, except when a container's size is meant.
+@ 03
+plain: Programs decide, repeat and call functions. A function receives arguments, does one job and returns a result. Small functions with good names are the best comments.
+can: write loops without off-by-one errors
+can: choose how to pass an argument
+can: write and trace a recursive function
+words: overloading, stack, lifetime, const
+second: 3.7
+all: Pass small things by value, large ones by `const&`, and return results by value.
+ppp | builds a calculator and shows how a design improves by using it.
+primer | explains matching of overloaded functions exactly.
+ccs | asks for short functions with one responsibility and little nesting.
+guide | gives a table for passing parameters that settles most debates.
+differ: Older books return large results through a reference parameter to save a copy. Since C++17 copies of returned temporaries don't even exist. Return by value.
+@ 04
+plain: The standard library already has text, growing arrays and sorting. Use them from the first day. They are faster and safer than anything you'd write at the start.
+can: work with `string` and `vector`
+can: use `string_view` without leaving it dangling
+can: call simple algorithms
+words: vector, container, algorithm, string_view, dangling reference
+second: 4.2
+all: `std::vector` is the container to start with. Range-based loops and library algorithms beat index loops.
+primer | introduces both types before pointers, which was new at the time.
+ppp | uses them on real text problems at once.
+estl | says when to reserve space and why.
+opt | speeds one string function up many times, step by step.
+josuttis | documents each member with an example.
+differ: `string_view` came with C++17, so most of the shelf doesn't know it. *A Tour* and the *Guidelines* do, and warn about its lifetime.
+@ 05
+plain: Objects live in memory, and each has an address. A reference is a second name for an object. A pointer is a variable that stores an address and may point to nothing.
+can: say where an object lives and for how long
+can: choose between a reference, a pointer and a span
+can: read `const` in pointer types
+words: reference, pointer, stack, heap, span, lifetime
+second: 5.8
+all: Use a reference when there is always an object, a pointer when there may be none. Avoid raw `new`.
+primer | compares both slowly, with exercises.
+tcpl | gives the precise rules for each kind.
+effcpp | starts with thinking of C++ as several languages in one, C among them.
+guide | says that a raw pointer never owns anything.
+ppp | builds a vector by hand to show what lies beneath.
+differ: *Primer* teaches `new` and `delete` as tools; the *Guidelines* forbid them in ordinary code. Learn how they work, then let library types call them.
+@ 06
+plain: A class joins data with the functions that keep it correct. Private data means that only these functions can break the rules, so there are few places to look for a mistake.
+can: write a class that can never be in a wrong state
+can: write constructors with initialiser lists
+can: split a class into header and source
+words: class, constructor, invariant, encapsulation, aggregate
+second: 6.5, 6.6
+all: Make data private when there is a rule to protect. If there is none, a struct is enough.
+primer | explains access, friends and constructors in small steps.
+tcpl | explains concrete classes that work like built-in types.
+effcpp | prefers non-member functions where they are possible, and says why.
+ccs | tells you to know what kind of class you're writing before you start.
+differ: Some teachers want getters and setters for everything. *Stroustrup* and the *Guidelines* disagree: a class with a setter for each member protects nothing.
+@ 07
+plain: Files, memory and locks must be given back. In C++ an object can do that by itself, in its destructor, no matter how the function ends. This one idea, called RAII, is the heart of the language.
+can: wrap a resource in a class
+can: use `unique_ptr`, `shared_ptr` and `weak_ptr` for what each is made for
+can: design classes that need no destructor of their own
+words: RAII, destructor, unique_ptr, shared_ptr, ownership, rule of zero
+second: 7.6
+all: Every resource belongs to an object. Use `unique_ptr` unless ownership is really shared.
+effcpp | makes "use objects to manage resources" a chapter of its own.
+emc | explains the cost of each smart pointer and the use of `make_unique`.
+excpp | shows how RAII makes exception safety easy.
+mcd | designs a smart pointer with exchangeable parts, the ancestor of today's.
+tcpl | derives the idea from first principles.
+differ: *Alexandrescu* wants one configurable pointer; the standard chose three fixed ones. The older books use `auto_ptr`, which has been removed. Read `unique_ptr` instead.
+@ 08
+plain: What happens when you copy an object that owns something? You can copy the content, or hand it over. Handing over is called moving, and it makes returning large objects cheap.
+can: write a correct copy and move for a class
+can: say when the compiler writes them for you
+can: use `std::move` where it helps, and only there
+words: copy constructor, move semantics, rvalue, copy elision, value semantics
+second: 8.7
+all: Either write none of the special functions or think about all five. A moved-from object is valid, but don't rely on its value.
+primer | develops copy control with a class that handles memory itself.
+emc | explains that `std::move` moves nothing: it is only a cast.
+effcpp | covers self-assignment and copying *all* parts.
+tcpl | treats construction, cleanup, copy and move as one subject.
+cppt | asks whether to pass by value or by reference, with measurements in mind.
+differ: Before 2011 there was a rule of three. Now it is five, and better zero. *Effective C++* predates moving; read it together with its successor.
+@ 09
+plain: Your own types can work with `+`, `==`, `<<` and `[]`. Done well, code reads like mathematics. Done badly, it's a riddle.
+can: write arithmetic and comparison operators
+can: make a type printable
+can: avoid conversions that happen by surprise
+words: operator overloading, regular type, value semantics
+second: 9.5
+all: Keep the usual meaning. Write `+=` as a member and `+` as a free function that uses it.
+primer | goes through every operator with its customary form.
+effcpp | shows why `operator*` must not return a reference.
+eop | asks which laws an operation satisfies; that decides what algorithms may use it.
+ccs | warns against conversions and against overloading `&&` and `||`.
+differ: Older books write six comparison functions. Since C++20 one defaulted line is enough, and only *A Tour* shows it.
+@ 10
+plain: A base class describes what objects can do. Derived classes do it in their own way, and a call finds the right version while the program runs. It is powerful, and often used where something simpler would do.
+can: write a class hierarchy with virtual functions
+can: avoid slicing and missing virtual destructors
+can: decide between inheritance and `variant`
+words: inheritance, virtual function, abstract class, object slicing, variant, vtable
+second: 10.6
+all: Public inheritance means "is a". Give a base class a virtual destructor. Prefer to hold an object instead of deriving from it.
+effcpp | has the best chapter on what each kind of inheritance *means*.
+gof | builds almost everything on abstract base classes.
+igl | shows when a variant is the better visitor.
+primer | explains the mechanics with a bookstore of discounts.
+ppp | uses a graphics library as its example, where hierarchies fit well.
+differ: The books of the 1990s reach for inheritance first. *Iglberger* and the *Guidelines* reach for values and small interfaces. The new view has won for most code.
+@ 11
+plain: A template is a pattern. You write a function or class once, and the compiler makes a version for each type you use. The whole standard library works like that.
+can: write function and class templates
+can: explain why templates live in headers
+can: find the useful line in a long error message
+words: template, instantiation, specialisation, type trait, parameter pack, forwarding reference
+second: 11.6, 11.7
+all: Templates are checked in two steps, and code is made only for what you use.
+cppt | is the full account; its first three chapters are all most people need.
+primer | teaches deduction and overloads carefully.
+emc | gives the rules of deduction as three cases.
+effcpp | explains `typename` and dependent names.
+tcpl | shows a complete string class as the example.
+differ: *C++ Templates* describes the language up to C++17, before concepts. Module 12 has the newer way to write constraints.
+@ 12
+plain: A template takes any type, even one that doesn't fit, and then fails deep inside with a page of errors. A concept states the requirement at the front door.
+can: use the standard concepts
+can: write a concept of your own
+can: overload functions by what a type can do
+words: concept, generic programming, static dispatch, template
+second: 12.5
+all: State what you need, name it after its meaning, and don't ask for more than the algorithm uses.
+tour | is the only book on the shelf that teaches concepts from the start.
+eop | invented the way of thinking years before the language had it.
+cppt | shows the older techniques that concepts replace.
+guide | says to constrain every template argument.
+differ: *Stepanov* wants concepts with laws, such as associativity. The compiler can check only the syntax. The laws remain your duty.
+@ 13
+plain: Things go wrong: a file is missing, a number is no number. C++ offers exceptions for failures that must not be ignored, and `optional` or `expected` for results that are often absent.
+can: throw and catch exceptions
+can: keep objects valid when something fails
+can: choose between exceptions and returned errors
+words: exception, exception safety, RAII, optional, invariant
+second: 13.2
+all: Throw by value, catch by reference, never throw from a destructor, and let RAII do the cleaning.
+excpp | made the levels of exception safety known, with puzzles to test you.
+primer | shows the control flow in detail.
+effcpp | makes the strong guarantee with copy and swap.
+ppp | asks what to do about an error long before showing the syntax.
+ccs | draws the line between errors and bugs: use `assert` for bugs.
+differ: Some companies forbid exceptions and use return values. The *Guidelines* prefer exceptions. `std::expected` came in C++23 and gives both sides a common tool.
+@ 14
+plain: A container stores your objects. Some keep them side by side, some keep them sorted, some find them by a hash. The right choice depends on what you do most often.
+can: choose a container and say why
+can: use maps and sets without accidents
+can: know which operations invalidate iterators
+words: container, vector, deque, hash table, iterator, cache
+second: 14.4, 14.5
+all: Start with `vector`. Take a map for lookup by key. Know when iterators become invalid.
+josuttis | has the clearest tables of abilities and costs.
+estl | gives rules for choosing, and warns about erasing in loops.
+primer | teaches through small complete programs.
+opt | measures them all, and the vector usually wins.
+nr | shows that a matrix is best stored as one block.
+differ: Textbooks compare by order of growth; *Guntheroth* measures. With small data, order of growth says little.
+@ 15
+plain: An iterator points into a sequence. Algorithms work on pairs of iterators, so one `sort` serves every container that can jump, and one `find` serves them all.
+can: use the common algorithms by name
+can: write your own iterator
+can: explain what a half-open range is
+words: iterator, algorithm, range, generic programming
+second: 15.5
+all: A range runs from the first element to one past the last. Prefer a named algorithm to a loop.
+eop | derives the algorithms from what iterators can do.
+estl | explains why algorithm calls are better than loops, and the few times they aren't.
+josuttis | lists every algorithm with its cost and its traps.
+primer | teaches the reading of names such as `copy_if`.
+differ: Pairs of iterators or one range object? The books show pairs. Since C++20 the range version is shorter and safer; see module 16.
+@ 16
+plain: With ranges you write a data pipeline as you'd say it: take these, keep the even ones, square them, stop after ten. Nothing is computed until you look at the result.
+can: build pipelines with `|`
+can: turn a view into a container
+can: avoid views that outlive their data
+words: range, view, lazy evaluation, dangling reference
+second: 16.5
+all: Views don't own and don't copy. They compute when you walk through them.
+tour | is the one book here that covers ranges.
+josuttis | explains the iterator adaptors that came before.
+eop | gives the theory of moving through data.
+differ: The library is younger than most of the shelf. For details use the reference at cppreference.com; the ideas about iterators still hold.
+@ 17
+plain: A lambda is a small function written where you need it. It can take variables from its surroundings along, by copy or by reference. Most mistakes come from references that outlive their object.
+can: write lambdas and choose the right capture
+can: store functions and pass them on
+can: write functions that make functions
+words: lambda, capture, type erasure, dangling reference
+second: 17.6
+all: Capture as little as possible, and by copy if the lambda leaves the scope.
+emc | warns about default captures and shows how to move into a lambda.
+primer | explains a lambda as a small class.
+estl | tells about the function objects from before, still useful background.
+mcd | builds a general function wrapper years before `std::function`.
+differ: The older books use `bind`. *Effective Modern C++* explains why lambdas replaced it.
+@ 18
+plain: Programs write reports, read files and measure time. Here are the modern tools: formatting that checks its types, file paths that work on every system, and clocks with units.
+can: format numbers and tables
+can: read and write files with error checks
+can: calculate with times and durations
+words: RAII, exception, optional
+second: 18.4
+all: Check the stream after reading, let the destructor close the file, and never mix units of time.
+primer | explains the states of a stream best.
+josuttis | covers streams, formats and locales in full.
+tour | shows `format`, paths and `chrono` in a few pages each.
+tcpl | documents every flag.
+opt | explains why a big buffer makes reading faster.
+differ: `std::format` and `println` came after most of these books, which use manipulators such as `setw`. Both work; the new way is easier to read.
+@ 19
+plain: Some answers don't depend on input. The compiler can compute them once, so that the running program starts with the result. Tables, checks and units can all be done this way.
+can: write `constexpr` functions
+can: build a table while compiling
+can: compute with types
+words: constexpr, consteval, type trait, template
+second: 19.4
+all: Write ordinary code and mark it `constexpr`. Use type tricks only when values don't suffice.
+cppt | shows the way from recursive templates to `constexpr`.
+emc | says to use `constexpr` whenever possible, and what it promises.
+tcpl | uses units of measurement as the example.
+mcd | shows what heroes did before the language helped.
+differ: *Modern C++ Design* computes with types because nothing else existed. Today a loop in a `constexpr` function does the same, readable for everyone.
+@ 20
+plain: The compiler trusts that your program follows the rules of the language. Break one, and anything may happen, even in places far away. This module lists the rules that people break most often.
+can: recognise the common kinds of undefined behaviour
+can: reinterpret bytes legally
+can: use casts for the right purpose
+words: undefined behaviour, strict aliasing, lifetime, sanitizer
+second: 20.3, 20.7
+all: Avoid casts. Where you need one, name its kind. Test with sanitizers.
+tcpl | explains memory, alignment and the casts.
+effcpp | shows how rarely casts are needed.
+cia | gives the memory model for threads.
+opt | explains what the hardware does with your accesses.
+guide | has a profile of rules for type and lifetime safety.
+differ: Books say "don't". Tools say *where*. No book replaces running your tests with AddressSanitizer and UBSan switched on.
+@ 21
+plain: A large program has hundreds of files. Names must not collide, each definition must exist once, and somebody must know how to build everything. That's what this module organises.
+can: split code into headers, sources and namespaces
+can: write a small CMake project
+can: explain what C++20 modules change
+words: header, namespace, one-definition rule, linker, module, build system
+second: 21.5
+all: A header must work alone, include what it uses and never say `using namespace`.
+lakos | is the authority on dividing software so that no cycles appear.
+tcpl | explains linkage and the one-definition rule.
+ccs | has short rules for headers.
+primer | shows namespaces and name lookup.
+effcpp | reduces dependencies between files.
+differ: *Lakos* thinks of a million lines, the others of a hundred files. Take the idea of dependency levels from him at any size.
+@ 22
+plain: Fast programs come from good algorithms, tidy memory and honest measurements. Tricks come last. This module shows how to find the slow part and what usually helps.
+can: measure reliably
+can: arrange data for the cache
+can: let the compiler use vector instructions
+words: cache, static dispatch, sanitizer
+second: 22.6
+all: Measure first. Ninety per cent of the time is spent in a small part of the code.
+opt | is a whole book on this, with an experiment for each claim.
+nr | shows where numerical programs lose time.
+effcpp | explains what `inline` can and can't do.
+ccs | says not to optimise early, and not to waste either.
+differ: Advice about hardware ages quickly. Believe a measurement on your own machine more than any book, this course included.
+@ 23
+plain: Several threads can work at the same time. When they touch the same data, they need rules. Without rules there is a data race, and the result is undefined.
+can: start threads and join them safely
+can: protect data with a mutex and wait with a condition variable
+can: run tasks and collect their results
+words: thread, data race, mutex, deadlock, condition variable, atomic, future
+second: 23.5
+all: Share as little as possible. Lock with RAII objects. Always take several locks in the same order.
+cia | is the main source, from the first thread to the memory model.
+tour | gives the essentials in one chapter.
+emc | prefers tasks to threads and explains the traps of `async`.
+josuttis | documents the library classes with small examples.
+guide | has clear rules, such as "never call unknown code while holding a lock".
+differ: *Meyers* recommends `std::async`; many now avoid it, since its future waits in the destructor. Thread pools and `jthread` are the usual choice today.
+@ 24
+plain: The library can run its algorithms on all cores with one extra word. Coroutines are a different thing: functions that pause and go on later, useful for generators and simulations.
+can: run a parallel algorithm safely
+can: write a generator as a coroutine
+can: say what a coroutine keeps between two calls
+words: coroutine, algorithm, associative operation, lazy evaluation
+second: 24.3
+all: Parallel algorithms need operations that don't share data, and sums need associativity.
+cia | explains the execution policies and what each allows.
+tour | shows both features briefly.
+nr | reminds you that a sum can change with its order.
+eop | explains why associativity is the key to parallel work.
+differ: Coroutines came in C++20 with little library support, and most books leave them out. The generator of C++23 makes the simple uses simple.
+@ 25
+plain: Much of the world's code is written in C, Fortran and Python. A thin layer of C functions lets them all talk to your C++ library.
+can: call a C library safely
+can: offer a C++ library to C and Python
+can: explain name mangling
+words: name mangling, RAII, ownership, linker
+second: 25.4
+all: At the border use simple types, let no exception out, and say who frees what.
+tcpl | explains linkage to C and the C library.
+primer | covers `extern "C"` briefly.
+nr | wraps its routines for other languages.
+guide | says to put a safe interface around unsafe code.
+differ: The C++ books say little about Python, though it's the most common neighbour today. That part of the module comes from practice, not from the shelf.
+@ 26
+plain: You build a small library for linear algebra: matrices, solvers, eigenvalues. It joins what you've learned: templates, value types, tests, speed.
+can: design an interface before writing code
+can: write stable solvers and test them
+can: use sparse matrices
+words: template, value semantics, expression template, concept
+second: 26.4
+all: A numerical library needs a clear storage order, checks of its input, and tests against known answers.
+nr | is the source of methods, with code and frank advice.
+tcpl | designs a matrix class through a whole chapter.
+cppt | removes the temporaries with expression templates.
+eop | asks which algebra your element type must have.
+differ: *Numerical Recipes* teaches how methods work. For production, use LAPACK or Eigen, which are faster and have been tested for decades.
+@ 27
+plain: You write an interpreter for a small language: cut the text into tokens, build a tree, evaluate it. It is the best exercise in classes, variants and error handling.
+can: write a lexer and a parser
+can: represent programs with `variant` or classes
+can: report errors with their position
+words: variant, visitor, exception, invariant
+second: 27.4
+all: Write the grammar down first; the functions of the parser follow it line by line.
+ppp | develops a calculator over two chapters and shows its mistakes openly.
+tcpl | has the compact version of the same calculator.
+gof | names the patterns inside: interpreter, composite, visitor.
+igl | discusses the visitor with today's tools.
+differ: *Design Patterns* makes a class for every grammar rule. A `variant` with a visiting function is shorter. Section 30.1 compares both.
+@ 28
+plain: You simulate a liquid of particles: forces, time steps, temperature. Speed matters, and so does physics: energy must be conserved, or something is wrong.
+can: write a molecular-dynamics loop
+can: make it fast with cell lists
+can: check the result against conservation laws
+words: vector, cache, value semantics
+second: 28.4
+all: Test with laws of nature: energy, momentum, known limits.
+nr | explains integrators and random numbers.
+opt | shows why arranging data matters more than clever code.
+cia | helps when you divide the force loop among threads.
+differ: *Numerical Recipes* favours high-order methods with variable steps. For molecular dynamics the simple Verlet method is better, since it keeps the energy steady over long times.
+@ 29
+plain: Knowing the language isn't enough for working in a team. This module collects the habits: guidelines, reviews, clear interfaces, and ways to improve old code without breaking it.
+can: review code with a checklist
+can: design an interface that is hard to misuse
+can: modernise old code in safe steps
+words: RAII, invariant, sanitizer, regular type
+second: 29.6
+all: Make interfaces easy to use correctly and hard to use wrongly.
+guide | is the reference to check against, and tools can enforce part of it.
+effcpp | gives that sentence its most famous form.
+ccs | fits a rule on every page, good for a team's reading round.
+igl | separates design from features of the language.
+ppp | reminds you that code is read by people.
+differ: Rule books contradict each other in places, for example on exceptions. Choose one set for a project, write down the exceptions, and automate what you can.
+@ 30
+plain: Many designs come back again and again, and they have names. You learn the most useful ones in the form they take in C++ today, which is usually shorter than in the original books.
+can: use strategy, visitor and factory
+can: write a type-erased class with value semantics
+can: say when a singleton is a bad idea
+words: strategy, visitor, type erasure, pimpl, CRTP, dynamic dispatch
+second: 30.2
+all: A pattern is a means against a certain kind of change. Without that change, it is only extra code.
+gof | gave the patterns their names and explains the forces behind each.
+igl | rebuilds them with values, templates and type erasure; the main source here.
+mcd | writes factories, visitors and singletons as reusable templates.
+effcpp | offers alternatives to virtual functions.
+lakos | uses hidden implementations to cut compile-time dependencies.
+differ: The original catalogue uses pointers to base classes everywhere. *Iglberger* prefers value semantics. Learn the vocabulary from the first and the code from the second.
+@ 31
+plain: Behind the scenes, the library uses template techniques that look strange at first: overloads that vanish, lists of types, formulas stored as types. You'll build a small version of each.
+can: read code with `enable_if` and `void_t`
+can: explain how a tuple is made
+can: say why `auto` is dangerous with expression templates
+words: SFINAE, parameter pack, expression template, policy class, fold expression, tuple
+second: 31.3
+all: Use the simplest tool that works: a normal function, then `constexpr`, then concepts, and only then these.
+cppt | is the reference for all four techniques, with full implementations.
+mcd | made policies and typelists famous.
+effcpp | introduces traits and metaprogramming gently.
+primer | stops before this point, which tells you how special it is.
+differ: *Alexandrescu* had no variadic templates and needed macros for typelists. *Vandevoorde and his coauthors* show the same in a few lines.
+@ 32
+plain: Four useful parts of the library that many programmers never open: searching text by pattern, rows of bits, control over where containers get their memory, and proper random numbers.
+can: search and replace with regular expressions
+can: speed up many small allocations with a pool
+can: produce repeatable random numbers
+words: regular expression, bitset, allocator, memory resource
+second: 32.3
+all: The library version is better tested than yours. Know its limits, too.
+primer | teaches regex, bitset and random numbers in one chapter.
+josuttis | has the complete description of each.
+opt | replaces allocators and measures the gain.
+tcpl | covers allocators and memory resources from the designer's side.
+effcpp | explains when to write your own `new`.
+nr | says what makes a random generator good.
+differ: *Josuttis* and *Stroustrup* use template allocators, a type for each. The memory resources used here came in C++17 and can be exchanged at run time.
+@ 33
+plain: One function can raise numbers, matrices and even text to a power, because all it needs is that grouping doesn't matter. This module looks for such common ground and finds surprisingly few basic algorithms.
+can: compute huge powers in few steps
+can: find a cycle with two pointers
+can: build a sort-like algorithm from rotations
+words: associative operation, partition, algorithm, concept
+second: 33.3
+all: Know what an algorithm requires, and you know everything it can be used for.
+eop | is the source of the whole module, and a book to read slowly with paper.
+estl | shows the practical side of partitioning and removing.
+josuttis | documents `rotate` and the partition family.
+nr | uses recurrences and warns when they are unstable.
+differ: *Stepanov* proves, the others show. If the proofs are heavy going, do the exercises first and return to them.
+@ 34
+plain: Threads often share queues and tables. You start with one lock around everything, then use many small locks, then none. Each step is faster in the best case and harder to get right.
+can: write a blocking queue that shuts down cleanly
+can: divide a map among several locks
+can: explain why freeing memory is the hard part without locks
+words: lock-free, memory order, false sharing, deadlock, condition variable
+second: 34.4
+all: Start with a lock and measure. One operation must do the whole job in one call.
+cia | gives three chapters to exactly this path, with several complete versions.
+opt | explains the costs of sharing between cores.
+guide | says not to use lock-free programming unless you must.
+differ: *Williams* shows hazard pointers and split counters by hand. This module uses `atomic<shared_ptr>`, simpler and slower, to make the idea clear.

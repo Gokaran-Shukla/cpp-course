@@ -37,6 +37,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import booklayer  # noqa: E402
+
 import markdown
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -46,6 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "docs"
+LAYER = booklayer.Layer(CONTENT)          # twenty books, start cards, glossary
 
 SITE_TITLE = "C++ Mastery"
 SITE_TAGLINE = "Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance"
@@ -626,6 +630,7 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
 <script>try{{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}}catch(e){{}}</script>
 <link rel="stylesheet" href="{depth}assets/style.css">
 <link rel="stylesheet" href="{depth}assets/pygments.css">
+<link rel="stylesheet" href="{depth}assets/booklayer.css">
 {extra_head}
 </head>
 <body data-page="{page_id}" data-root="{depth}">
@@ -638,6 +643,8 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
     <div id="search-results" class="search-results" hidden></div>
   </div>
   <nav class="top-links">
+    <a href="{depth}book-map.html">Book Map</a>
+    <a href="{depth}glossary.html">Glossary</a>
     <a href="{depth}playground.html">Playground</a>
     <a href="{depth}arena.html">Practice Arena</a>
     <a href="{depth}progress.html">Progress</a>
@@ -646,13 +653,15 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
 </header>
 <div class="layout">
   <aside class="sidebar" id="sidebar">{nav}</aside>
-  <main class="content" id="main">{body}</main>
+  <main class="content" id="main">{body}{"" if page_id == "home" else LAYER.footer(depth)}</main>
 </div>
 <div id="toast" class="toast" hidden></div>
 <script src="{depth}assets/search-index.js" defer></script>
 <script src="{depth}assets/memviz.js" defer></script>
 <script src="{depth}assets/widgets.js" defer></script>
 <script src="{depth}assets/app.js" defer></script>
+<script src="{depth}assets/glossary.js" defer></script>
+<script src="{depth}assets/booklayer.js" defer></script>
 </body>
 </html>"""
 
@@ -669,7 +678,7 @@ def sidebar(modules: list[dict], active: str, depth: str) -> str:
                      f'<span class="mprog" data-mod="{m["id"]}"></span></a></li>')
     return (f'<div class="side-head">Course modules</div><ol class="modlist">{"".join(items)}</ol>'
             f'<div class="side-foot"><a href="{depth}index.html#plan">Study plan</a> · '
-            f'<a href="{depth}cheatsheet.html">Cheat sheet</a></div>')
+            f'<a href="{depth}cheatsheet.html">Cheat sheet</a> · <a href="{depth}book-map.html">Book map</a> · <a href="{depth}glossary.html">Glossary</a></div>')
 
 
 def card_html(m: dict) -> str:
@@ -686,6 +695,14 @@ def text_of(h: str) -> str:
     t = re.sub(r'<a class="anchor"[^>]*>#</a>', "", t)
     t = re.sub(r"<[^>]+>", " ", t)
     return re.sub(r"\s+", " ", html.unescape(t)).strip()
+
+
+def md_plain(t: str) -> str:
+    """Heading Markdown -> the HTML that slugify() saw when the anchor was made."""
+    return md_inline(t)
+
+
+FILL = lambda h: h
 
 
 def build() -> None:
@@ -709,7 +726,7 @@ def build() -> None:
     total_quiz = total_mem = 0
     for idx, m in enumerate(modules):
         r = Renderer(m["id"])
-        content_html = r.render(m["body"])
+        content_html = r.render(LAYER.augment(m["id"], m["body"]))
         toc = []
 
         def add_anchor(match):
@@ -794,6 +811,7 @@ def build() -> None:
   <div><b>✅ Quiz + exercise per concept</b><span>Single- and multiple-answer quizzes, auto-graded coding exercises.</span></div>
   <div><b>🛠 Ambitious projects</b><span>A real program at the end of every module, explained line by line.</span></div>
 </section>
+{LAYER.home()}
 <h2 class="section-title">The modules</h2>
 <div class="cards">{"".join(cards)}</div>
 <section id="plan" class="plan">{plan_html}</section>
@@ -853,6 +871,12 @@ Wrong answers go into your <b>review deck</b>.</p>
         (OUT / "cheatsheet.html").write_text(page("Cheat sheet", '<article class="module">' +
                                                   Renderer("cheatsheet").render(cs.read_text()) + "</article>",
                                                   nav, "", page_id="cheatsheet"))
+    (OUT / "assets" / "glossary.js").write_text(LAYER.glossary_js())
+    bm = Renderer("bookmap").render(LAYER.map_intro() + "\n\n" + LAYER.map_html(
+        lambda mid, t: f"modules/{mid}.html" + (f"#{slugify(md_plain(t))}" if t else "")))
+    gl = Renderer("glossary").render(LAYER.glossary_html())
+    (OUT / "book-map.html").write_text(page("Book Map", FILL(f"<h1>{LAYER.word} books, one course</h1>{bm}"), nav, "", page_id="bookmap"))
+    (OUT / "glossary.html").write_text(page("Glossary", FILL(f"<h1>Glossary</h1>{gl}"), nav, "", page_id="glossary"))
     print(f"built {len(modules)} modules, {total_quiz} quizzes, {n_ex} exercises, {total_mem} memory diagrams, "
           f"{sum(1 for q in quizbank if q['type'] == 'multi')} multi-answer → {OUT}")
 

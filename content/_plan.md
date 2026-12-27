@@ -1,15 +1,16 @@
 ## Study plan and how the course is weighted
 
-The course runs to about **250 hours** and is deliberately **unequal**. Modern C++ is a large language, and what separates competent C++ from dangerous C++ is a handful of ideas used everywhere: **value semantics, object lifetime and RAII, move semantics, templates and the standard library, and correct concurrency**. Parts II, III and V carry the most weight; the capstones put all of it to work.
+The course runs to about **285 hours** and is deliberately **unequal**. Modern C++ is a large language, and what separates competent C++ from dangerous C++ is a handful of ideas used everywhere: **value semantics, object lifetime and RAII, move semantics, templates and the standard library, and correct concurrency**. Parts II, III and V carry the most weight; the capstones put all of it to work.
 
-| Part | Modules | Level | Hours | Share |
-|---|---|---|---|---|
-| I · Foundations | 01–06 | Beginner | 51 h | 20% |
-| II · Core Modern C++ ★ | 07–13 | Intermediate | 60 h | 24% |
-| III · The Standard Library ★ | 14–18 | Intermediate | 39 h | 16% |
-| IV · Advanced Language | 19–22 | Advanced | 34 h | 13% |
-| V · Concurrency and Systems ★ | 23–25 | Expert | 25 h | 10% |
-| VI · Capstones and Practice | 26–29 | Expert | 42 h | 17% |
+| Part | Modules | Level | Hours |
+|---|---|---|---|
+| I · Foundations | 01–06 | Beginner | 51 h |
+| II · Core Modern C++ ★ | 07–13 | Intermediate | 60 h |
+| III · The Standard Library ★ | 14–18 | Intermediate | 39 h |
+| IV · Advanced Language | 19–22 | Advanced | 34 h |
+| V · Concurrency and Systems ★ | 23–25 | Expert | 25 h |
+| VI · Capstones and Practice | 26–29 | Expert | 42 h |
+| VII · Going Further | 30–34 | Advanced | 34 h |
 
 **Choose a pace**
 

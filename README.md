@@ -4,14 +4,39 @@ An interactive course in modern C++ (C++23, with C++26 previews), from a first p
 
 **Website:** https://gokaran-shukla.github.io/cpp-course/
 
+## Built on twenty books
+
+Every module ends with **Twenty books, one chapter**: what the books agree on about its topic, what each adds, and where they differ. The site's Book Map lists 221 chapters and links each to the sections that teach its main topics. The text, programs and exercises are original; nothing is copied from the books.
+
+1. *The C++ Programming Language*, Bjarne Stroustrup (4th ed., 2013)
+2. *Programming: Principles and Practice Using C++*, Bjarne Stroustrup (3rd ed., 2024)
+3. *A Tour of C++*, Bjarne Stroustrup (3rd ed., 2022)
+4. *C++ Primer*, Stanley B. Lippman, Josée Lajoie and Barbara E. Moo (5th ed., 2012)
+5. *Effective C++*, Scott Meyers (3rd ed., 2005)
+6. *Effective Modern C++*, Scott Meyers (2014)
+7. *Effective STL*, Scott Meyers (2001)
+8. *The C++ Standard Library*, Nicolai M. Josuttis (2nd ed., 2012)
+9. *C++ Templates: The Complete Guide*, David Vandevoorde, Nicolai M. Josuttis and Douglas Gregor (2nd ed., 2017)
+10. *C++ Concurrency in Action*, Anthony Williams (2nd ed., 2019)
+11. *Exceptional C++*, Herb Sutter (1999)
+12. *C++ Coding Standards: 101 Rules, Guidelines, and Best Practices*, Herb Sutter and Andrei Alexandrescu (2004)
+13. *Modern C++ Design*, Andrei Alexandrescu (2001)
+14. *Design Patterns: Elements of Reusable Object-Oriented Software*, Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides (1994)
+15. *C++ Software Design*, Klaus Iglberger (2022)
+16. *Elements of Programming*, Alexander Stepanov and Paul McJones (2009)
+17. *Large-Scale C++, Volume I: Process and Architecture*, John Lakos (2019)
+18. *Optimized C++*, Kurt Guntheroth (2016)
+19. *C++ Core Guidelines*, Bjarne Stroustrup and Herb Sutter, editors (online, kept up to date)
+20. *Numerical Recipes: The Art of Scientific Computing*, William H. Press, Saul A. Teukolsky, William T. Vetterling and Brian P. Flannery (3rd ed., 2007)
+
 ## What makes it different
 
-- **29 modules, about 250 hours**, weighted towards what separates safe, fast C++ from dangerous C++: value semantics, object lifetime and RAII, move semantics, templates and concepts, the standard library, undefined behaviour, performance and concurrency.
+- **34 modules, about 285 hours**, weighted towards what separates safe, fast C++ from dangerous C++: value semantics, object lifetime and RAII, move semantics, templates and concepts, the standard library, undefined behaviour, performance and concurrency.
 - **Compile and run every example in the browser** (GCC 14 through Compiler Explorer) with `-std=c++23 -Wall -Wextra -Wpedantic`: break the code on purpose and read the compiler's diagnostics. A **🛡 Sanitizers** switch adds AddressSanitizer and UndefinedBehaviorSanitizer (ThreadSanitizer for the data-race examples), turning silent undefined behaviour into precise reports with line numbers.
 - **58 auto-graded exercises**, graded with the sanitizers on: write the code in the page, press ▶ Run tests, see which checks pass; then read the line-by-line solution. Progress is saved in the browser.
 - **60 quizzes** (single and multiple answer) with explanations, a **Practice Arena** with spaced repetition, and **challenge questions** with full answers in every module.
 - **9 step-by-step memory diagrams** (the call stack, pointers, vector growth, the small-string optimisation, `unique_ptr` and `shared_ptr` ownership, moves, the vtable) and **interactive widgets**: integer and floating-point bits, pointer arithmetic, struct padding, sorting, binary search, cache behaviour, Amdahl's law.
-- **29 projects** with complete, explained solutions, from a number-theory explorer and automatic differentiation with dual numbers to a thread pool, a discrete-event simulation with coroutines, a linear-algebra library, an interpreter and a molecular-dynamics code.
+- **34 projects** with complete, explained solutions, from a number-theory explorer and automatic differentiation with dual numbers to a thread pool, a discrete-event simulation with coroutines, a linear-algebra library, an interpreter and a molecular-dynamics code.
 - **Everything is tested.** A checker compiles and runs every runnable example under AddressSanitizer and UBSan (expected warnings, errors and exit codes included), and every exercise solution against its tests, and verifies that no starter code already passes.
 
 ## Syllabus
@@ -75,6 +100,11 @@ An interactive course in modern C++ (C++23, with C++26 previews), from a first p
 | 27 | [Capstone: An Interpreter for a Small Language](https://gokaran-shukla.github.io/cpp-course/modules/27-capstone-interpreter.html) | an interpreter for a small expression language with variables, arithmetic, comparisons, conditionals, functions and recursion, with friendly error messages | 10 h |
 | 28 | [Capstone: A Molecular Dynamics Simulation](https://gokaran-shukla.github.io/cpp-course/modules/28-capstone-physics-simulation.html) | a Lennard-Jones liquid simulator with cell lists, energy diagnostics and g(r), compared against the O(N²) reference | 11 h |
 | 29 | [C++ in Practice](https://gokaran-shukla.github.io/cpp-course/modules/29-cpp-in-practice.html) | modernising a legacy C-style program into idiomatic, tested C++23 | 9 h |
+| 30 | [Design Patterns in Modern C++](https://gokaran-shukla.github.io/cpp-course/modules/30-design-patterns.html) | a type-erased scene of drawings | 8 h |
+| 31 | [Template Techniques in Depth](https://gokaran-shukla.github.io/cpp-course/modules/31-advanced-template-techniques.html) | formulas in one loop with expression templates | 7 h |
+| 32 | [Library Corners: Regex, Bitset, Allocators and Random Numbers](https://gokaran-shukla.github.io/cpp-course/modules/32-library-corners.html) | a log analyser | 6 h |
+| 33 | [The Algebra of Algorithms](https://gokaran-shukla.github.io/cpp-course/modules/33-algebra-of-algorithms.html) | linear recurrences a billion steps ahead | 6 h |
+| 34 | [Concurrent Data Structures](https://gokaran-shukla.github.io/cpp-course/modules/34-concurrent-data-structures.html) | a bounded queue with orderly shutdown | 7 h |
 
 ## How to use it
 
